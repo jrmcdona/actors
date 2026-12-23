@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Star Actor Galaxy</title>
+<meta name="claude:search" content="An interactive galaxy where every star is an Erlang-style actor with its own ID, private state and mailbox. Moving the pointer stirs the stars into glowing swirls, like a sea. Type a star's ID, or click a star, and burn it: it collapses, explodes as a supernova and burns up while the other stars keep running. Messages run as glowing packets along lines to each star's mailbox. Dark, full-screen spiral galaxy with a live message log. An actor model demo and supernova simulator.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#eef1fb;--dim:#a9b0c8;--fire:#ff6a4d;--panel:rgb(10 11 22/.78);--line:#ffffff24}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#04040a;color:var(--ink);font:16px/1.5 Sora,"Segoe UI",system-ui,sans-serif;overflow:hidden}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#sky{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+main{position:relative;height:100%;display:grid;grid-template:auto 1fr auto/minmax(0,1fr) auto;gap:12px;padding:20px;pointer-events:none}
+header::before{content:'';position:absolute;z-index:-1;left:-60px;top:-60px;width:min(560px,130vw);height:320px;background:radial-gradient(closest-side,#04040ae0 40%,transparent)}
+header{position:relative;z-index:0;max-width:23rem;text-shadow:0 0 12px #000,0 0 3px #000}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:600;margin:0 0 8px;letter-spacing:-.03em}
+p{margin:0}
+#log{list-style:none;margin:0;padding:0;width:min(19rem,38vw);font-size:14px;line-height:1.4;text-align:right;text-shadow:0 0 6px #000,0 0 2px #000}
+#log{position:relative;z-index:1}#log li{width:fit-content;margin:0 0 3px auto;padding:2px 8px;border-radius:6px;background:rgb(4 4 10/.72);color:var(--dim)}#log li:first-child{color:var(--ink)}#log .hot{color:var(--fire)}
+#wires{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#ring{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px;border:2px solid #fff;border-radius:50%;pointer-events:none}
+#ring span{position:absolute;left:38px;top:2px;white-space:nowrap;font-size:14px;padding:2px 8px;border-radius:6px;background:rgb(4 4 10/.8);text-shadow:0 0 5px #000,0 0 2px #000}
+#ring.flip span{left:auto;right:38px}
+[hidden]{display:none!important}
+</style>
+<canvas id="sky" role="img" aria-label="A turning spiral galaxy. Every star in it is an actor."></canvas>
+<div id="ring" hidden><span></span></div>
+<main>
+  <header><h1>Star Actor Galaxy</h1><p>Every star here is an actor with its own ID, private state and mailbox. Sweep your pointer through them to stir them. Burn one and it explodes.</p></header>
+  <ol id="log" reversed aria-live="polite" aria-label="What the actors report"></ol>
+<style>
+footer{grid-column:1/-1;grid-row:3;pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
+form{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{font-size:14px;color:var(--dim)}
+input[type=text],select{display:block;height:46px;margin-top:4px;background:#04040a;color:var(--ink);border:1px solid #ffffff55;border-radius:9px;padding:0 12px;font:600 18px Sora,system-ui,sans-serif}
+#id{width:7rem}select{font-size:16px;font-weight:400}
+button{height:46px;padding:0 18px;border-radius:9px;border:1px solid #ffffff55;background:none;color:var(--ink);font:600 16px Sora,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+#go{background:var(--fire);border-color:var(--fire);color:#1a0500}
+button:hover{filter:brightness(1.15)}
+.set{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end}
+.tick{display:flex;align-items:center;gap:8px;height:46px;color:var(--ink)}.tick input{width:20px;height:20px;accent-color:var(--fire);margin:0}
+#facts,#load{flex-basis:100%;margin-top:-4px;font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}#facts b,#load b{color:var(--ink);font-weight:600}
+@media(max-width:640px){main{padding:14px}main{grid-template:auto auto 1fr auto/minmax(0,1fr)}footer{grid-row:4;padding:12px}#log{text-align:left;width:auto;font-size:13px}#log li{margin-left:0;padding-left:0}#log li:nth-child(n+4){display:none}h1{font-size:32px}header p{font-size:14px}#go{flex:1}.tick{height:32px}#facts,#load{font-size:13px;line-height:1.35}#log li:nth-child(n+3){display:none}button{padding:0 12px}footer{gap:8px}}
+</style>
+  <footer>
+    <form id="form">
+      <label for="id">Star ID<input type="text" id="id" inputmode="numeric" autocomplete="off" value="4217"></label>
+      <button id="go">Burn it</button>
+      <button type="button" id="any">Burn any star</button>
+    </form>
+    <div class="set">
+      <label for="many">Stars<select id="many"><option value="100">100</option><option value="1000">1,000</option><option value="5000">5,000</option><option value="15000">15,000</option><option value="40000">40,000</option><option value="80000">80,000</option><option value="150000">150,000</option><option value="300000">300,000</option><option value="500000">500,000</option><option value="1000000">1,000,000</option><option value="2000000">2,000,000</option><option value="3000000">3,000,000</option><option value="5000000">5,000,000</option><option value="10000000">10,000,000</option></select></label>
+      <label class="tick" for="keep"><input type="checkbox" id="keep" checked>Stars keep their orbit</label>
+      <label class="tick" for="show"><input type="checkbox" id="show" checked>Show messages</label>
+      <label class="tick" id="boss" for="again"><input type="checkbox" id="again">Supervisor restarts dead stars</label>
+    </div>
+    <p id="facts">Starting the actors.</p>
+    <p id="load" title="CPU is measured, memory is estimated, both for this page alone. The graphics card and the rest of the browser are not included.">Measuring CPU and memory.</p>
+  </footer>
+</main>
+<canvas id="wires" aria-hidden="true"></canvas>
+
+<!-- The actor system. Each Web Worker runs one copy: a scheduler, a supervisor and its share of the stars. -->
+<script type="text/plain" id="actors">
+// ---- Runtime: processes, mailboxes, a fair scheduler ----
+const procs = new Map();      // name -> process
+const ready = [];             // processes with mail
+const TURN = 32;              // messages a process may handle before others get a go
+let handled = 0, awake = false, out = [], felt = new Map(), busy = 0;
+const bell = new MessageChannel();
+bell.port1.onmessage = run;
+
+function spawn(name, behaviour, state) { procs.set(name, { name, behaviour, state, box: null, queued: false }); }
+function send(to, msg) {
+  const p = procs.get(to);
+  if (!p) return false;       // like Erlang, mail to a dead process goes nowhere
+  (p.box ??= []).push(msg);
+  if (!p.queued) { p.queued = true; ready.push(p); }
+  if (!awake) { awake = true; bell.port2.postMessage(0); }
+  return true;
+}
+const sendAfter = (ms, to, msg) => setTimeout(send, ms, to, msg);
+
+function run() {
+  const began = performance.now(), until = began + 8;
+  let next = 0;
+  while (next < ready.length && ((next & 63) || performance.now() < until)) {
+    const p = ready[next++];
+    const mail = p.box.length > TURN ? p.box.splice(0, TURN) : p.box;
+    if (mail === p.box) p.box = null;
+    try {
+      for (const msg of mail) { handled++; p.behaviour(p.state, msg, p.name); }
+      if (p.box) ready.push(p); else p.queued = false;
+    } catch (error) {         // let it crash: only this process dies
+      procs.delete(p.name);
+      send("supervisor", { tag: "DOWN", name: p.name, reason: error.message });
+    }
+  }
+  ready.splice(0, next);
+  awake = ready.length > 0;
+  if (awake) bell.port2.postMessage(0);
+  const shaken = [...felt].map(([by, list]) => ({ by, list: new Float32Array(list) }));
+  const moved = new Float32Array(swept);
+  busy += performance.now() - began;
+  if (moved.length || out.length || shaken.length || !awake) postMessage({ out, shaken, moved, handled, busy, alive: procs.size - 2 }, [moved.buffer, ...shaken.map((one) => one.list.buffer)]);
+  out = []; swept = []; felt = new Map();
+}
+
+// ---- Behaviours ----
+let me, spin, epoch;
+const COLLAPSE = 1700, BURN = 7000, REACH = 0.2, SHOCK_SPEED = 0.11;
+const now = () => (performance.timeOrigin + performance.now() - epoch) / 1000;
+const tell = (event) => out.push(event);
+/** How far a swept star is off its orbit. k holds the offset and drive at the start, the time, and which way it curls. */
+const EASE = 0.6;
+function drift(k, i, t) {
+  const T = t - k[i + 4], f = Math.exp(-EASE * T), c = f * Math.cos(k[i + 5] * T), q = -f * Math.sin(k[i + 5] * T);
+  const x = k[i] + k[i + 2] * T, z = k[i + 1] + k[i + 3] * T;
+  return [x * c - z * q, x * q + z * c];
+}
+const place = (s, t) => { const a = s.angle + s.speed * spin * t, d = s.sweep ? drift(s.sweep, 0, t) : [0, 0]; return [s.r * Math.cos(a) + d[0], s.y, s.r * Math.sin(a) + d[1]]; };
+
+// Each star leaves its course on this board, nine numbers. The grid looks there to see who is near the pointer.
+let board, of, swept = [];
+const row = (id) => (id - 1 - me) / of * 9;
+
+/** A star writes its new course on the board, and the page hears of it. */
+function chart(s, id) { const course = [s.r, s.angle, s.speed, ...s.sweep]; board.set(course, row(id)); swept.push(id, ...course); }
+
+/** Which way a push from a to b moves something at p: along the stroke in its middle, and back in an eddy on either side. */
+function eddy(m, x, z) {
+  const sx = m.b[0] - m.a[0], sz = m.b[1] - m.a[1], long = sx * sx + sz * sz;
+  const k = long ? Math.max(0, Math.min(1, ((x - m.a[0]) * sx + (z - m.a[1]) * sz) / long)) : 0;
+  const dx = (x - m.a[0] - sx * k) / m.reach, dz = (z - m.a[1] - sz * k) / m.reach, near = Math.exp(-(dx * dx + dz * dz) / 2);
+  const side = m.push[0] * dz - m.push[1] * dx;
+  return { near, side, x: (m.push[0] - side * dz) * near, z: (m.push[1] + side * dx) * near };
+}
+function grid(s, m, self) {
+  if (m.tag === "home") { for (const name of procs.keys()) if (typeof name === "number") send(name, m); return; }
+  if (m.tag === "done") { tell({ is: "stirred" }); return; }
+  const far = (m.reach * 2.6) ** 2, [ax, az] = m.a, sx = m.b[0] - ax, sz = m.b[1] - az, long = sx * sx + sz * sz || 1e-9;
+  for (let i = 0, id = me + 1; i < board.length; i += 9, id += of) {
+    const g = board[i + 1] + board[i + 2] * spin * m.when;
+    let x = board[i] * Math.cos(g), z = board[i] * Math.sin(g);
+    if (m.when - board[i + 7] < 12) { const d = drift(board, i + 3, m.when); x += d[0]; z += d[1]; }
+    const k = Math.max(0, Math.min(1, ((x - ax) * sx + (z - az) * sz) / long)), dx = x - ax - sx * k, dz = z - az - sz * k;
+    if (dx * dx + dz * dz < far) send(id, m);
+  }
+  send(self, { tag: "done" });   // comes after the stars have had their turn
+}
+
+function star(s, msg, self) {
+  switch (msg.tag) {
+    case "burn":
+      if (s.doomed) return;
+      s.doomed = true;
+      tell({ is: "collapsing", id: self, at: now(), boom: now() + COLLAPSE / 1000 });
+      sendAfter(COLLAPSE, self, { tag: "core_gives_way" });
+      return;
+    case "stir": {            // the star works out its own new course
+      const t = msg.when, p = place(s, t), e = eddy(msg, p[0], p[2]), k = s.sweep;
+      const o = k ? drift(k, 0, t) : [0, 0], b = k ? drift(k, 0, t + 0.01) : o;
+      const vx = (b[0] - o[0]) * 100, vz = (b[1] - o[1]) * 100, grip = 0.6 * e.near;
+      const far = msg.keep ? 0.75 : 0.35;
+      const nx = vx * (1 - grip) + e.x * far, nz = vz * (1 - grip) + e.z * far;
+      const curl = Math.max(-2.4, Math.min(2.4, e.side * 5));
+      if (msg.keep) s.sweep = [o[0], o[1], nx + EASE * o[0] - curl * o[1], nz + EASE * o[1] + curl * o[0], t, curl];
+      else {                  // it glides to a halt, and circles the centre from there
+        const q = EASE * EASE + curl * curl, gx = (nx * EASE + nz * curl) / q, gz = (nz * EASE - nx * curl) / q;
+        s.home ??= [s.r, s.angle, s.speed];
+        s.r = Math.min(1.6, Math.hypot(p[0] + gx, p[2] + gz)); s.speed = 0.014 + 0.004 / (s.r + 0.3);
+        const a = Math.atan2(p[2] + gz, p[0] + gx); s.angle = a - s.speed * spin * t;
+        s.sweep = [p[0] - s.r * Math.cos(a), p[2] - s.r * Math.sin(a), 0, 0, t, curl];
+        const w = s.sweep; w[2] = nx + EASE * w[0] - curl * w[1]; w[3] = nz + EASE * w[1] + curl * w[0];
+      }
+      chart(s, self);
+      return;
+    }
+    case "home": {            // back to the orbit it was born with
+      if (!s.home) return;
+      const t = msg.when, p = place(s, t); [s.r, s.angle, s.speed] = s.home; s.home = null; s.sweep = null;
+      const h = place(s, t), x = p[0] - h[0], z = p[2] - h[2];
+      s.sweep = [x, z, EASE * x, EASE * z, t, 0];
+      chart(s, self);
+      return;
+    }
+    case "core_gives_way":
+      send("supervisor", { tag: "blast", from: self, at: place(s, now()), when: now() });
+      throw new Error("supernova");
+    case "shock": {           // each star works out for itself whether it was close
+      const p = place(s, msg.when);
+      const far = Math.hypot(p[0] - msg.at[0], p[1] - msg.at[1], p[2] - msg.at[2]);
+      if (far < REACH) {
+        if (!felt.has(msg.from)) felt.set(msg.from, []);
+        felt.get(msg.from).push(self, msg.when + far / SHOCK_SPEED, 1 - far / REACH);
+      }
+    }
+  }
+}
+
+function supervisor(s, msg) {
+  switch (msg.tag) {
+    case "blast": tell({ is: "blast", msg }); // the page passes it to the other workers
+    // falls through
+    case "wave": {
+      const shock = Object.freeze({ tag: "shock", at: msg.at, when: msg.when, from: msg.from });
+      for (const name of procs.keys()) if (typeof name === "number") send(name, shock);
+      return;
+    }
+    case "DOWN":
+      tell({ is: "down", id: msg.name, reason: msg.reason });
+      if (s.restart) sendAfter(BURN, "supervisor", { tag: "restart", name: msg.name });
+      return;
+    case "restart":
+      if (!s.restart || procs.has(msg.name)) return;
+      tell({ is: "born", id: msg.name, row: birth(msg.name, now()) });
+      return;
+    case "policy": s.restart = msg.restart;
+  }
+}
+
+// ---- Making stars ----
+const bell_ = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(6.2832 * Math.random());
+function birth(id, born) {
+  const s = { doomed: false };
+  let heat;
+  if (Math.random() < 0.24) {
+    s.r = Math.abs(bell_()) * 0.15; s.angle = Math.random() * 6.2832; s.y = bell_() * 0.06 * Math.exp(-s.r * 3);
+    heat = 0.2 + Math.random() * 0.35;
+  } else {
+    s.r = Math.min(1.25, 0.1 - Math.log(1 - Math.random() * 0.96) * 0.33);
+    const loose = Math.random() < 0.3 ? 1.1 : 0.26;
+    s.angle = Math.floor(Math.random() * 2) * 3.1416 + Math.log(s.r / 0.1) * 2.3 + bell_() * loose;
+    s.y = bell_() * 0.014;
+    heat = Math.min(1, Math.max(0, (loose < 1 ? 0.68 : 0.35) + bell_() * 0.24));
+  }
+  s.speed = 0.014 + 0.004 / (s.r + 0.3);
+  s.heat = heat;
+  s.size = 0.7 + Math.pow(Math.random(), 9) * 3.4;
+  s.sweep = null;
+  spawn(id, star, s);
+  board.set([s.r, s.angle, s.speed, 0, 0, 0, 0, -99, 0], row(id));
+  return [s.r, s.angle, s.speed, s.y, s.heat, s.size, born];
+}
+
+onmessage = ({ data }) => {
+  if (data.open) {
+    ({ me, spin, epoch } = data.open);
+    const { stars, restart } = data.open;
+    of = data.open.of;
+    board = new Float32Array(Math.ceil((stars - me) / of) * 9);
+    spawn("supervisor", supervisor, { restart });
+    spawn("grid", grid, {});
+    const began = performance.now(), cells = new Float32Array(Math.ceil((stars - me) / of) * 7);
+    for (let id = me + 1, i = 0; id <= stars; id += of, i += 7) cells.set(birth(id, -9), i);
+    busy += performance.now() - began;
+    postMessage({ rows: cells, handled, busy, alive: procs.size - 2 }, [cells.buffer]);
+  } else if (data.call) {
+    if (!send(data.call, { tag: "burn" })) postMessage({ out: [{ is: "noproc", id: data.call }], handled, busy, alive: procs.size - 2 });
+  } else if (data.stir) send("grid", data.stir);
+  else send("supervisor", data.boss);
+};
+</script>
+
+<script>
+{
+const $ = (id) => document.getElementById(id), num = new Intl.NumberFormat("en-US");
+const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const canvas = $("sky"), gl = canvas.getContext("webgl2", { alpha: false, antialias: false });
+const cores = navigator.hardwareConcurrency || 4, NEVER = 1e9, BURN = 7;
+const say = (text, hot) => { const li = document.createElement("li"); li.textContent = text; if (hot) li.className = "hot"; $("log").prepend(li); while ($("log").children.length > 7) $("log").lastChild.remove(); };
+
+// ---- Shaders ----
+const VIEW = `uniform float t;uniform vec3 focus;uniform vec2 turn;uniform float zoom;uniform vec2 shape;uniform float px;
+vec4 see(vec3 p){p-=focus;float c=cos(turn.x),s=sin(turn.x);p=vec3(c*p.x+s*p.z,p.y,c*p.z-s*p.x);
+c=cos(turn.y);s=sin(turn.y);p=vec3(p.x,c*p.y+s*p.z,c*p.z-s*p.y);float w=1.0-p.z*.35;w=max(w,.05);return vec4(p.xy*zoom*shape+vec2(0.,.16*w),0.,w);}
+float h(float n){return fract(sin(n*91.345)*47453.5453);}`;
+const FIRE = `vec3 fire(float k){k=clamp(k,0.,1.3);return vec3(smoothstep(0.,.4,k),smoothstep(.25,1.05,k)*.88,smoothstep(.6,1.2,k));}`;
+const HEAD = "#version 300 es\nprecision highp float;";
+const DOT = HEAD + `in vec4 v;out vec4 o;void main(){float d=length(gl_PointCoord-.5)*2.;float a=exp(-d*d*4.5)*smoothstep(1.,.8,d);o=vec4(v.rgb*a*v.a,1.);}`;
+function make(vs, fs) {
+  const p = gl.createProgram();
+  for (const [kind, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+    const s = gl.createShader(kind); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
+    gl.attachShader(p, s);
+  }
+  gl.linkProgram(p);
+  const at = {};
+  for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; at[n] = gl.getUniformLocation(p, n); }
+  return { p, at };
+}
+let P;
+function programs() {
+  return {
+    stars: make(HEAD + VIEW + `uniform float spin;uniform float light;
+layout(location=0)in vec4 a;layout(location=1)in vec3 b;layout(location=2)in vec4 c;layout(location=3)in vec4 k0;layout(location=4)in vec2 k1;out vec4 v;
+vec3 tint(float k){return k<.5?mix(vec3(1.,.42,.22),vec3(1.,.86,.62),k*2.):mix(vec3(1.,.86,.62),vec3(.5,.68,1.),k*2.-1.);}
+void main(){float g=a.y+a.z*spin*t;float T=max(t-k1.x,0.),f=exp(-.6*T);vec2 e=f*vec2(cos(k1.y*T),-sin(k1.y*T)),m=k0.xy+k0.zw*T;
+vec2 d=vec2(m.x*e.x-m.y*e.y,m.x*e.y+m.y*e.x);float rush=min(max(length(k0.zw),length(k0.xy)*.7)*3.,1.)*exp(-1.1*T);
+gl_Position=see(vec3(a.x*cos(g)+d.x,a.w,a.x*sin(g)+d.y));
+float hot=t>c.z?exp((c.z-t)*.7)*c.w:0.;float dying=clamp((t-c.x)/max(c.y-c.x,.01),0.,1.);
+float age=t-b.z;float s=b.y*(1.+hot*2.5)+dying*(1.-pow(dying,6.))*14.*(1.+.25*sin(t*40.));
+vec3 k=mix(tint(b.x),vec3(1.,.95,.85),hot);k=mix(k,vec3(.3,.75,1.),rush*.75);k=mix(k,vec3(1.,.25,.08),dying);
+gl_PointSize=px*(1.6+s*1.5)*sqrt(zoom)*1.3;
+v=vec4(k,light*(.45+.35*b.y+hot*2.+rush*.9+dying*5.)*smoothstep(0.,1.5,age));
+if(t>=c.y)gl_Position=vec4(9.,9.,9.,1.);}`, DOT),
+    haze: make(HEAD + VIEW + `uniform float spin;out vec4 v;void main(){float n=float(gl_VertexID);
+float r=.06+pow(h(n),1.2)*.95;float g=floor(h(n+.3)*2.)*3.1416+log(r/.1+.4)*2.3+(h(n+.7)-.5)*.8+(.014+.004/(r+.3))*spin*t;
+gl_Position=see(vec3(r*cos(g),(h(n+.1)-.5)*.03,r*sin(g)));gl_PointSize=min(px*(60.+110.*h(n+.5))*zoom,500.);
+vec3 k=mix(vec3(1.,.62,.35),h(n+.9)<.35?vec3(.95,.25,.5):vec3(.25,.4,1.),smoothstep(.1,.45,r));v=vec4(k,.028+.05*exp(-r*7.));}`, DOT),
+    far: make(HEAD + VIEW + `out vec4 v;void main(){float n=float(gl_VertexID)+7.;gl_Position=vec4(h(n)*2.-1.,h(n+.5)*2.-1.,0.,1.);
+gl_PointSize=px*(1.5+2.*pow(h(n+.2),8.));v=vec4(.75,.82,1.,.12+.5*pow(h(n+.8),4.));}`, DOT),
+    embers: make(HEAD + VIEW + FIRE + `uniform vec3 at;uniform float age;uniform float seed;out vec4 v;void main(){float n=float(gl_VertexID)+seed*300.;
+float u=h(n)*2.-1.,f=h(n+.25)*6.2832,q=sqrt(1.-u*u);vec3 d=vec3(q*cos(f),u,q*sin(f));
+float go=(.05+.17*pow(h(n+.5),.6))*(1.-exp(-age*.95));vec3 p=d*go;
+p+=.012*age*.5*vec3(sin(p.y*60.+age+n),sin(p.z*60.+age*1.3),sin(p.x*60.-age));
+gl_Position=see(at+p);float life=2.+5.*h(n+.75);float k=1.-age/life;
+gl_PointSize=px*(1.5+3.5*pow(h(n+.6),4.))*sqrt(zoom)*max(k,0.)*1.4;
+v=vec4(fire(k*1.15),k<=0.?0.:(.5+.5*sin(age*9.+n))*.7+.35);if(k<=0.)gl_Position=vec4(9.,9.,9.,1.);}`, DOT),
+    nova: make(HEAD + VIEW + `uniform vec3 at;out vec2 q;void main(){q=vec2((gl_VertexID&1)*2-1,(gl_VertexID&2)-1);
+vec4 c=see(at);gl_Position=vec4(c.xy+q*.34*zoom*shape,0.,c.w);}`, HEAD + FIRE + `in vec2 q;out vec4 o;uniform float age;uniform float seed;uniform float flash;
+float h(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float n(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fbm(vec3 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+3.1;a*=.5;}return s;}
+void main(){float r=length(q);if(r>1.)discard;float R=.62*(1.-exp(-age*1.05))+.02;
+vec3 w=vec3(q/R*1.5,seed*9.+age*.22);float s=fbm(w*1.4+fbm(w*2.)*1.3);
+float edge=r/R+(s-.5)*1.1;float body=smoothstep(1.05,.55,edge);
+float gone=age/${BURN.toFixed(1)};float eat=smoothstep(gone*.95-.12,gone*.95+.16,s*1.25);
+float heat=(1.25*exp(-age*.42)+.12)*(.45+s*1.1)*(1.15-.4*r/R);
+vec3 c=fire(heat)*body*eat*(.35+1.5*exp(-age*.5))*(1.-smoothstep(.8,1.,gone));
+float a=atan(q.y,q.x);float wr=age*.33;c+=vec3(.55,.75,1.)*exp(-pow((r-wr)/(.012+.012*age),2.))*exp(-age*1.1)*(.6+.6*n(vec3(q/max(r,.01)*4.,seed)));
+float f=exp(-age*3.2)*flash;c+=vec3(1.,.93,.85)*f*(.035/(r*r+.012)+.5*exp(-abs(q.y)*60.)*(1.-r)+.3*exp(-abs(q.x)*70.)*(1.-r));
+o=vec4(c*smoothstep(1.,.75,r),1.);}`)
+  };
+}
+
+/** How far a swept star is off its orbit. k holds the offset and drive at the start, the time, and which way it curls. */
+const EASE = 0.6;
+function drift(k, i, t) {
+  const T = t - k[i + 4], f = Math.exp(-EASE * T), c = f * Math.cos(k[i + 5] * T), q = -f * Math.sin(k[i + 5] * T);
+  const x = k[i] + k[i + 2] * T, z = k[i + 1] + k[i + 3] * T;
+  return [x * c - z * q, x * q + z * c];
+}
+
+// ---- The universe ----
+let u = null;                 // { workers, stars, base, life, vao, ... }
+const novas = [], packets = [], notes = new Map(), TRIP = 1.5;
+const cam = { yaw: .5, pitch: .95, base: [.5, .95], zoom: 1, want: 1, focus: [0, 0, 0], on: null };
+let picked = 0;
+const spin = calm ? 0 : 1;
+const clock = () => u ? (performance.timeOrigin + performance.now() - u.epoch) / 1000 : 0;
+const place = (id, t) => { const i = (id - 1) * 7, b = u.base, a = b[i + 1] + b[i + 2] * spin * t, d = drift(u.sweep, (id - 1) * 6, t); return [b[i] * Math.cos(a) + d[0], b[i + 3], b[i] * Math.sin(a) + d[1]]; };
+const kind = (id) => { const h = u.base[(id - 1) * 7 + 4]; return h < .2 ? "cool red star" : h < .42 ? "orange star" : h < .6 ? "yellow star" : h < .78 ? "white star" : "hot blue star"; };
+
+function open(stars) {
+  if (u) { u.workers.forEach((w) => w.terminate()); gl.deleteVertexArray(u.vao); u.buffers.forEach((b) => gl.deleteBuffer(b)); }
+  $("facts").textContent = `Starting ${num.format(stars)} actors.`;
+  novas.length = packets.length = 0; notes.clear(); picked = 0; cam.on = null; $("log").textContent = "";
+  const count = Math.max(1, Math.min(8, cores - 2, Math.ceil(stars / 2500)));
+  const vao = gl.createVertexArray(), buffers = [gl.createBuffer(), gl.createBuffer(), gl.createBuffer()];
+  const now = u = { stars, epoch: performance.timeOrigin + performance.now(), base: new Float32Array(stars * 7), life: new Float32Array(stars * 4), sweep: new Float32Array(stars * 6), stirred: false, owed: 0, vao, buffers, workers: [], handled: [], alive: [], busy: [], waiting: count, dirty: false, shaken: new Map() };
+  for (let i = 0; i < stars; i++) now.life.set([NEVER, NEVER, NEVER, 0], i * 4);
+  const url = URL.createObjectURL(new Blob([$("actors").textContent], { type: "text/javascript" }));
+  for (let me = 0; me < count; me++) {
+    const w = new Worker(url);
+    w.onerror = (e) => { $("facts").textContent = "The actors could not start: " + (e.message || "this browser blocked the worker."); };
+    w.onmessage = ({ data }) => { if (u === now) hear(me, data); };
+    w.postMessage({ open: { me, of: count, stars, spin, epoch: now.epoch, restart: $("again").checked } });
+    now.workers.push(w);
+  }
+}
+function begin() {
+  gl.bindVertexArray(u.vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, u.buffers[0]); gl.bufferData(gl.ARRAY_BUFFER, u.base, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 28, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, 16);
+  gl.bindBuffer(gl.ARRAY_BUFFER, u.buffers[1]); gl.bufferData(gl.ARRAY_BUFFER, u.life, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 16, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, u.buffers[2]); gl.bufferData(gl.ARRAY_BUFFER, u.sweep, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 4, gl.FLOAT, false, 24, 0);
+  gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 2, gl.FLOAT, false, 24, 16);
+  gl.bindVertexArray(null);
+  say(`${num.format(u.stars)} star actors are running`);
+  facts();
+}
+const live = (id, ...v) => { v.forEach(([k, x]) => { u.life[(id - 1) * 4 + k] = x; }); u.dirty = true; };
+function hear(me, data) {
+  u.handled[me] = data.handled; u.alive[me] = data.alive; u.busy[me] = data.busy;
+  if (data.rows) {
+    for (let i = 0, id = me + 1; i < data.rows.length; i += 7, id += u.workers.length) u.base.set(data.rows.subarray(i, i + 7), (id - 1) * 7);
+    if (!--u.waiting) begin();
+    return;
+  }
+  const m = data.moved;
+  if (m?.length) {
+    for (let i = 0; i < m.length; i += 10) {
+      const at = (m[i] - 1) * 6, b = (m[i] - 1) * 7;
+      for (let j = 0; j < 3; j++) if (u.base[b + j] !== m[i + 1 + j]) { u.base[b + j] = m[i + 1 + j]; u.moved = true; }
+      for (let j = 0; j < 6; j++) u.sweep[at + j] = m[i + 4 + j];
+    }
+    u.stirred = true;
+  }
+  for (const { by, list } of data.shaken ?? []) {
+    const n = novas.find((one) => one.id === by), odds = 150 / list.length;
+    for (let i = 0; i < list.length; i += 3) {
+      u.life[(list[i] - 1) * 4 + 2] = list[i + 1]; u.life[(list[i] - 1) * 4 + 3] = list[i + 2];
+      if (n && n.links.length < 60 && Math.random() < odds) n.links.push([list[i], list[i + 1]]);
+    }
+    u.dirty = true;
+    if (u.shaken.has(by)) u.shaken.set(by, u.shaken.get(by) + list.length / 3);
+  }
+  for (const e of data.out) {
+    if (e.is === "stirred") u.owed--;
+    else if (e.is === "collapsing") { live(e.id, [0, e.at], [1, e.boom]); notes.set(e.id, { at: e.at, boom: e.boom }); say(`Star ${e.id} got your message: burn. Its core is collapsing`); }
+    else if (e.is === "blast") {
+      const m = e.msg;
+      live(m.from, [1, m.when]);
+      if (novas.length > 15) novas.shift();
+      novas.push({ id: m.from, at: m.at, when: m.when, seed: Math.random(), links: [] });
+      notes.delete(m.from);
+      u.shaken.set(m.from, 0);
+      u.workers.forEach((w, i) => i !== me && w.postMessage({ boss: { ...m, tag: "wave" } }));
+      const was = u;
+      setTimeout(() => { if (u === was) { say(`${num.format(u.shaken.get(m.from))} nearby stars felt the shock and lived`); u.shaken.delete(m.from); } }, 1500);
+    }
+    else if (e.is === "down") { packets.push({ text: "DOWN", from: e.id, to: $("boss"), start: clock() + .5, lasts: TRIP }); say(`Star ${e.id} crashed. Reason: ${e.reason}`, true); }
+    else if (e.is === "born") {
+      u.base.set(e.row, (e.id - 1) * 7); u.sweep.fill(0, (e.id - 1) * 6, e.id * 6); u.stirred = true;
+      gl.bindBuffer(gl.ARRAY_BUFFER, u.buffers[0]); gl.bufferSubData(gl.ARRAY_BUFFER, (e.id - 1) * 28, new Float32Array(e.row));
+      live(e.id, [0, NEVER], [1, NEVER], [2, NEVER], [3, 0]);
+      packets.push({ text: "restart", from: $("boss"), to: e.id, start: clock(), lasts: TRIP });
+      say(`The supervisor restarted star ${e.id} as a new star`);
+    }
+    else if (e.is === "noproc") say(`Star ${e.id} doesn't answer. It already burned up`, true);
+  }
+}
+const sum = (list) => list.reduce((a, b) => a + (b || 0), 0);
+// A page can't read the memory of its workers. One star actor was measured at about 300 bytes in V8, Chrome's engine.
+const ACTOR = 300;
+let drawing = 0, seen = null, peak = 0;
+/** CPU: time spent working, as a share of all cores. Memory: what the browser reports, or the parts the page can count. */
+function facts() {
+  if (!u || u.waiting) return;
+  const b = (n) => `<b>${typeof n === "number" ? num.format(n) : n}</b>`, now = performance.now(), mail = sum(u.handled);
+  let rate = 0;
+  const busy = sum(u.busy);
+  if (seen?.u === u) {
+    const span = now - seen.now, share = (ms) => Math.max(0, ms / span * 100);
+    const actors = share(busy - seen.busy), page = share(drawing - seen.drawing), all = (actors + page) / cores;
+    peak = Math.max(peak, all); rate = Math.max(0, Math.round((mail - seen.mail) / span * 1000));
+    const heaps = sum(u.alive) * ACTOR, arrays = u.stars * 104, own = performance.memory?.usedJSHeapSize || 0;
+    const mb = (n) => `${num.format(Math.max(1, Math.round(n / 1048576)))} MB`;
+    $("load").innerHTML = `CPU ${b((all < 10 ? all.toFixed(1) : Math.round(all)) + "%")} of this computer (actors ${actors.toFixed(1)}%, drawing ${page.toFixed(1)}% of one core). Peak ${b(Math.round(peak) + "%")}. Memory about ${b(mb(heaps + own + arrays))}, of which the star actors take ${mb(heaps)}.`;
+  }
+  if (seen?.u !== u) peak = 0;
+  seen = { u, now, busy, drawing, mail };
+  $("facts").innerHTML = `${b(sum(u.alive))} stars alive, ${b(sum(u.handled))} messages handled (${b(rate)} a second), ${b(u.workers.length)} worker thread${u.workers.length > 1 ? "s" : ""}. Your browser reports ${b(cores)} cores.`;
+}
+setInterval(facts, 1000);
+
+// ---- Calling a star ----
+function call(id) {
+  if (!u || u.waiting) return;
+  if (!(Number.isInteger(id) && id >= 1 && id <= u.stars)) { say(`Pick an ID from 1 to ${num.format(u.stars)}`, true); return; }
+  $("id").value = id; picked = 0;
+  if (u.life[(id - 1) * 4 + 1] > clock() + 1e6) { cam.on = id; cam.until = clock() + 1.7 + BURN + ($("show").checked ? TRIP : 0); }
+  const was = u, deliver = () => { if (u === was) u.workers[(id - 1) % u.workers.length].postMessage({ call: id }); };
+  if (!$("show").checked) return deliver();
+  // Real delivery takes well under a millisecond. The page holds the message back so that it can be seen.
+  packets.push({ text: "burn", from: $("go"), to: id, start: clock(), lasts: TRIP });
+  setTimeout(deliver, TRIP * 1000);
+}
+$("form").onsubmit = (e) => { e.preventDefault(); call(Number($("id").value.replace(/[\s,]/g, "") || NaN)); };
+$("any").onclick = () => { if (!u) return; for (let i = 0; i < 99; i++) { const id = 1 + Math.floor(Math.random() * u.stars); if (u.life[(id - 1) * 4 + 1] > 1e8) return call(id); } };
+$("again").onchange = (e) => u.workers.forEach((w) => w.postMessage({ boss: { tag: "policy", restart: e.target.checked } }));
+$("keep").onchange = (e) => { if (e.target.checked) u.workers.forEach((w) => w.postMessage({ stir: { tag: "home", when: clock() } })); };
+$("many").onchange = (e) => open(Number(e.target.value));
+
+// ---- Camera and pointer ----
+let shape = [1, 1], px = 1;
+function project(p) {
+  let [x, y, z] = p.map((v, i) => v - cam.focus[i]);
+  let c = Math.cos(cam.yaw), s = Math.sin(cam.yaw); [x, z] = [c * x + s * z, c * z - s * x];
+  c = Math.cos(cam.pitch); s = Math.sin(cam.pitch); [y, z] = [c * y + s * z, c * z - s * y];
+  const w = Math.max(.05, 1 - z * .35), k = cam.zoom / w;
+  return [(x * k * shape[0] + 1) / 2 * innerWidth, (1 - .16 - y * k * shape[1]) / 2 * innerHeight];
+}
+function pick(mx, my) {
+  const t = clock(); let best = 22, id = 0;
+  for (let i = 1; i <= u.stars; i++) {
+    if (u.life[(i - 1) * 4 + 1] < 1e8) continue;
+    const [x, y] = project(place(i, t)), d = Math.hypot(x - mx, y - my) - u.base[(i - 1) * 7 + 5] * 2;
+    if (d < best) { best = d; id = i; }
+  }
+  return id;
+}
+const hands = new Map(); let moved = 0, spread = 0;
+canvas.onpointerdown = (e) => { canvas.setPointerCapture(e.pointerId); hands.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; spread = 0; };
+canvas.onpointermove = (e) => {
+  const was = hands.get(e.pointerId); if (!was) return;
+  const dx = e.clientX - was[0], dy = e.clientY - was[1]; hands.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy);
+  if (hands.size > 1) { const [a, b] = [...hands.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (spread) scale(d / spread); spread = d; cam.base[0] += dx * .003; cam.base[1] = Math.min(1.5, Math.max(.1, cam.base[1] + dy * .003)); return; }
+  if (moved > 6 && e.pointerType === "mouse") { cam.base[0] += dx * .005; cam.base[1] = Math.min(1.5, Math.max(.1, cam.base[1] + dy * .005)); }
+};
+// ---- Stirring: a mouse stirs as it moves, a finger as it drags ----
+/** The point of the galaxy's disc that is under the pointer. */
+function under(mx, my) {
+  const X = (2 * mx / innerWidth - 1) / (cam.zoom * shape[0]), Y = (1 - 2 * my / innerHeight - .16) / (cam.zoom * shape[1]);
+  let c = Math.cos(cam.pitch), s = Math.sin(cam.pitch);
+  const down = s + .35 * c * Y; if (down < .08) return null;
+  const q = (cam.focus[1] + c * Y) / down, w = 1 - .35 * q; if (w < .1) return null;
+  const x = X * w, z = s * Y * w + c * q; c = Math.cos(cam.yaw); s = Math.sin(cam.yaw);
+  return [cam.focus[0] + c * x - s * z, cam.focus[2] + s * x + c * z];
+}
+let hand = null, stroke = null;
+const stirs = (e) => e.pointerType === "mouse" ? !hands.size : hands.size === 1;
+canvas.addEventListener("pointermove", (e) => {
+  if (!stirs(e)) { hand = stroke = null; return; }
+  if (hand && e.timeStamp - hand.when < 250) {
+    stroke ??= { from: hand, to: null };
+    stroke.to = { x: e.clientX, y: e.clientY, when: e.timeStamp };
+  }
+  hand = { x: e.clientX, y: e.clientY, when: e.timeStamp };
+});
+canvas.addEventListener("pointerleave", () => { hand = null; });
+canvas.addEventListener("pointerdown", () => { hand = stroke = null; });
+/** Sends the latest stroke to the grid of every worker, once they are done with the one before. */
+function stir() {
+  if (!stroke || u.owed > 0 || stroke.to.when - stroke.from.when < 30) return;
+  const { from, to } = stroke, a = under(from.x, from.y), b = under(to.x, to.y); stroke = null;
+  if (!a || !b) return;
+  const time = (to.when - from.when) / 1000, way = [b[0] - a[0], b[1] - a[1]], far = Math.hypot(...way); if (far < 1e-4) return;
+  const close = Math.min(1, 1.2 / cam.zoom), speed = Math.min(.75 * close, .5 * far / time) / far;
+  u.owed = u.workers.length;
+  u.workers.forEach((w) => w.postMessage({ stir: { tag: "stir", a, b, push: way.map((v) => v * speed), reach: .1 * close, when: clock(), keep: $("keep").checked } }));
+}
+canvas.onpointerup = (e) => {
+  hands.delete(e.pointerId);
+  if (moved > 6 || !u || u.waiting) return;
+  picked = pick(e.clientX, e.clientY);
+  if (picked) { $("id").value = picked; $("ring").firstChild.textContent = `Star ${picked}, ${kind(picked)}`; }
+};
+canvas.onpointercancel = (e) => hands.delete(e.pointerId);
+canvas.ondblclick = () => { if (picked) call(picked); };
+const scale = (k) => { cam.want = Math.min(8, Math.max(.6, cam.want * k)); };
+canvas.addEventListener("wheel", (e) => { e.preventDefault(); scale(Math.exp(-e.deltaY * .0012)); }, { passive: false });
+
+// ---- Drawing ----
+function use(prog, t, more = {}) {
+  gl.useProgram(prog.p);
+  const all = { t, zoom: cam.zoom, px, spin, ...more };
+  for (const k in all) if (prog.at[k]) gl.uniform1f(prog.at[k], all[k]);
+  if (prog.at.focus) gl.uniform3fv(prog.at.focus, cam.focus);
+  if (prog.at.turn) gl.uniform2f(prog.at.turn, cam.yaw, cam.pitch);
+  if (prog.at.shape) gl.uniform2fv(prog.at.shape, shape);
+}
+let last = 0;
+function draw(ms) {
+  requestAnimationFrame(draw);
+  const began = performance.now(); paint(ms); drawing += performance.now() - began;
+}
+function paint(ms) {
+  if (!u || u.waiting) return;
+  const dt = Math.min(.1, (ms - last) / 1000); last = ms;
+  const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr);
+  if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+  const small = Math.min(W, H * 1.25); shape = [small / W * .95, small / H * .95]; px = dpr * Math.max(.75, small / dpr / 1000);
+  const t = clock();
+  if (cam.on && t > cam.until) cam.on = null;
+  [cam.yaw, cam.pitch] = cam.base;
+  stir();
+  const nova = cam.on && novas.find((n) => n.id === cam.on);
+  const goal = cam.on ? (nova ? nova.at : place(cam.on, t)) : [0, 0, 0], ease = calm ? 1 : 1 - Math.exp(-dt * 2.6);
+  cam.focus = cam.focus.map((v, i) => v + (goal[i] - v) * ease);
+  cam.zoom += ((cam.on ? Math.max(3, cam.want) : cam.want) - cam.zoom) * ease;
+
+  if (u.dirty) { u.dirty = false; gl.bindBuffer(gl.ARRAY_BUFFER, u.buffers[1]); gl.bufferSubData(gl.ARRAY_BUFFER, 0, u.life); }
+  if (u.moved) { u.moved = false; gl.bindBuffer(gl.ARRAY_BUFFER, u.buffers[0]); gl.bufferSubData(gl.ARRAY_BUFFER, 0, u.base); }
+  if (u.stirred) { u.stirred = false; gl.bindBuffer(gl.ARRAY_BUFFER, u.buffers[2]); gl.bufferSubData(gl.ARRAY_BUFFER, 0, u.sweep); }
+  gl.viewport(0, 0, W, H); gl.clearColor(.012, .012, .035, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+  use(P.far, t); gl.drawArrays(gl.POINTS, 0, 500);
+  use(P.haze, t); gl.drawArrays(gl.POINTS, 0, 260);
+  use(P.stars, t, { light: Math.min(1.5, Math.max(.1, Math.sqrt(30000 / u.stars))) });
+  gl.bindVertexArray(u.vao); gl.drawArrays(gl.POINTS, 0, u.stars); gl.bindVertexArray(null);
+  for (let i = novas.length - 1; i >= 0; i--) if (t - novas[i].when > BURN) novas.splice(i, 1);
+  for (const n of novas) {
+    const age = Math.max(0, t - n.when), more = { age, seed: n.seed, flash: calm ? .15 : 1 };
+    use(P.nova, t, more); gl.uniform3fv(P.nova.at.at, n.at); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    use(P.embers, t, more); gl.uniform3fv(P.embers.at.at, n.at); gl.drawArrays(gl.POINTS, 0, 1500);
+  }
+  wire(t, dpr);
+  const ring = $("ring");
+  if (picked && u.life[(picked - 1) * 4 + 1] < 1e8) picked = 0;
+  ring.hidden = !picked;
+  if (picked) { const [x, y] = project(place(picked, t)); ring.style.transform = `translate(${x}px,${y}px)`; ring.className = x > innerWidth - 220 ? "flip" : ""; }
+}
+
+// ---- Messages on their way ----
+const wires = $("wires"), pen = wires.getContext("2d");
+const spot = (end, t) => {
+  if (typeof end === "number") return project(novas.find((n) => n.id === end)?.at ?? place(end, t));
+  const b = end.getBoundingClientRect(); return [b.left + b.width / 2, b.top];
+};
+function tag(text, x, y, color) {
+  pen.font = "600 14px Sora,system-ui,sans-serif";
+  const w = pen.measureText(text).width + 16;
+  x = Math.max(4, Math.min(innerWidth - w - 4, x)); y = Math.max(4, Math.min(innerHeight - 30, y));
+  pen.fillStyle = "rgba(4,4,10,.85)"; pen.beginPath(); pen.roundRect(x, y, w, 26, 6); pen.fill();
+  pen.strokeStyle = color; pen.lineWidth = 1; pen.stroke();
+  pen.fillStyle = "#eef1fb"; pen.fillText(text, x + 8, y + 18);
+}
+function dot(x, y, r, color) {
+  const g = pen.createRadialGradient(x, y, 0, x, y, r * 4); g.addColorStop(0, "#fff"); g.addColorStop(.25, color); g.addColorStop(1, "transparent");
+  pen.fillStyle = g; pen.beginPath(); pen.arc(x, y, r * 4, 0, 7); pen.fill();
+}
+/** The line a message takes, the lit part behind it, and the message itself. */
+function run(a, b, k, color, text) {
+  const mx = (a[0] + b[0]) / 2 + (b[1] - a[1]) * .22, my = (a[1] + b[1]) / 2 - (b[0] - a[0]) * .22;
+  const at = (q) => [0, 1].map((i) => (1 - q) ** 2 * a[i] + 2 * q * (1 - q) * [mx, my][i] + q * q * b[i]);
+  pen.strokeStyle = color; pen.lineWidth = 1.5; pen.globalAlpha = .4; pen.setLineDash([3, 6]);
+  pen.beginPath(); pen.moveTo(...a); pen.quadraticCurveTo(mx, my, ...b); pen.stroke(); pen.setLineDash([]);
+  pen.globalAlpha = 1; pen.lineWidth = 3; pen.beginPath();
+  for (let i = 0; i <= 12; i++) pen.lineTo(...at(Math.max(0, k - .25 + i / 48)));
+  pen.stroke();
+  const p = at(k); dot(...p, 5, color); tag(text, p[0] + 14, p[1] - 13, color);
+}
+function wire(t, dpr) {
+  if (wires.width !== canvas.width || wires.height !== canvas.height) { wires.width = canvas.width; wires.height = canvas.height; }
+  pen.setTransform(dpr, 0, 0, dpr, 0, 0); pen.clearRect(0, 0, innerWidth, innerHeight);
+  for (let i = packets.length - 1; i >= 0; i--) if (t > packets[i].start + packets[i].lasts) packets.splice(i, 1);
+  for (const [id, n] of notes) if (t > n.boom + 1) notes.delete(id);
+  if (!$("show").checked) return;
+  for (const n of novas) {    // shock messages, a sample of the stars that felt them
+    const a = project(n.at);
+    pen.strokeStyle = "#9cc4ff"; pen.lineWidth = 1;
+    for (const [id, due] of n.links) {
+      const k = (t - n.when) / Math.max(.05, due - n.when), fade = k < 1 ? 1 : 1 - (t - due) / .5;
+      if (k < 0 || fade <= 0) continue;
+      const b = project(place(id, t)), q = Math.min(1, k), x = a[0] + (b[0] - a[0]) * q, y = a[1] + (b[1] - a[1]) * q;
+      pen.globalAlpha = fade * .5; pen.beginPath(); pen.moveTo(...a); pen.lineTo(x, y); pen.stroke();
+      pen.globalAlpha = fade; dot(x, y, 2.2, "#9cc4ff");
+    }
+    pen.globalAlpha = 1;
+    if (n.links.length && t - n.when < 1.8) tag("shock, to every star", a[0] - 80, a[1] + 60, "#9cc4ff");
+  }
+  for (const [id, n] of notes) {  // what the star is doing with its mail
+    const p = project(place(id, t)), left = Math.max(0, n.boom - t), k = 1 - left / (n.boom - n.at);
+    pen.strokeStyle = "#ff6a4d"; pen.lineWidth = 2; pen.beginPath(); pen.arc(...p, 26, -1.57, -1.57 + 6.283 * k); pen.stroke();
+    const e = -1.57 + 6.283 * k; dot(p[0] + 26 * Math.cos(e), p[1] + 26 * Math.sin(e), 4, "#ff6a4d");
+    tag(t - n.at < .6 ? "Mailbox: burn" : `To itself: core_gives_way in ${left.toFixed(1)} s`, p[0] + 42, p[1] - 13, "#ff6a4d");
+  }
+  for (const m of packets) if (t >= m.start) {
+    const k = calm ? .5 : (t - m.start) / m.lasts;
+    run(spot(m.from, t), spot(m.to, t), k * k * (3 - 2 * k), m.text === "DOWN" ? "#ff6a4d" : "#ffe08a", m.text);
+  }
+}
+
+// ---- Start ----
+function start(kept) {
+  try {
+    if (!gl) throw Error("This page needs WebGL 2, which this browser has turned off.");
+    P = programs();
+    $("many").value = kept?.many ?? (matchMedia("(pointer:coarse)").matches || cores < 4 ? "15000" : "40000");
+    if (kept?.id) $("id").value = kept.id;
+    $("again").checked = Boolean(kept?.again); $("show").checked = !kept?.hide; $("keep").checked = !kept?.loose;
+    open(Number($("many").value));
+    requestAnimationFrame(draw);
+  } catch (error) { $("facts").textContent = error.message; }
+}
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({ many: $("many").value, id: $("id").value, again: $("again").checked, hide: !$("show").checked, loose: !$("keep").checked }));
+if (hot?.ready) hot.ready(start); else start(hot?.data);
+}
+</script>
+</body>
+</html>
