@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Star Actor Galaxy</title>
-<meta name="claude:search" content="An interactive galaxy where every star is an Erlang-style actor with its own ID, private state and mailbox. Moving the pointer stirs the stars into glowing swirls, like a sea. Type a star's ID, or click a star, and burn it: it collapses, explodes as a supernova and burns up while the other stars keep running. Messages run as glowing packets along lines to each star's mailbox. Dark, full-screen spiral galaxy with a live message log. An actor model demo and supernova simulator.">
+<meta name="claude:search" content="An interactive galaxy where every star is an Erlang-style actor with its own ID, private state and mailbox. Moving the pointer stirs the stars into glowing swirls, like a sea. Type a star's ID, or click a star, and burn it: it collapses, explodes as a supernova and burns up while the other stars keep running. A meteor can be launched through the galaxy, killing every star in its path. Messages run as glowing packets along lines to each star's mailbox. Dark, full-screen spiral galaxy with a live message log. An actor model demo and supernova simulator.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600&display=swap">
 <style>
@@ -23,6 +23,7 @@ header::before{content:'';position:absolute;z-index:-1;left:-60px;top:-60px;widt
 header{position:relative;z-index:0;max-width:23rem;text-shadow:0 0 12px #000,0 0 3px #000}
 h1{font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:600;margin:0 0 8px;letter-spacing:-.03em}
 p{margin:0}
+#how{pointer-events:auto;height:44px;padding:0;border:0;background:none;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:4px;text-shadow:inherit}
 #log{list-style:none;margin:0;padding:0;width:min(19rem,38vw);font-size:14px;line-height:1.4;text-align:right;text-shadow:0 0 6px #000,0 0 2px #000}
 #log{position:relative;z-index:1}#log li{width:fit-content;margin:0 0 3px auto;padding:2px 8px;border-radius:6px;background:rgb(4 4 10/.72);color:var(--dim)}#log li:first-child{color:var(--ink)}#log .hot{color:var(--fire)}
 #wires{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
@@ -34,7 +35,7 @@ p{margin:0}
 <canvas id="sky" role="img" aria-label="A turning spiral galaxy. Every star in it is an actor."></canvas>
 <div id="ring" hidden><span></span></div>
 <main>
-  <header><h1>Star Actor Galaxy</h1><p>Every star here is an actor with its own ID, private state and mailbox. Sweep your pointer through them to stir them. Burn one and it explodes.</p></header>
+  <header><h1>Star Actor Galaxy</h1><p>Every star here is an actor with its own ID, private state and mailbox. Sweep your pointer through them to stir them. Burn one, or launch a meteor at them.</p><button type="button" id="how">How it works</button></header>
   <ol id="log" reversed aria-live="polite" aria-label="What the actors report"></ol>
 <style>
 footer{grid-column:1/-1;grid-row:3;pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
@@ -55,6 +56,7 @@ button:hover{filter:brightness(1.15)}
       <label for="id">Star ID<input type="text" id="id" inputmode="numeric" autocomplete="off" value="4217"></label>
       <button id="go">Burn it</button>
       <button type="button" id="any">Burn any star</button>
+      <button type="button" id="rock">Launch meteor</button>
     </form>
     <div class="set">
       <label for="many">Stars<select id="many"><option value="100">100</option><option value="1000">1,000</option><option value="5000">5,000</option><option value="15000">15,000</option><option value="40000">40,000</option><option value="80000">80,000</option><option value="150000">150,000</option><option value="300000">300,000</option><option value="500000">500,000</option><option value="1000000">1,000,000</option><option value="2000000">2,000,000</option><option value="3000000">3,000,000</option><option value="5000000">5,000,000</option><option value="10000000">10,000,000</option></select></label>
@@ -67,6 +69,102 @@ button:hover{filter:brightness(1.15)}
   </footer>
 </main>
 <canvas id="wires" aria-hidden="true"></canvas>
+
+<style>
+dialog{width:min(780px,calc(100vw - 24px));max-height:calc(100dvh - 32px);padding:0;border:1px solid #ffffff40;border-radius:16px;background:#0c0d1a;color:var(--ink);overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgb(0 0 0/.65)}
+dialog>div{padding:0 clamp(16px,4vw,36px) 32px}
+.top{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;background:#0c0d1a;padding:16px 0 12px;border-bottom:1px solid var(--line)}
+dialog h2{margin:0;font-size:28px;line-height:1.1;letter-spacing:-.02em}
+dialog h3{margin:30px 0 8px;font-size:19px;line-height:1.3}
+dialog p,dialog li{max-width:68ch;color:#d3d8ea}dialog p+p{margin-top:10px}dialog b{color:#fff}
+dialog ul,dialog ol{margin:8px 0;padding-left:22px}dialog li{margin:6px 0}
+dialog pre{overflow-x:auto;margin:12px 0;padding:14px 16px;border-radius:10px;background:#04040a;font:14px/1.55 ui-monospace,Consolas,monospace}
+dialog code{font:.92em ui-monospace,Consolas,monospace;color:#ffd9a0}dialog pre code{font:inherit;color:#e6e9f7}
+.path{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;margin:14px 0;padding:0!important;list-style:none}
+.path li{position:relative;margin:0;padding:12px;border-radius:10px;background:#1b1d33;font-size:14px;line-height:1.4}.path b{display:block;font-size:16px}
+.path li+li::before{content:"";position:absolute;left:-22px;top:50%;width:18px;border-top:2px solid var(--fire)}
+.path li:last-child{background:var(--fire);color:#1a0500}.path li:last-child b{color:#1a0500}
+dialog table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}dialog th,dialog td{text-align:left;vertical-align:top;padding:9px 10px 9px 0;border-top:1px solid var(--line)}dialog thead th{border:0;color:var(--dim);font-weight:400}
+@media(max-width:600px){.path{grid-template-columns:minmax(0,1fr);gap:20px}.path li+li::before{left:20px;top:-20px;width:0;height:20px;border:0;border-left:2px solid var(--fire)}dialog table{font-size:13px}}
+</style>
+<dialog id="info" aria-labelledby="info-title"><div>
+  <div class="top"><h2 id="info-title">How it works</h2><button type="button" id="shut">Close</button></div>
+
+  <h3>Every star is an actor</h3>
+  <p>An actor is a small, separate unit of a program. It has an ID, its own private state, and a mailbox. Nobody can reach in and change it. You can only send it a message, and it decides what to do. The idea is best known from the language Erlang, which runs phone networks and chat services this way.</p>
+
+  <h3>What happens when you burn a star</h3>
+  <ol class="path">
+    <li><b>Page</b>You press Burn it for star 4217.</li>
+    <li><b>Worker</b>A background thread that looks after that star finds it by ID.</li>
+    <li><b>Mailbox</b>The message <code>burn</code> joins the star's waiting line.</li>
+    <li><b>Star 4217</b>It reads its mail, collapses and explodes.</li>
+  </ol>
+  <p>The messages and mailboxes are real. The glowing line is a drawing: real delivery takes about a millisecond, so the page holds the message back for 1.5 seconds to let you see it. Untick <b>Show messages</b> to send it at once.</p>
+<pre><code>function star(s, msg, self) {
+  switch (msg.tag) {
+    case "burn":
+      if (s.doomed) return;            // already dying: ignore it
+      s.doomed = true;
+      sendAfter(1700, self, { tag: "core_gives_way" });
+      return;
+    case "core_gives_way":
+      throw new Error("supernova");    // the crash
+  }
+}</code></pre>
+  <p>This is shortened from the page's own code. All stars share this function. What makes each one separate is its state <code>s</code> and its mailbox.</p>
+
+  <h3>The mailbox</h3>
+  <p>A mailbox is a list of messages. The star takes them one at a time, in the order they came. So the sender never has to wait, and two messages can never change a star at the same moment. If you burn a star twice, it ignores the second message. Once it is dead, its mailbox is gone and nobody answers.</p>
+
+  <h3>One star in memory</h3>
+<pre><code>{
+  name: 4217,                      // its ID
+  state: { r: 0.42, angle: 1.3 },  // what it knows about itself
+  box: [ { tag: "burn" } ],        // its mailbox, null when empty
+  behaviour: star                  // the function that reads its mail
+}</code></pre>
+  <p>These are plain JavaScript objects, about 300 bytes for each star. The dot on the screen is a picture of them. When a star dies, the browser frees its memory.</p>
+
+  <h3>The messages</h3>
+  <table><thead><tr><th>Message</th><th>From and to</th><th>What it means</th></tr></thead><tbody>
+    <tr><td><code>burn</code></td><td>You to one star</td><td>Please blow up.</td></tr>
+    <tr><td><code>core_gives_way</code></td><td>The star to itself</td><td>A timer. When it arrives, the star explodes.</td></tr>
+    <tr><td><code>shock</code></td><td>Supervisor to every star</td><td>One exploded here. Each star works out how far away it is, and the near ones flare. Up to 60 of these are drawn as blue lines.</td></tr>
+    <tr><td><code>stir</code></td><td>Your pointer to the stars near it</td><td>Each star works out its own swirl.</td></tr>
+    <tr><td><code>hit</code></td><td>Meteor to the stars in its way</td><td>The star crashes at once.</td></tr>
+    <tr><td><code>DOWN</code></td><td>The system to the supervisor</td><td>This star crashed, and why.</td></tr>
+    <tr><td><code>restart</code></td><td>The supervisor to itself</td><td>Seven seconds later, start a new star with that ID.</td></tr>
+  </tbody></table>
+
+  <h3>Let it crash</h3>
+  <p>An exploding star really does crash: its code throws an error. Only that actor dies. The system tells its <b>supervisor</b>, an actor whose job is to watch the others. If <b>Supervisor restarts dead stars</b> is ticked, it starts a fresh star under the same ID.</p>
+
+  <h3>Swirls and orbits</h3>
+  <p>With <b>Stars keep their orbit</b> ticked, a star that you stir drifts back over some seven seconds. Untick it and stars stay where you push them. Tick it again and they all glide home.</p>
+
+  <h3>The meteor</h3>
+  <p>The meteor is an actor too. Twenty times a second it looks who is in its way, sends them <code>hit</code>, and sends itself a message to fly on. Click a star before you launch to aim at it.</p>
+
+  <h3>Cores, memory and limits</h3>
+  <ul>
+    <li><b>Cores</b> matter only while many stars have mail at the same time. The page starts one worker thread for every 2,500 stars, up to 8, and leaves two of your cores free. Each worker runs one star at a time. Idle stars cost almost no CPU.</li>
+    <li><b>Memory</b> is the hard limit. Ten million stars took about 4 GB in a test, close to what a browser tab can have.</li>
+    <li><b>Drawing</b> is done by the graphics chip, which draws every star in every frame. It is likely to slow down first.</li>
+  </ul>
+  <p>CPU is measured by the page for its own work. Memory is an estimate, because browsers don't let a page read it exactly.</p>
+
+  <h3>Is this Erlang?</h3>
+  <p>No. It is JavaScript that borrows Erlang's design. Erlang can pause an actor in the middle of its work and gives each one memory that no other can touch. Here, a star stuck in a loop would hold up every star on its thread, and stars stay apart only because the code never reaches into another one.</p>
+  <p>The idea for the page came from <a href="https://github.com/govcraft/acton-reactive/tree/main/demos/noctiluca" style="color:#ffb39f">Noctiluca</a>, a sea of a million actors written in Rust.</p>
+
+  <h3>Controls</h3>
+  <ul>
+    <li><b>Mouse:</b> move to stir, drag to turn, scroll to zoom, click a star for its ID, double-click to burn it.</li>
+    <li><b>Touch:</b> one finger stirs, two turn and zoom, a tap shows a star's ID.</li>
+  </ul>
+</div></dialog>
 
 <!-- The actor system. Each Web Worker runs one copy: a scheduler, a supervisor and its share of the stars. -->
 <script type="text/plain" id="actors">
@@ -101,16 +199,16 @@ function run() {
       if (p.box) ready.push(p); else p.queued = false;
     } catch (error) {         // let it crash: only this process dies
       procs.delete(p.name);
-      send("supervisor", { tag: "DOWN", name: p.name, reason: error.message });
+      send("supervisor", { tag: "DOWN", name: p.name, reason: error.message, by: error.by });
     }
   }
   ready.splice(0, next);
   awake = ready.length > 0;
   if (awake) bell.port2.postMessage(0);
   const shaken = [...felt].map(([by, list]) => ({ by, list: new Float32Array(list) }));
-  const moved = new Float32Array(swept);
+  const moved = new Float32Array(swept), dead = killed; killed = [];
   busy += performance.now() - began;
-  if (moved.length || out.length || shaken.length || !awake) postMessage({ out, shaken, moved, handled, busy, alive: procs.size - 2 }, [moved.buffer, ...shaken.map((one) => one.list.buffer)]);
+  if (dead.length || moved.length || out.length || shaken.length || !awake) postMessage({ out, shaken, moved, dead, handled, busy, alive: procs.size - 2 - meteors }, [moved.buffer, ...shaken.map((one) => one.list.buffer)]);
   out = []; swept = []; felt = new Map();
 }
 
@@ -129,7 +227,7 @@ function drift(k, i, t) {
 const place = (s, t) => { const a = s.angle + s.speed * spin * t, d = s.sweep ? drift(s.sweep, 0, t) : [0, 0]; return [s.r * Math.cos(a) + d[0], s.y, s.r * Math.sin(a) + d[1]]; };
 
 // Each star leaves its course on this board, nine numbers. The grid looks there to see who is near the pointer.
-let board, of, swept = [];
+let board, of, swept = [], killed = [], meteors = 0;
 const row = (id) => (id - 1 - me) / of * 9;
 
 /** A star writes its new course on the board, and the page hears of it. */
@@ -143,7 +241,27 @@ function eddy(m, x, z) {
   const side = m.push[0] * dz - m.push[1] * dx;
   return { near, side, x: (m.push[0] - side * dz) * near, z: (m.push[1] + side * dx) * near };
 }
+/** A meteor is an actor as well. It looks who is in its way, tells them, and sends itself a message to fly on. */
+function meteor(s, m, self) {
+  const t = now(), k = Math.min(1, (t - s.start) / s.lasts);
+  if (k > 0) {
+    const at = [0, 1].map((i) => s.a[i] + (s.b[i] - s.a[i]) * k), sx = at[0] - s.at[0], sz = at[1] - s.at[1], long = sx * sx + sz * sz || 1e-9;
+    const hit = { tag: "hit", by: self }, wake = { tag: "stir", a: s.at, b: at, push: s.push, reach: s.reach * 2.2, when: t, keep: s.keep };
+    const deadly = s.reach ** 2, near = (s.reach * 4) ** 2;
+    for (let i = 0, id = me + 1; i < board.length; i += 9, id += of) {
+      const g = board[i + 1] + board[i + 2] * spin * t;
+      let x = board[i] * Math.cos(g), z = board[i] * Math.sin(g);
+      if (t - board[i + 7] < 12) { const d = drift(board, i + 3, t); x += d[0]; z += d[1]; }
+      const q = Math.max(0, Math.min(1, ((x - s.at[0]) * sx + (z - s.at[1]) * sz) / long)), far = (x - s.at[0] - sx * q) ** 2 + (z - s.at[1] - sz * q) ** 2;
+      if (far < deadly) send(id, hit); else if (far < near) send(id, wake);
+    }
+    s.at = at;
+  }
+  if (k < 1) sendAfter(50, self, m);
+  else { procs.delete(self); meteors--; }
+}
 function grid(s, m, self) {
+  if (m.tag === "launch") { meteors++; spawn(m.name, meteor, { ...m, at: m.a }); send(m.name, { tag: "fly" }); return; }
   if (m.tag === "home") { for (const name of procs.keys()) if (typeof name === "number") send(name, m); return; }
   if (m.tag === "done") { tell({ is: "stirred" }); return; }
   const far = (m.reach * 2.6) ** 2, [ax, az] = m.a, sx = m.b[0] - ax, sz = m.b[1] - az, long = sx * sx + sz * sz || 1e-9;
@@ -192,6 +310,8 @@ function star(s, msg, self) {
       chart(s, self);
       return;
     }
+    case "hit":
+      throw Object.assign(new Error("hit by a meteor"), { by: msg.by });
     case "core_gives_way":
       send("supervisor", { tag: "blast", from: self, at: place(s, now()), when: now() });
       throw new Error("supernova");
@@ -216,12 +336,13 @@ function supervisor(s, msg) {
       return;
     }
     case "DOWN":
-      tell({ is: "down", id: msg.name, reason: msg.reason });
-      if (s.restart) sendAfter(BURN, "supervisor", { tag: "restart", name: msg.name });
+      if (msg.by) killed.push(msg.name, now(), msg.by);
+      else tell({ is: "down", id: msg.name, reason: msg.reason });
+      if (s.restart) sendAfter(BURN, "supervisor", { tag: "restart", name: msg.name, by: msg.by });
       return;
     case "restart":
       if (!s.restart || procs.has(msg.name)) return;
-      tell({ is: "born", id: msg.name, row: birth(msg.name, now()) });
+      tell({ is: "born", by: msg.by, id: msg.name, row: birth(msg.name, now()) });
       return;
     case "policy": s.restart = msg.restart;
   }
@@ -262,9 +383,9 @@ onmessage = ({ data }) => {
     const began = performance.now(), cells = new Float32Array(Math.ceil((stars - me) / of) * 7);
     for (let id = me + 1, i = 0; id <= stars; id += of, i += 7) cells.set(birth(id, -9), i);
     busy += performance.now() - began;
-    postMessage({ rows: cells, handled, busy, alive: procs.size - 2 }, [cells.buffer]);
+    postMessage({ rows: cells, handled, busy, alive: procs.size - 2 - meteors }, [cells.buffer]);
   } else if (data.call) {
-    if (!send(data.call, { tag: "burn" })) postMessage({ out: [{ is: "noproc", id: data.call }], handled, busy, alive: procs.size - 2 });
+    if (!send(data.call, { tag: "burn" })) postMessage({ out: [{ is: "noproc", id: data.call }], handled, busy, alive: procs.size - 2 - meteors });
   } else if (data.stir) send("grid", data.stir);
   else send("supervisor", data.boss);
 };
@@ -312,7 +433,8 @@ float age=t-b.z;float s=b.y*(1.+hot*2.5)+dying*(1.-pow(dying,6.))*14.*(1.+.25*si
 vec3 k=mix(tint(b.x),vec3(1.,.95,.85),hot);k=mix(k,vec3(.3,.75,1.),rush*.75);k=mix(k,vec3(1.,.25,.08),dying);
 gl_PointSize=px*(1.6+s*1.5)*sqrt(zoom)*1.3;
 v=vec4(k,light*(.45+.35*b.y+hot*2.+rush*.9+dying*5.)*smoothstep(0.,1.5,age));
-if(t>=c.y)gl_Position=vec4(9.,9.,9.,1.);}`, DOT),
+float gone=t-c.y;if(gone>=0.){if(gone>1.8)gl_Position=vec4(9.,9.,9.,1.);else{
+gl_PointSize=px*(5.+16.*(1.-exp(-gone*3.)))*sqrt(zoom);v=vec4(mix(vec3(1.,.9,.7),vec3(1.,.2,.03),min(gone*1.6,1.)),max(light,.3)*1.1*pow(1.-gone/1.8,2.));}}}`, DOT),
     haze: make(HEAD + VIEW + `uniform float spin;out vec4 v;void main(){float n=float(gl_VertexID);
 float r=.06+pow(h(n),1.2)*.95;float g=floor(h(n+.3)*2.)*3.1416+log(r/.1+.4)*2.3+(h(n+.7)-.5)*.8+(.014+.004/(r+.3))*spin*t;
 gl_Position=see(vec3(r*cos(g),(h(n+.1)-.5)*.03,r*sin(g)));gl_PointSize=min(px*(60.+110.*h(n+.5))*zoom,500.);
@@ -326,6 +448,12 @@ p+=.012*age*.5*vec3(sin(p.y*60.+age+n),sin(p.z*60.+age*1.3),sin(p.x*60.-age));
 gl_Position=see(at+p);float life=2.+5.*h(n+.75);float k=1.-age/life;
 gl_PointSize=px*(1.5+3.5*pow(h(n+.6),4.))*sqrt(zoom)*max(k,0.)*1.4;
 v=vec4(fire(k*1.15),k<=0.?0.:(.5+.5*sin(age*9.+n))*.7+.35);if(k<=0.)gl_Position=vec4(9.,9.,9.,1.);}`, DOT),
+    meteor: make(HEAD + VIEW + FIRE + `uniform vec2 a;uniform vec2 b;uniform float start;uniform float lasts;out vec4 v;void main(){float n=float(gl_VertexID);
+float life=.25+1.5*pow(h(n+.3),2.),old=life*fract(h(n)+t/life);if(n<3.)old=0.;float k=(t-old-start)/lasts;
+vec2 d=normalize(b-a),p=mix(a,b,k);float u=h(n+.6)*6.2832,w=(.006+.035*old)*sqrt(h(n+.8));
+gl_Position=see(vec3(p.x-d.y*cos(u)*w,sin(u)*w,p.y+d.x*cos(u)*w));float f=1.-old/life;
+gl_PointSize=px*(n<3.?26.-7.*n:2.+7.*f*h(n+.9))*sqrt(zoom);v=vec4(n<3.?vec3(1.,.85,.6):fire(f*1.2),n<3.?1.:.75*f);
+if(k<0.||k>1.)gl_Position=vec4(9.,9.,9.,1.);}`, DOT),
     nova: make(HEAD + VIEW + `uniform vec3 at;out vec2 q;void main(){q=vec2((gl_VertexID&1)*2-1,(gl_VertexID&2)-1);
 vec4 c=see(at);gl_Position=vec4(c.xy+q*.34*zoom*shape,0.,c.w);}`, HEAD + FIRE + `in vec2 q;out vec4 o;uniform float age;uniform float seed;uniform float flash;
 float h(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
@@ -353,7 +481,7 @@ function drift(k, i, t) {
 
 // ---- The universe ----
 let u = null;                 // { workers, stars, base, life, vao, ... }
-const novas = [], packets = [], notes = new Map(), TRIP = 1.5;
+const novas = [], packets = [], meteors = [], notes = new Map(), TRIP = 1.5;
 const cam = { yaw: .5, pitch: .95, base: [.5, .95], zoom: 1, want: 1, focus: [0, 0, 0], on: null };
 let picked = 0;
 const spin = calm ? 0 : 1;
@@ -361,18 +489,35 @@ const clock = () => u ? (performance.timeOrigin + performance.now() - u.epoch) /
 const place = (id, t) => { const i = (id - 1) * 7, b = u.base, a = b[i + 1] + b[i + 2] * spin * t, d = drift(u.sweep, (id - 1) * 6, t); return [b[i] * Math.cos(a) + d[0], b[i + 3], b[i] * Math.sin(a) + d[1]]; };
 const kind = (id) => { const h = u.base[(id - 1) * 7 + 4]; return h < .2 ? "cool red star" : h < .42 ? "orange star" : h < .6 ? "yellow star" : h < .78 ? "white star" : "hot blue star"; };
 
+// Some viewers block workers made from a page's own text. Then the page tries another way, and at last runs the actors itself.
+const ways = ["blob", "data", "page"];
+function hire() {
+  const text = $("actors").textContent;
+  if (ways[0] === "blob") return new Worker(URL.createObjectURL(new Blob([text], { type: "text/javascript" })));
+  if (ways[0] === "data") return new Worker("data:text/javascript;charset=utf-8," + encodeURIComponent(text));
+  if (!window.actorsHere) {
+    const script = document.createElement("script");
+    script.textContent = `window.actorsHere = (postMessage) => { let onmessage;\n${text}\nreturn { hear: (data) => onmessage({ data }), stop: () => { procs.clear(); ready.length = 0; } }; };`;
+    document.body.append(script);
+  }
+  let gone = false;
+  const w = { postMessage: (data) => setTimeout(() => gone || here.hear(data)), terminate: () => { gone = true; here.stop(); } };
+  const here = window.actorsHere((data) => queueMicrotask(() => gone || w.onmessage({ data })));
+  return w;
+}
 function open(stars) {
   if (u) { u.workers.forEach((w) => w.terminate()); gl.deleteVertexArray(u.vao); u.buffers.forEach((b) => gl.deleteBuffer(b)); }
   $("facts").textContent = `Starting ${num.format(stars)} actors.`;
-  novas.length = packets.length = 0; notes.clear(); picked = 0; cam.on = null; $("log").textContent = "";
-  const count = Math.max(1, Math.min(8, cores - 2, Math.ceil(stars / 2500)));
+  novas.length = packets.length = meteors.length = 0; notes.clear(); picked = 0; cam.on = null; $("log").textContent = "";
+  const count = ways[0] === "page" ? 1 : Math.max(1, Math.min(8, cores - 2, Math.ceil(stars / 2500)));
   const vao = gl.createVertexArray(), buffers = [gl.createBuffer(), gl.createBuffer(), gl.createBuffer()];
   const now = u = { stars, epoch: performance.timeOrigin + performance.now(), base: new Float32Array(stars * 7), life: new Float32Array(stars * 4), sweep: new Float32Array(stars * 6), stirred: false, owed: 0, vao, buffers, workers: [], handled: [], alive: [], busy: [], waiting: count, dirty: false, shaken: new Map() };
   for (let i = 0; i < stars; i++) now.life.set([NEVER, NEVER, NEVER, 0], i * 4);
-  const url = URL.createObjectURL(new Blob([$("actors").textContent], { type: "text/javascript" }));
+  const retry = () => { if (u !== now || !now.waiting || ways.length < 2) return false; ways.shift(); open(stars); return true; };
   for (let me = 0; me < count; me++) {
-    const w = new Worker(url);
-    w.onerror = (e) => { $("facts").textContent = "The actors could not start: " + (e.message || "this browser blocked the worker."); };
+    let w;
+    try { w = hire(); } catch (error) { if (retry()) return; throw error; }
+    w.onerror = (e) => { if (!retry() && u === now) $("facts").textContent = "The actors could not start: " + (e.message || "this browser blocked the worker."); };
     w.onmessage = ({ data }) => { if (u === now) hear(me, data); };
     w.postMessage({ open: { me, of: count, stars, spin, epoch: now.epoch, restart: $("again").checked } });
     now.workers.push(w);
@@ -409,6 +554,10 @@ function hear(me, data) {
     }
     u.stirred = true;
   }
+  for (let i = 0, d = data.dead ?? []; i < d.length; i += 3) {
+    live(d[i], [1, d[i + 1]]); notes.delete(d[i]);
+    const one = meteors.find((x) => x.name === d[i + 2]); if (one) one.hits++;
+  }
   for (const { by, list } of data.shaken ?? []) {
     const n = novas.find((one) => one.id === by), odds = 150 / list.length;
     for (let i = 0; i < list.length; i += 3) {
@@ -435,8 +584,13 @@ function hear(me, data) {
     else if (e.is === "down") { packets.push({ text: "DOWN", from: e.id, to: $("boss"), start: clock() + .5, lasts: TRIP }); say(`Star ${e.id} crashed. Reason: ${e.reason}`, true); }
     else if (e.is === "born") {
       u.base.set(e.row, (e.id - 1) * 7); u.sweep.fill(0, (e.id - 1) * 6, e.id * 6); u.stirred = true;
-      gl.bindBuffer(gl.ARRAY_BUFFER, u.buffers[0]); gl.bufferSubData(gl.ARRAY_BUFFER, (e.id - 1) * 28, new Float32Array(e.row));
+      u.moved = true;
       live(e.id, [0, NEVER], [1, NEVER], [2, NEVER], [3, 0]);
+      if (e.by) {
+        const one = meteors.find((x) => x.name === e.by);
+        if (one && !one.back) { one.back = true; say(`The supervisor is restarting ${num.format(one.hits)} stars`); packets.push({ text: `restart, ${num.format(one.hits)} times`, from: $("boss"), to: one.mid, start: clock(), lasts: TRIP }); }
+        continue;
+      }
       packets.push({ text: "restart", from: $("boss"), to: e.id, start: clock(), lasts: TRIP });
       say(`The supervisor restarted star ${e.id} as a new star`);
     }
@@ -463,7 +617,7 @@ function facts() {
   }
   if (seen?.u !== u) peak = 0;
   seen = { u, now, busy, drawing, mail };
-  $("facts").innerHTML = `${b(sum(u.alive))} stars alive, ${b(sum(u.handled))} messages handled (${b(rate)} a second), ${b(u.workers.length)} worker thread${u.workers.length > 1 ? "s" : ""}. Your browser reports ${b(cores)} cores.`;
+  $("facts").innerHTML = `${b(sum(u.alive))} stars alive, ${b(sum(u.handled))} messages handled (${b(rate)} a second), ${ways[0] === "page" ? "no worker threads, because this viewer blocks them" : `${b(u.workers.length)} worker thread${u.workers.length > 1 ? "s" : ""}`}. Your browser reports ${b(cores)} cores.`;
 }
 setInterval(facts, 1000);
 
@@ -481,6 +635,25 @@ function call(id) {
 }
 $("form").onsubmit = (e) => { e.preventDefault(); call(Number($("id").value.replace(/[\s,]/g, "") || NaN)); };
 $("any").onclick = () => { if (!u) return; for (let i = 0; i < 99; i++) { const id = 1 + Math.floor(Math.random() * u.stars); if (u.life[(id - 1) * 4 + 1] > 1e8) return call(id); } };
+let count = 0;
+/** Sends a meteor through the disc: through the star that is picked, or else somewhere near the centre. */
+$("rock").onclick = () => {
+  if (!u || u.waiting) return;
+  const t = clock(), was = u, lasts = 4.5, start = t + .3, way = Math.random() * 6.2832, d = [Math.cos(way), Math.sin(way)];
+  const p = picked ? place(picked, t + 2.4) : null, off = (Math.random() - .5) * .5, mid = p ? [p[0], p[2]] : [-d[1] * off, d[0] * off];
+  const one = { name: `meteor ${++count}`, a: mid.map((v, i) => v - d[i] * 1.7), b: mid.map((v, i) => v + d[i] * 1.7), start, lasts, hits: 0, mid: [mid[0], 0, mid[1]] };
+  meteors.push(one); cam.on = null;
+  u.workers.forEach((w) => w.postMessage({ stir: { tag: "launch", name: one.name, a: one.a, b: one.b, start, lasts, reach: .035, push: d.map((v) => v * .3), keep: $("keep").checked } }));
+  say(picked ? `A meteor is heading for star ${picked}` : "A meteor is coming in", true);
+  setTimeout(() => {
+    if (u !== was) return;
+    say(`The meteor killed ${num.format(one.hits)} stars. ${num.format(sum(u.alive))} are left`, true);
+    if (one.hits) packets.push({ text: `DOWN, ${num.format(one.hits)} times`, from: one.mid, to: $("boss"), start: clock(), lasts: TRIP });
+  }, (lasts + .7) * 1000);
+};
+$("how").onclick = () => { $("info").showModal(); $("info").scrollTop = 0; };
+$("shut").onclick = () => $("info").close();
+$("info").onclick = (e) => { if (e.target === $("info")) $("info").close(); };
 $("again").onchange = (e) => u.workers.forEach((w) => w.postMessage({ boss: { tag: "policy", restart: e.target.checked } }));
 $("keep").onchange = (e) => { if (e.target.checked) u.workers.forEach((w) => w.postMessage({ stir: { tag: "home", when: clock() } })); };
 $("many").onchange = (e) => open(Number(e.target.value));
@@ -598,6 +771,11 @@ function paint(ms) {
     use(P.nova, t, more); gl.uniform3fv(P.nova.at.at, n.at); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     use(P.embers, t, more); gl.uniform3fv(P.embers.at.at, n.at); gl.drawArrays(gl.POINTS, 0, 1500);
   }
+  for (let i = meteors.length - 1; i >= 0; i--) {
+    const m = meteors[i]; if (t > m.start + m.lasts + 30) { meteors.splice(i, 1); continue; }
+    if (t < m.start || t > m.start + m.lasts + 2) continue;
+    use(P.meteor, t, { start: m.start, lasts: m.lasts }); gl.uniform2fv(P.meteor.at.a, m.a); gl.uniform2fv(P.meteor.at.b, m.b); gl.drawArrays(gl.POINTS, 0, 1400);
+  }
   wire(t, dpr);
   const ring = $("ring");
   if (picked && u.life[(picked - 1) * 4 + 1] < 1e8) picked = 0;
@@ -608,6 +786,7 @@ function paint(ms) {
 // ---- Messages on their way ----
 const wires = $("wires"), pen = wires.getContext("2d");
 const spot = (end, t) => {
+  if (Array.isArray(end)) return project(end);
   if (typeof end === "number") return project(novas.find((n) => n.id === end)?.at ?? place(end, t));
   const b = end.getBoundingClientRect(); return [b.left + b.width / 2, b.top];
 };
@@ -652,6 +831,11 @@ function wire(t, dpr) {
     }
     pen.globalAlpha = 1;
     if (n.links.length && t - n.when < 1.8) tag("shock, to every star", a[0] - 80, a[1] + 60, "#9cc4ff");
+  }
+  for (const m of meteors) {
+    const k = (t - m.start) / m.lasts; if (k < 0 || k > 1) continue;
+    const p = project([m.a[0] + (m.b[0] - m.a[0]) * k, 0, m.a[1] + (m.b[1] - m.a[1]) * k]);
+    if (p[0] > 0 && p[0] < innerWidth && p[1] > 0 && p[1] < innerHeight) tag(`hit, to ${num.format(m.hits)} stars`, p[0] + 24, p[1] - 13, "#ffb35c");
   }
   for (const [id, n] of notes) {  // what the star is doing with its mail
     const p = project(place(id, t)), left = Math.max(0, n.boom - t), k = 1 - left / (n.boom - n.at);
