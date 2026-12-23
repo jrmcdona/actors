@@ -172,7 +172,7 @@ const speed = board[start + 2];  // 3rd number: its speed</code></pre>
   <p>The options are under <b>Settings</b>. With <b>Stars keep their orbit</b> ticked, a star that you stir drifts back over some seven seconds. Untick it and stars stay where you push them. Tick it again and they all glide home.</p>
 
   <h3>The meteor</h3>
-  <p>The meteor is an actor too. Twenty times a second it compares the stretch it has just flown with where every star is. A star closer than its own radius to that stretch is hit, and gets the message <code>hit</code>. Those a little further away are only pushed. Then it sends itself a message to fly on. Click a star before you launch to aim at it.</p>
+  <p>The meteor is an actor too. Twenty times a second it compares the stretch it has just flown with where every star is. A star closer than its own radius to that stretch is hit, and gets the message <code>hit</code>. It then burns up like a star you burn yourself, only smaller. Those a little further away are only pushed. Then it sends itself a message to fly on. Click a star before you launch to aim at it.</p>
 
   <p>With <b>Slow-motion close-ups</b> ticked, time in the whole galaxy runs at a fifth of its speed while stars burst. The actors slow down as well: their timers follow the same clock.</p>
 
@@ -527,10 +527,19 @@ float age=t-b.z;float s=b.y*(1.+hot*2.5)+dying*(1.-pow(dying,6.))*14.*(1.+.25*si
 vec3 k=mix(tint(b.x),vec3(1.,.95,.85),hot);k=mix(k,vec3(.3,.75,1.),rush*.75);k=mix(k,vec3(1.,.25,.08),dying);
 gl_PointSize=px*(1.6+s*1.5)*sqrt(zoom)*1.3;
 v=vec4(k,light*(.45+.35*b.y+hot*2.+rush*.9+dying*5.)*smoothstep(0.,1.5,age));
-q=vec2(-1.,fract(a.y*97.3)*6.28);float gone=t-c.y;if(gone>=0.){if(gone>1.8)gl_Position=vec4(9.,9.,9.,1.);else{
-q.x=gone/1.8;gl_PointSize=px*(7.+20.*(1.-exp(-gone*3.)))*sqrt(zoom);v=vec4(mix(vec3(1.,.9,.7),vec3(1.,.2,.03),min(gone*1.6,1.)),max(light,.3)*1.1*pow(1.-gone/1.8,2.));}}}`, HEAD + `in vec4 v;flat in vec2 q;out vec4 o;void main(){vec2 p=(gl_PointCoord-.5)*2.;float d=length(p);
-float a=exp(-d*d*4.5);if(q.x>=0.){float g=atan(p.y,p.x)+q.y,w=(.12+.62*sqrt(q.x))*(1.+.12*sin(g*3.+q.y*5.)),n=.62+.24*sin(g*2.+q.y*9.)+.14*sin(g*5.-q.y*3.);a=exp(-pow((d-w)/(.09+.1*q.x),2.))*n+exp(-d*d*(9.+40.*q.x))*1.3;}
-o=vec4(v.rgb*a*v.a*smoothstep(1.,.8,d),1.);}`),
+q=vec2(-1.,fract(a.y*97.3)*6.28);float gone=t-c.y;if(gone>=0.){if(gone>3.)gl_Position=vec4(9.,9.,9.,1.);else{q.x=gone/3.;float big=fract(a.y*53.7)<.06?1.7:.8+.4*fract(a.y*31.1);
+gl_PointSize=min(px*(4.+10.*zoom*(1.-exp(-gone*2.4)))*big,260.);v=vec4(1.,1.,1.,clamp(light*.6,.22,.6));}}}`, HEAD + FIRE + `in vec4 v;flat in vec2 q;out vec4 o;
+float h(vec2 p){p=fract(p*vec2(.1031,.1130)+.07);p+=dot(p,p.yx+33.3);return fract((p.x+p.y)*p.x*7.3);}
+float n(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+void main(){vec2 p=(gl_PointCoord-.5)*2.;float d=length(p);if(d>1.)discard;
+if(q.x<0.){o=vec4(v.rgb*exp(-d*d*4.5)*v.a*smoothstep(1.,.8,d),1.);return;}
+// A star that was hit: a small fireball that tears apart as it cools, and a few sparks.
+vec2 w=p*2.6+q.y*17.+vec2(q.x*1.5,-q.x);float s=n(w)*.55+n(w*2.1+3.)*.3+n(w*4.3)*.15;
+float body=smoothstep(.95,.35,d+(s-.5)*.9),eat=smoothstep(q.x*.95-.15,q.x*.95+.12,s*1.3);
+float heat=(1.15*exp(-q.x*2.6)+.16)*(.5+s)*(1.15-.45*d);vec3 c=fire(heat)*body*eat*(.5+.9*exp(-q.x*4.));
+c+=vec3(1.,.9,.75)*exp(-q.x*16.)*.05/(d*d+.05);
+for(int i=0;i<4;i++){float g=q.y*3.+float(i)*1.7;vec2 e=p-vec2(cos(g),sin(g))*(.35+.55*fract(g*2.3))*(1.-exp(-q.x*4.));c+=fire(1.-q.x*1.1)*exp(-dot(e,e)*500.)*(1.-q.x);}
+o=vec4(c*v.a*smoothstep(1.,.8,d)*(1.-smoothstep(.8,1.,q.x)),1.);}`),
     haze: make(HEAD + VIEW + `uniform float spin;out vec4 v;void main(){float n=float(gl_VertexID);
 float r=.06+pow(h(n),1.2)*.95;float g=floor(h(n+.3)*2.)*3.1416+log(r/.1+.4)*2.3+(h(n+.7)-.5)*.8+(.014+.004/(r+.3))*spin*t;
 gl_Position=see(vec3(r*cos(g),(h(n+.1)-.5)*.03,r*sin(g)));gl_PointSize=min(px*(60.+110.*h(n+.5))*zoom,500.);
