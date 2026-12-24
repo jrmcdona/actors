@@ -14,7 +14,6 @@ The code is plain JavaScript in the style of Erlang. There is nothing to install
 
 ### Ideas for later
 
-- Follow one blood cell through the body, step by step
 - The three restart strategies, side by side
 
 ## Guides

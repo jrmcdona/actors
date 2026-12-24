@@ -52,6 +52,10 @@ Two actors stand outside the body.
 
 The page only draws what these actors report. The scene is much shorter than in real life.
 
+## A ride with one blood cell
+
+**Ride with a blood cell** follows one real cell actor for a whole round: heart, artery, organ, vein, heart, lungs. At each stop the page slows time down until you go on. In the organ the cell sends `offer` and gets `take`. In the lungs it sends `fill_me` and gets `fill`. The oxygen numbers are the ones the cell carries.
+
 ## The control center
 
 **Control center** opens a second window and moves the real buttons into it, so there is only one of each. The body can then fill a big screen while you keep the controls on your laptop. The **Scenes** there start a whole story with one click. When the window closes, the buttons move back.

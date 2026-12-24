@@ -32,7 +32,7 @@ button,select{font:600 16px Sora,"Segoe UI",system-ui,sans-serif;color:var(--ink
 button{height:46px;padding:0 18px;border-radius:9px;border:1px solid #ffffff55;background:none;cursor:pointer;white-space:nowrap}
 button:hover{background:#ffffff14}
 .link{align-self:start;pointer-events:auto;height:32px;padding:0;border:0;text-decoration:underline;text-underline-offset:4px;text-shadow:inherit}
-.links{display:flex;gap:18px;margin:0}#full{display:none}.on-stage #full{display:block}.on-stage #how,.on-stage #desk,:fullscreen #full{display:none!important}
+.links{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0}#join-in{pointer-events:auto;text-shadow:none}#join-in .menu{left:0;right:auto;bottom:auto;top:calc(100% + 6px)}.on-stage #join-in{display:none}#full{display:none}.on-stage #full{display:block}.on-stage #how,.on-stage #desk,:fullscreen #full{display:none!important}
 @media(min-width:1000px){.on-stage main{grid-template-columns:minmax(0,23rem) minmax(0,1fr) 19rem}.on-stage #story{font-size:20px}.on-stage #story b{font-size:26px;margin-bottom:8px}}
 .link:hover{background:none;color:#fff;text-decoration-thickness:2px}
 #log{list-style:none;margin:auto 0 0;padding:0;font-size:14px;line-height:1.4;color:var(--dim)}
@@ -63,9 +63,10 @@ footer{grid-column:1/-1;grid-row:2;pointer-events:auto;background:var(--panel);b
 #layers [data-layer]{border-radius:18px}#layers #all,#layers #none{border:0;padding:0 6px;text-decoration:underline;text-underline-offset:3px}#layers #all{margin-left:auto}#tip{font-style:normal;font-size:13px;color:#ffd9a0;margin-left:6px;white-space:nowrap}@media(max-width:1270px){#tip{display:none}}#layers [data-layer][aria-pressed=true]{background:#dfe6ff;border-color:#dfe6ff;color:#0a0b16}
 #acts [aria-pressed=true],#acts .lit,#acts [aria-expanded=true]{border-color:var(--ask);color:var(--ask)}
 #pipe{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
-.pick{position:relative;display:flex}.pick>button::after{content:"";display:inline-block;margin:0 -2px 2px 7px;border:4px solid transparent;border-top-color:currentColor;border-bottom:0;vertical-align:middle}
+.pick{position:relative;display:flex}.pick>button:not(.link)::after{content:"";display:inline-block;margin:0 -2px 2px 7px;border:4px solid transparent;border-top-color:currentColor;border-bottom:0;vertical-align:middle}
 .menu{position:absolute;z-index:5;left:0;bottom:calc(100% + 9px);min-width:190px;padding:6px;border-radius:12px;background:#1b1d33;border:1px solid #ffffff3d;box-shadow:0 10px 34px #000b;display:grid}.menu[hidden]{display:none}.pick:nth-last-child(-n+3) .menu{left:auto;right:0}
-#acts .menu button{display:block;width:100%;height:auto;min-height:38px;padding:8px 12px;border:0;border-radius:8px;text-align:left;font-size:15px;color:var(--ink)}#acts .menu button:hover,#acts .menu button:focus-visible{background:#30355c}#acts .menu button:disabled{opacity:.5;cursor:default;background:none}#acts .menu button small{display:block;font-size:12.5px;font-weight:400;color:#c4cbe2}#acts .menu hr{width:auto;margin:5px 8px;border:0;border-top:1px solid #ffffff26}
+.pick .menu.menu button{display:block;width:100%;height:auto;min-height:38px;padding:8px 12px;border:0;border-radius:8px;text-align:left;font-size:15px;color:var(--ink)}.pick .menu.menu button:hover,.pick .menu.menu button:focus-visible{background:#30355c}.pick .menu.menu button:disabled{opacity:.5;cursor:default;background:none}.pick .menu button small{display:block;font-size:12.5px;font-weight:400;color:#c4cbe2}.pick .menu hr{width:auto;margin:5px 8px;border:0;border-top:1px solid #ffffff26}
+#trip{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:center}#trip[hidden]{display:none}#stops{display:flex;flex-wrap:wrap;gap:4px 0;margin:0 8px 0 0;padding:0;list-style:none;font-size:14px;color:var(--dim)}#stops li{padding:5px 10px;border-radius:15px}#stops li+li{position:relative;margin-left:16px}#stops li+li::before{content:"";position:absolute;left:-13px;top:50%;width:10px;border-top:1.5px solid #ffffff4d}#stops [aria-current]{background:#dfe6ff;color:#0a0b16;font-weight:600}#next{min-width:128px;background:var(--ask);border-color:var(--ask);color:#1d1503}#next:hover{background:#ffe7b5}#next:disabled{background:none;color:var(--dim);border-color:#ffffff33;cursor:default}
 #rescue{order:-1;flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;border-bottom:1px solid var(--line);padding-bottom:12px}#rescue[hidden],#pipe[hidden],#rescue button[hidden]{display:none}#rescue button{height:38px;padding:0 15px;font-size:14px;border-radius:19px}#rescue span{font-size:14px;color:var(--dim)}#doctor,#help{background:var(--ask);border-color:var(--ask);color:#1d1503;height:46px!important;padding:0 24px!important;font-size:17px!important;border-radius:23px!important}#doctor:hover,#help:hover{background:#ffe7b5}
 .slide{flex:1 1 16rem;max-width:30rem}.slide b{color:var(--ink);font-weight:600}.slide input{display:block;width:100%;height:44px;margin:4px 0 0;accent-color:var(--ask)}
 #sky.aim{cursor:crosshair}
@@ -130,7 +131,7 @@ dialog code{font:.92em ui-monospace,Consolas,monospace;color:#ffd9a0}dialog pre 
     <h1>Body Biology</h1>
     <button type="button" id="profile">Profile<b>: Healthy body</b></button>
     <p id="story" aria-live="polite"><b>Growing the body</b>This takes a moment.</p>
-    <p class="links"><button type="button" class="link" id="how">How it works</button><button type="button" class="link" id="desk">Control center</button><button type="button" class="link" id="full">Full screen</button></p>
+    <p class="links"><button type="button" class="link" id="how">How it works</button><button type="button" class="link" id="desk">Control center</button><span class="pick" id="join-in"><button type="button" class="link" id="join" aria-haspopup="menu" aria-expanded="false" aria-controls="rides">Ride with a blood cell</button><span class="menu" id="rides" role="menu" aria-label="Ride with a blood cell" hidden><button type="button" role="menuitem" data-ride="brain">To the brain</button><button type="button" role="menuitem" data-ride="heart">To the heart muscle</button><button type="button" role="menuitem" data-ride="arms">To an arm</button><button type="button" role="menuitem" data-ride="legs">To a leg</button><button type="button" role="menuitem" data-ride="kidneys">To a kidney</button><button type="button" role="menuitem" data-ride="gut">To the gut and liver</button></span></span><button type="button" class="link" id="full">Full screen</button></p>
     <p id="only">A simplified picture to explain how a body works. It does not show your own body or your results.</p>
     <section id="about" aria-label="About this profile" hidden></section>
     <ol id="log" aria-label="Messages between the organs, newest first"></ol>
@@ -159,6 +160,7 @@ dialog code{font:.92em ui-monospace,Consolas,monospace;color:#ffd9a0}dialog pre 
       <button type="button" id="give">Blood transfusion</button>
     </div>
     <div id="rescue" hidden>
+      <div id="trip" hidden><ol id="stops" aria-label="Stops of the ride"></ol><button type="button" id="next">Next stop</button><button type="button" id="auto" aria-pressed="false">By itself: off</button><button type="button" id="off">Leave the ride</button></div>
       <button type="button" id="doctor" hidden>Call the doctor</button>
       <button type="button" id="help" hidden>Help: back blows and thrusts</button>
       <span id="aid" hidden>This is not a first-aid course. In real life, call for help.</span>
@@ -181,7 +183,7 @@ dialog code{font:.92em ui-monospace,Consolas,monospace;color:#ffd9a0}dialog pre 
       <button type="button" data-layer="nerves" aria-pressed="false">Nerves</button>
       <button type="button" data-layer="food" aria-pressed="false">Food</button>
       <button type="button" data-layer="waste" aria-pressed="false">Waste</button>
-      <i id="tip">Click to add a part</i>
+      <i id="tip">← Click to show</i>
       <button type="button" id="all">Show all</button>
       <button type="button" id="none">Hide all</button>
     </div>
@@ -269,6 +271,9 @@ legs to cell 1204:  take  { amount: 0.23 }</code></pre>
 
   <h3>A narrowed artery</h3>
   <p>Blood meets two obstacles in a row: the narrow spot, and the small arteries behind it. When an organ runs low, its small arteries open wider, and at first that makes up for the narrow spot. But a pipe half as wide lets about sixteen times less through. So for a long time nothing seems wrong, then it suddenly matters, and first of all when the organ works hard. Set the leg artery to 40% and press <b>Run</b> to see it.</p>
+
+  <h3>Ride with a blood cell</h3>
+  <p>You follow one real cell of the 6,000 for a whole round: from the heart to an organ, back to the heart, through the lungs and home again. At each stop, time almost stands still. The numbers are the ones this actor carries, and the messages are the ones it sends and gets.</p>
 
   <h3>Control center</h3>
   <p><b>Control center</b> moves all buttons into a second window. Put the body on the big screen and keep the controls on your laptop. The <b>Scenes</b> there start a whole story with one click. Close that window, and the buttons come back.</p>
@@ -1566,9 +1571,9 @@ $("how").onclick = () => { $("info").showModal(); $("info").scrollTop = 0; };
 $("shut").onclick = () => $("info").close();
 $("info").onclick = (e) => { if (e.target === $("info")) $("info").close(); };
 $("many").onchange = () => start(Number($("many").value));
-$("slow").onchange = () => u && run_at($("slow").checked ? .2 : 1);
+$("slow").onchange = () => u && !ride && run_at($("slow").checked ? .2 : 1);
 
-const MENUS = [["eat", "meal"], ["air", "breath"], ["narrow", "arteries"], ["stop", "halt"]];
+const MENUS = [["eat", "meal"], ["air", "breath"], ["narrow", "arteries"], ["stop", "halt"], ["join", "rides"]];
 /** Opens one menu and closes the others. Without a name it closes all of them. */
 function menu(name) { for (const [b, m] of MENUS) { const open = m === name && $(m).hidden; $(m).hidden = !open; $(b).setAttribute("aria-expanded", String(open)); } }
 /** Menus close when you click somewhere else, choose something, or press Escape. The arrow keys move through them. */
@@ -1584,7 +1589,7 @@ mind_menus(document); for (const [b, m] of MENUS) $(b).onclick = () => menu(m);
 /** The next step is always in plain sight: calling the doctor, helping somebody who chokes, or opening the artery again. */
 function rescue() {
   const down = Object.keys(state.stopped).length > 0, busy = Boolean(state.scene && clock() < state.scene.at + state.scene.plan.treat - .3), tight = state.narrow.open < 1;
-  $("doctor").hidden = !down || busy; $("sound").hidden = !down && !busy; $("help").hidden = $("aid").hidden = !state.choke; $("pipe").hidden = !tight && !$("open").matches(":active"); $("rescue").hidden = [...$("rescue").children].every((c) => c.hidden);
+  $("doctor").hidden = !down || busy; $("sound").hidden = !down && !busy; $("help").hidden = $("aid").hidden = !state.choke; $("trip").hidden = !ride; $("pipe").hidden = !tight && !$("open").matches(":active"); $("rescue").hidden = [...$("rescue").children].every((c) => c.hidden);
 }
 $("gear").onclick = () => { $("set").hidden = !$("set").hidden; $("gear").setAttribute("aria-expanded", String(!$("set").hidden)); };
 $("tank").onclick = () => { layer("lungs", true); mail(["lungs", { tag: "tank", on: !state.tank }]); };
@@ -1850,6 +1855,7 @@ const NARROW = {
 };
 /** Things you did yourself come first. After a while the story goes back to the body as a whole. */
 function special(t) {
+  if (ride?.words) return `ride ${ride.n}`;
   const w = state.wound, d = state.drip, n = state.narrow;
   const down = state.stopped, cure = state.treated, call = state.help;
   if (state.scene?.heart && down.heart && t - state.scene.at < 10.2) return scene_says(t - state.scene.at);
@@ -1883,6 +1889,7 @@ function special(t) {
   if (state.mode === "rest" && state.rate < 80 && Object.keys(layers).every((k) => layers[k] === (k === "skin"))) return "eat bare";
 }
 function tell_of(key) {
+  if (key.startsWith("ride ")) return ride.words;
   if (key === "eat bare" && desk) return ["Look inside", "Under the skin, everything is already at work. Let's add it part by part."];
   if (/^(stop|call|cure|eat|air) /.test(key)) return HALTS[key];
   if (key.startsWith("who ")) return PROFILES[who].tales[key.slice(4)];
@@ -2273,7 +2280,7 @@ function draw(ms) {
   const W = Math.round(innerWidth * sharp), H = Math.round(innerHeight * sharp), t = clock(), reached = flow(t);
   if (!W || !H) return;
   if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
-  settle();
+  settle(); ride_on(t, reached);
   { const w = hands_want(t); arms.forEach((a, i) => reach(a, w[i], dt)); }
   const beat = beat_at(t), since = beat ? Math.max(0, t - beat.at) : 9;
   // Camera
@@ -2375,7 +2382,7 @@ function wire(t, reached) {
     for (let n = 0; n < 5; n++) { const q = calm ? (n + 1) / 6 : k - n * .1; if (q < 0 || q > 1) continue; const p = at(q), r = n ? 8 : 15, glow = pen.createRadialGradient(...p, 0, ...p, r); glow.addColorStop(0, "#fff"); glow.addColorStop(.3, color); glow.addColorStop(1, "transparent"); pen.fillStyle = glow; pen.beginPath(); pen.arc(...p, r, 0, 7); pen.fill(); }
     if (k <= 1) { const p = at(k); tag(g.text, g.cool ? p[0] + 16 : p[0] - 62 - (g.text.length > 5 ? 30 : 0), p[1], color); }
   }
-  if (typeof picked === "number") { const p = spot_of(picked, t, reached); if (p) { const [x, y] = project(p), r = 11 + cam.zoom * 2; pen.strokeStyle = "#fff"; pen.lineWidth = 2; pen.beginPath(); pen.arc(x, y, r, 0, 7); pen.stroke(); pen.font = "600 13px Sora,system-ui,sans-serif"; pen.fillStyle = "#fff"; pen.shadowColor = "#000"; pen.shadowBlur = 6; pen.fillText(`Cell ${num.format(picked)}`, x + r + 6, y + 5); pen.shadowBlur = 0; } }
+  if (ride) rider(t, reached, tag); else if (typeof picked === "number") { const p = spot_of(picked, t, reached); if (p) { const [x, y] = project(p), r = 11 + cam.zoom * 2; pen.strokeStyle = "#fff"; pen.lineWidth = 2; pen.beginPath(); pen.arc(x, y, r, 0, 7); pen.stroke(); pen.font = "600 13px Sora,system-ui,sans-serif"; pen.fillStyle = "#fff"; pen.shadowColor = "#000"; pen.shadowBlur = 6; pen.fillText(`Cell ${num.format(picked)}`, x + r + 6, y + 5); pen.shadowBlur = 0; } }
 }
 const MOUTH = [0, 1.612, .092];
 /** The mouth opens and closes. Only seen from the front. */
@@ -2443,6 +2450,82 @@ function trace(t) {
   ink.stroke();
 }
 
+// ==== A ride with one blood cell, stop by stop ====
+let ride = null;
+const GOALS = { brain: ["to the brain", "In the neck artery", "the brain"], heart: ["to the heart muscle itself", "In the heart's own artery", "the heart muscle"], arms: ["to an arm", "In the arm artery", "the arm muscles"], legs: ["to a leg", "In the leg artery", "the leg muscles"], kidneys: ["to a kidney", "In the kidney artery", "the kidney"], gut: ["to the gut and liver", "In the gut artery", "the gut and liver"] };
+const STOPS = ["Heart", "Artery", "", "Vein", "Heart", "Lungs"];
+/** Where the stops are on a round trip, in metres of vessel. */
+const stops_on = plan.map(([, , ...names]) => {
+  let long = 0, last = null, from = 0, to = 0, before = 0; const at = [];
+  for (const name of names) { const p = pieces[name], start = long; for (const q of p.line) { if (last) long += Math.hypot(q[0] - last[0], q[1] - last[1], q[2] - last[2]) * (p.bed ? 1.7 : 1); last = q; } at.push([name, start, long, p.bed]); }
+  const i = at.findIndex((x) => x[3]); if (i < 0) return null; [, from, to] = at[i]; before = i ? (at[i - 1][1] + at[i - 1][2]) / 2 : from / 2;
+  return { artery: before, organ: from + (to - from) * .8, vein: to + (long - to) * .5, start: Math.min(.03, from * .25), far: from * .45 };
+});
+/** Finds a healthy cell that has just left the heart towards an organ, and gets on. */
+function start_ride(organ) {
+  waiting++; leave_ride(); aim(false); menu();
+  if (Object.keys(state.stopped).length || Object.keys(state.machines).length || state.choke || stage.k > 0) become(who); if (state.mode !== "rest") set_mode("rest");
+  when(() => {
+    if (!(u?.beats.length > 2 && clock() > 3)) return false; const reached = flow(clock()); let best = .09, id = 0;
+    for (let n = 1; n <= u.cells; n++) { const o = (n - 1) * ROW, r = u.rows[o]; if (r < 0 || routes[r].organ !== organ || u.rows[o + 5] >= 0 || u.rows[o + 6] <= 0) continue; const m = reached - u.rows[o + 1]; if (m >= 0 && m < best && m < stops_on[r].artery * .8) { best = m; id = n; } }
+    if (id) begin.id = id; return id > 0;
+  }, () => begin(begin.id, organ));
+}
+function begin(id, organ) {
+  for (const k of Object.keys(layers)) layer(k, ["skin", "blood", "heart", "lungs", LAYER[organ] ?? organ].includes(k)); $("tip").hidden = true;
+  cam.want = 1; pick(id); follow = true; $("card").hidden = true; ride = { id, step: 0, round: 0, stop: null, n: 0, since: 0, organ, before: 0, after: 0, rate: 0 }; trip(); rescue();
+}
+function leave_ride() { if (!ride) return; const mine = picked === ride.id; ride = null; pace_of($("slow").checked ? .2 : 1, true); if (mine) pick(null); follow = false; cam.want = 1; rescue(); }
+function pace_of(rate, now) { if (now || ride?.rate !== rate) { if (ride) ride.rate = rate; if (u) run_at(rate); } }
+/** Looks at every picture how far the cell has come. At a stop, time almost stands still until you go on. */
+function ride_on(t, reached) {
+  if (!ride) return; if (picked !== ride.id || Object.keys(state.stopped).length) { leave_ride(); return; }
+  const o = (ride.id - 1) * ROW, no = u.rows[o]; if (no < 0) return; const r = routes[no], m = reached - u.rows[o + 1], s = stops_on[no], lungs = r.organ === "lungs";
+  if (u.rows[o + 5] >= 0 && !ride.gone) { ride.gone = true; arrive("gone"); }
+  if (ride.stop !== null) { if (ride.auto && !ride.gone && performance.now() - ride.since > 7500) go_on(); return; }
+  if (lungs && ride.step === 3) ride.step = 4;   // some ways back are too short for a stop
+  if (lungs !== ride.step >= 4 || !s) { pace_of(1); return; }
+  const goal = [s.start, s.artery, s.organ, s.vein, s.far, s.organ][ride.step], trade = ride.step === 2 || ride.step === 5;
+  if (m >= goal) { if (ride.step < 4) ride.organ = r.organ; ride.before = u.rows[o + 2]; ride.after = u.rows[o + 3]; arrive(ride.step); } else pace_of(trade && m > r.trade ? .45 : 1);
+}
+function arrive(stop) { ride.stop = stop; ride.n++; ride.since = performance.now(); ride.words = words_for(stop); pace_of(.015); trip(); story(); }
+function go_on() {
+  if (!ride || ride.stop === null) return; if (ride.gone) { const to = ride.organ; leave_ride(); start_ride(to); return; }
+  ride.step = (ride.step + (ride.step === 2 && ride.organ === "heart" ? 2 : 1)) % 6; if (!ride.step) ride.round++; ride.stop = null; pace_of(1); trip();
+}
+function words_for(stop) {
+  const pct = (x) => Math.round(x * 100) + "%", [to, artery, organ] = GOALS[ride.organ] ?? GOALS.brain, id = num.format(ride.id), gave = ride.before - ride.after, mail = (a, b) => plain() ? "" : ` It sends the message "${a}", and the answer is "${b}".`;
+  if (stop === "gone") return ["This cell was worn out", "Its journey ends here. Real red cells live about four months, and then the liver and the spleen take them out. The bone marrow has already sent a fresh one."];
+  return [
+    ride.round ? ["Back at the heart", `One round is done. In real life it takes about a minute at rest. This time the heart sends the cell ${to}.`] : ["Leaving the heart", `This is blood cell ${id}. It is ${pct(ride.after)} full of oxygen. The left side of the heart pushes it into the aorta, the biggest artery. This trip goes ${to}.`],
+    [artery, "Arteries lead away from the heart. Every heartbeat gives the cell a new push, so it moves in little jumps."],
+    [`In ${organ}`, `The vessels are so thin here that red cells squeeze through one behind the other.${mail("offer", "take")} ${gave > .005 ? `It gives away oxygen and goes from ${pct(ride.before)} to ${pct(ride.after)}.` : "There is enough oxygen here right now, so it keeps what it has."}`],
+    ["In a vein, on the way back", `The cell is darker now, because it is only ${pct(ride.after)} full. ${ride.organ === "gut" ? "After the gut it also passed the liver. " : ""}Veins lead back to the right side of the heart.`],
+    ["On to the lungs", "The right side of the heart gives it a second push. The heart is really two pumps side by side: one for the lungs, one for the rest of the body."],
+    ["In the lungs", `Now there is only a wall much thinner than a hair between the cell and the air.${mail("fill_me", "fill")} It fills up from ${pct(ride.before)} to ${pct(ride.after)} and turns bright red again.`],
+  ][stop];
+}
+/** The row with the stops and the buttons of the ride. */
+function trip() {
+  if (!ride) return; const at = ride.stop === "gone" ? -1 : ride.step, name = { brain: "Brain", heart: "Heart muscle", arms: "Arm", legs: "Leg", kidneys: "Kidney", gut: "Gut" }[ride.organ];
+  $("stops").innerHTML = STOPS.map((s, i) => i === 3 && ride.organ === "heart" ? "" : `<li${i === at ? ' aria-current="step"' : ""}>${s || name}</li>`).join("");
+  $("next").disabled = ride.stop === null; $("next").textContent = ride.gone ? "Ride with a new cell" : ride.stop === null ? "On the way" : "Next stop"; $("auto").setAttribute("aria-pressed", String(Boolean(ride.auto))); $("auto").textContent = ride.auto ? "By itself: on" : "By itself: off";
+}
+document.querySelector("footer").addEventListener("click", (e) => { if (ride && e.target.closest("#acts button:not([aria-haspopup]),#modes button")) leave_ride(); }, true);   // anything else you do ends the ride
+$("next").onclick = go_on; $("auto").onclick = () => { if (ride) { ride.auto = !ride.auto; ride.since = performance.now(); trip(); } }; $("off").onclick = leave_ride;
+document.querySelectorAll("[data-ride]").forEach((b) => { b.onclick = () => start_ride(b.dataset.ride); });
+/** The cell you ride with, drawn large: a disc with a dent, colored by its oxygen, and the messages it trades. */
+function rider(t, reached, tag) {
+  const o = (ride.id - 1) * ROW, p = spot_of(ride.id, t, reached), no = u.rows[o]; if (!p || no < 0) return; const [x, y] = project(p), s = routes[no], m = reached - u.rows[o + 1], st = stops_on[no], k = st ? clamp((m - s.trade) / Math.max(.001, (st.organ - s.trade) / .8)) : 0, has = mix(u.rows[o + 2], u.rows[o + 3], k * k * (3 - 2 * k)), l = clamp((has - .62) / .34) ** 1.4, R = 17 + 3 * cam.zoom, wob = t * 1.7;
+  const rgb = (a) => `rgb(${[mix(96, 255, l), mix(16, 62, l), mix(34, 44, l)].map((v) => Math.round(v * a)).join()})`, g = pen.createRadialGradient(x, y, R * .5, x, y, R * 2.6); g.addColorStop(0, `rgba(255,${Math.round(60 + 60 * l)},60,.5)`); g.addColorStop(1, "transparent"); pen.fillStyle = g; pen.beginPath(); pen.arc(x, y, R * 2.6, 0, 7); pen.fill();
+  pen.save(); pen.translate(x, y); pen.rotate(calm ? .3 : .3 + .25 * Math.sin(wob)); pen.scale(1, calm ? .8 : .8 + .1 * Math.sin(wob * .8)); const f = pen.createRadialGradient(0, 0, 0, 0, 0, R); f.addColorStop(0, rgb(.55)); f.addColorStop(.38, rgb(.68)); f.addColorStop(.72, rgb(1.12)); f.addColorStop(1, rgb(.74)); pen.fillStyle = f; pen.beginPath(); pen.arc(0, 0, R, 0, 7); pen.fill(); pen.strokeStyle = "#ffffffc0"; pen.lineWidth = 1.5; pen.stroke(); pen.restore();
+  tag(`${Math.round(has * 100)}% oxygen`, x + R + 10, y, "#fff");
+  if ((ride.stop === 2 || ride.stop === 5) && !plain()) {
+    const age = (performance.now() - ride.since) / 1000, [ask, back] = ride.stop === 2 ? ["offer", "take"] : ["fill_me", "fill"], [ox, oy] = project(ORGANS[ride.stop === 5 ? "lungs" : ride.organ].at), d = Math.hypot(ox - x, oy - y) || 1, far = Math.max(110, Math.min(190, d)), ex = x + (ox - x) / d * far * (d > 40 ? 1 : 0) - (d > 40 ? 0 : far), ey = y + (d > 40 ? (oy - y) / d * far : -30);
+    for (const [text, from, a, b, color] of [[ask, .3, [x, y], [ex, ey], "#ffd98a"], [back, 2, [ex, ey], [x, y], "#8ff5c6"]]) { const q = clamp((age - from) / 1.4); if (age < from || (q >= 1 && text === ask && age > 2)) continue; const e = calm ? .5 : q * q * (3 - 2 * q), px = mix(a[0], b[0], e), py = mix(a[1], b[1], e) + (text === back ? 34 * e : 0); pen.strokeStyle = color + "70"; pen.setLineDash([2, 5]); pen.lineWidth = 1.5; pen.beginPath(); pen.moveTo(...a); pen.lineTo(px, py); pen.stroke(); pen.setLineDash([]); tag(text, px - 24, py - R - 6, color); }
+  }
+}
+
 // ==== The control center: the same buttons, in a window of their own ====
 // The buttons really move over there, so there is only one of each, and they always show how things are.
 const HOMES = [["footer", "main", null], ["#facts", ".left", "#card"], ["#log", ".left", "#facts"]];
@@ -2454,6 +2537,7 @@ const SCENES = [
   ["A meal", "From the plate to the last bit", ["skin", "gut", "food"], () => $("eat-now").click()],
   ["Pain in the hand", "The signal to the brain and back", ["skin", "brain", "nerves"], () => poke(cell_near(SPOT.Hand))],
   ["The heart stops", "Collapse, then the doctor runs in", ["skin", "heart", "blood"], () => { mail(["heart", { tag: "stop" }]); when(() => state.faint && stage.k >= 1, () => $("doctor").click(), 25); }],
+  ["Ride with a blood cell", "To the brain, the lungs and on", ["skin", "blood", "heart", "lungs", "brain"], () => start_ride("brain")],
   ["Blood loss", "The nurse brings donor blood", ["skin", "heart", "blood"], () => $("give").click(), "bleed"],
 ];
 const SPOT = { Head: [.05, 1.72, .08], Chest: [.07, 1.33, .1], Belly: [0, 1.05, .1], Hand: [.385, .78, .06], Knee: [.1, .5, .05] };
@@ -2474,7 +2558,7 @@ h1{font-size:28px}h2{font-size:15px;font-weight:600;margin:0 0 10px;color:var(--
 #scenes{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}#scenes button{height:auto;padding:11px 14px;text-align:left;white-space:normal;background:#1b1d33;border-color:#ffffff2e;font-size:15px}#scenes button:hover{background:#262a4a}#scenes span{display:block;font-weight:400;font-size:13px;line-height:1.35;color:#c4cbe2;margin-top:2px}
 #kinds,#look,#where{display:flex;flex-wrap:wrap;gap:7px;align-items:center}#kinds button{height:36px;padding:0 13px;font-size:14px;border-radius:18px}#kinds [aria-pressed=true]{background:#dfe6ff;border-color:#dfe6ff;color:#0a0b16}#where{padding:12px 14px;border-radius:12px;background:#3a2a10}#where[hidden]{display:none}#where span{margin-right:4px}
 footer{display:flex;flex-direction:column;align-items:stretch;gap:14px;background:none;border:0;padding:0;position:static}footer>*{flex:none!important}footer>div:not([hidden]){display:flex;flex-wrap:wrap!important;overflow:visible!important;-webkit-mask:none!important;mask:none!important}#modes,#acts,#layers{gap:7px!important;order:0!important}#acts span{display:inline!important}#modes button,#acts button,#layers button,#gear{flex:none!important;height:36px!important;padding:0 13px!important;font-size:14px!important}#modes span,#acts span,#layers span{width:62px!important;display:inline!important}#layers button,#layers span{order:0!important}#layers #all{margin-left:0}#tip{display:none!important}footer #gear{position:static!important;align-self:flex-start;border:1px solid #ffffff55!important;text-decoration:none!important}
-#rescue:not([hidden]),#set{padding:12px 14px!important;border:0!important;border-radius:12px;background:#12142a;justify-content:flex-start}#rescue{order:3!important}#set{order:0!important}.pick{flex:none!important}.menu{bottom:auto!important;top:calc(100% + 7px);left:0!important;right:auto!important}#acts .menu button{height:auto!important;font-size:15px!important;padding:8px 12px!important}#pipe{display:flex}
+#rescue:not([hidden]),#set{padding:12px 14px!important;border:0!important;border-radius:12px;background:#12142a;justify-content:flex-start}#rescue{order:3!important}#set{order:0!important}.pick{flex:none!important}.menu{bottom:auto!important;top:calc(100% + 7px);left:0!important;right:auto!important}#acts .menu.menu button{height:auto!important;font-size:15px!important;padding:8px 12px!important}#pipe{display:flex}
 #log{display:block!important;margin:0}#log li{display:list-item!important;list-style:none}#facts{display:block!important;margin:10px 0 0}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #ffd98a;outline-offset:2px}`;
 function open_desk() {
   if (desk && !desk.closed) { desk.focus(); return; }
