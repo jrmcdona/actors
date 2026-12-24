@@ -45,7 +45,7 @@ A profile changes only a few settings. Low iron, for example, means that each ne
 
 ## Links to a view
 
-The page opens with the skin, blood and heart. A link can open something else:
+The page opens with only the skin. A link can open something else:
 
 - `?show=skin,nerves` shows only those layers. `?show=all` and `?show=none` work too.
 - `?profile=lungs` opens a profile, and you can combine the two: `?show=skin,lungs&profile=lungs`.

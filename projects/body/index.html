@@ -1585,7 +1585,7 @@ function set_narrow() { layer("blood", true); state.narrow = { organ: $("which")
 $("open").oninput = $("which").onchange = set_narrow;
 $("reopen").onclick = () => { $("open").value = 100; set_narrow(); };
 $("again").onclick = () => { cam.want = 1; cam.yaw = -.32; cam.pitch = .06; start(Number($("many").value)); };
-const FIRST = ["skin", "blood", "heart"];   // few parts at first, so that people see what the buttons are for
+const FIRST = ["skin"];   // only the skin at first, so that people see what the buttons are for
 const NEEDS = { iron: ["bones"], bleed: ["bones"], legs: ["muscles"], athlete: ["muscles"], lungs: ["lungs"], kidneys: ["kidneys", "waste"], dry: ["kidneys"] };   // parts that a profile is about
 const layers = Object.fromEntries(["skin", "blood", "brain", "heart", "lungs", "muscles", "gut", "kidneys", "bones", "cells", "nerves", "food", "waste"].map((k) => [k, FIRST.includes(k)]));
 /** Which layer a part of the body belongs to. */
@@ -1605,7 +1605,7 @@ function address() {
 function asked() {
   const q = new URLSearchParams(location.search), want = (q.get("show") ?? "").toLowerCase().split(/[ ,+]+/).filter((k) => k in layers || k === "all" || k === "none");
   become(Object.hasOwn(PROFILES, q.get("profile") ?? "") ? q.get("profile") : "healthy");
-  const on = want.length ? want : who === "healthy" ? FIRST : [...FIRST, ...(NEEDS[who] ?? [])];
+  const on = want.length ? want : who === "healthy" ? FIRST : [...FIRST, "blood", "heart", ...(NEEDS[who] ?? [])];
   for (const k of Object.keys(layers)) layer(k, on.includes("all") || on.includes(k));
   $("tip").hidden = want.length > 0;
 }
@@ -1717,7 +1717,7 @@ const PROFILES = {
 $("people").innerHTML = Object.entries(PROFILES).map(([k, p]) => `<button type="button" data-who="${k}"><b>${p.name}</b><span>${p.line}</span></button>`).join("");
 $("profile").onclick = () => $("choose").showModal();
 $("enough").onclick = () => $("choose").close();
-$("choose").onclick = (e) => { const b = e.target.closest("[data-who]"); if (b) { $("choose").close(); become(b.dataset.who); for (const k of NEEDS[who] ?? []) layer(k, true); address(); } else if (e.target === $("choose")) $("choose").close(); };
+$("choose").onclick = (e) => { const b = e.target.closest("[data-who]"); if (b) { $("choose").close(); become(b.dataset.who); if (who !== "healthy") for (const k of ["blood", "heart", ...(NEEDS[who] ?? [])]) layer(k, true); address(); } else if (e.target === $("choose")) $("choose").close(); };
 /** Starts a new body with this profile. */
 function become(k) {
   who = k; const p = PROFILES[k]; $("profile").innerHTML = `Profile<b>: ${p.name}</b>`;
@@ -1775,6 +1775,7 @@ const HALTS = {
   "eat sweat": ["Sweating", "Water leaves the blood through the skin. The body dries out and turns dusty. The kidneys save water now and make less urine."],
   "eat dry": ["Too little water", "There is less liquid in the vessels. They squeeze tighter and the heart beats faster, so the pressure hardly drops yet. Drink water."],
   "eat pressure": ["The blood pressure is low", "So much liquid is missing that squeezing the vessels no longer helps. In real life this is an emergency."],
+  "eat bare": ["Look inside", "Under the skin, everything is already at work. Click the layers below to add the heart, the blood or any other part."],
   "eat nothing": ["No food in here yet", "The Food layer stays empty until this body eats. Press Eat and drink, then Eat a meal."],
   "eat waste": ["Waste in the blood", "Each yellow-green dot is something the body's own cells left behind. When it reaches a kidney, it is taken out and goes down to the bladder."],
   "eat full": ["The bladder is full", "It tells the brain. Time to empty it."],
@@ -1833,6 +1834,7 @@ function special(t) {
   if (n.open < 1) return `narrow ${n.organ} ${state.level[n.organ] < (tale.endsWith("short") ? .91 : .87) ? "short" : "fine"}`;
   const tales = PROFILES[who].tales; if (tales && state.iron === undefined && !(who === "kidneys" && state.machines.kidneys) && t - state.forced > 14) { if (state.mode === "rest" && tales.rest && (state.rate < tales.until || !tales.until)) return "who rest"; if (state.mode === "run" && tales.run && state.rate > 115) return "who run"; }
   if (state.blood < .955 && state.mode === "rest" && t - state.forced > 14) return "low";
+  if (state.mode === "rest" && state.rate < 80 && Object.keys(layers).every((k) => layers[k] === (k === "skin"))) return "eat bare";
 }
 function tell_of(key) {
   if (/^(stop|call|cure|eat|air) /.test(key)) return HALTS[key];
