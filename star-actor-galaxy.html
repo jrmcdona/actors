@@ -83,8 +83,8 @@ button:hover{filter:brightness(1.15)}
 #totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:4px 24px;margin:0 0 18px}#totals div{border-top:2px solid #ffffff2e;padding-top:6px}
 #totals dt{font-size:14px;color:var(--dim)}#totals dd{margin:0;font-size:26px;font-weight:600;line-height:1.2}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px}
-#stage{position:relative;height:330px;border-radius:12px;overflow:hidden;background:#04040a}#stage #sky{position:absolute}#stage img{display:block;width:100%;height:100%;object-fit:cover}#desk a{color:var(--ink);align-self:center;font-weight:600;text-underline-offset:4px}
-#kinds{margin-top:18px}#kinds p{display:grid;grid-template-columns:8.2rem minmax(0,1fr) 5.4rem;gap:10px;align-items:center;font-size:14px;line-height:1.7}
+#desk a{color:var(--ink);align-self:center;font-weight:600;text-underline-offset:4px}
+#kinds p{display:grid;grid-template-columns:8.2rem minmax(0,1fr) 5.4rem;gap:10px;align-items:center;font-size:14px;line-height:1.7}
 #kinds code,#feed code{font:14px ui-monospace,Consolas,monospace}#kinds i{height:9px;border-radius:5px;background:#9cc4ff;min-width:0}#kinds span:last-child{text-align:right}
 #crew{display:grid;grid-template-columns:repeat(auto-fill,minmax(182px,1fr));gap:12px}
 #crew section{background:#14162a;border-radius:12px;padding:12px 14px;box-shadow:inset 0 0 0 1px #ffffff14}#crew section.on{background:#1b2341;box-shadow:inset 0 0 0 1px #9cc4ff}
@@ -96,18 +96,18 @@ button:hover{filter:brightness(1.15)}
 #lines{list-style:none;margin:0;padding:10px 12px;height:330px;overflow:auto;background:#04040a;border-radius:12px;font:14px/1.6 ui-monospace,Consolas,monospace}
 #lines li{display:grid;grid-template-columns:4.6rem 5.6rem minmax(0,1fr);gap:10px}#lines time{color:#7f87a3}#lines b{font-weight:400;color:#9cc4ff}
 #lines .crash{color:#ff9b85}#lines .meteor{color:#ffc27d}#lines .start{color:#c9f0c0}#lines .shock{color:#b9d4ff}
-@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}#stage{height:260px}}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}#kinds{order:1}}
 @media(max-width:600px){#lines{font-size:13px}#lines li{grid-template-columns:3.6rem minmax(0,1fr);gap:0 8px}#lines span{grid-column:1/-1;margin-bottom:6px}#totals dd{font-size:21px}#totals{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <div id="desk" hidden>
   <div class="bar"><h2>Control center</h2><div>
     <button type="button" id="desk-burn" style="background:var(--fire);border-color:var(--fire);color:#1a0500">Burn any star</button>
     <button type="button" id="desk-rock">Launch meteor</button>
-    <a href="#control-center" target="_blank" id="desk-tab">Open in its own tab</a>
+    <a href="#control-center" target="_blank" id="desk-tab">Open in its own window</a>
     <button type="button" id="desk-back">Back to the galaxy</button></div></div>
   <dl id="totals"><div><dt>Stars alive</dt><dd id="t-alive">0</dd></div><div><dt>Messages a second</dt><dd id="t-rate">0</dd></div><div><dt>Messages so far</dt><dd id="t-all">0</dd></div><div><dt>Stars checked a second</dt><dd id="t-look">0</dd></div><div><dt>CPU of this computer</dt><dd id="t-cpu">0%</dd></div></dl>
   <div class="two">
-    <div><div id="stage"></div><div id="kinds"><h3>Messages by kind, all workers</h3></div></div>
+    <div id="kinds"><h3>Messages by kind, all workers</h3></div>
     <div><h3 id="crew-title">Workers</h3><div id="crew"></div></div>
   </div>
   <div id="feed"><div class="bar"><h3 style="margin:0">Log, newest first</h3><div><label for="who" hidden>Show</label><select id="who" aria-label="Whose lines to show"></select><label class="tick" for="hold"><input type="checkbox" id="hold">Pause</label></div></div><ol id="lines"></ol></div>
@@ -224,7 +224,7 @@ const speed = board[start + 2];  // 3rd number: its speed</code></pre>
   <p>CPU is measured by the page for its own work. Memory is an estimate, because browsers don't let a page read it exactly.</p>
 
   <h3>Watch the workers</h3>
-  <p>The <b>Control center</b> shows the same galaxy from the inside: what each worker is doing, how much mail it handles, and a log in plain words. You can open it in a tab of its own: it then watches the galaxy in the first tab, and its buttons work there. Keep both in sight, because browsers slow down hidden tabs. The bars for the kinds of messages grow tenfold for each step, so that one <code>burn</code> can be seen beside a million <code>stir</code>.</p>
+  <p>The <b>Control center</b> shows the same galaxy from the inside: what each worker is doing, how much mail it handles, and a log in plain words. It opens in a window of its own and watches the galaxy in the first one, and its buttons work there. Put the two side by side and keep both in sight, because browsers slow down hidden tabs. The bars for the kinds of messages grow tenfold for each step, so that one <code>burn</code> can be seen beside a million <code>stir</code>.</p>
 
   <h3>Is this Erlang?</h3>
   <p>No. It is JavaScript that borrows Erlang's design. Erlang can pause an actor in the middle of its work and gives each one memory that no other can touch. Here, a star stuck in a loop would hold up every star on its thread, and stars stay apart only because the code never reaches into another one.</p>
@@ -698,8 +698,8 @@ function full(stars, why) {
   u?.workers.forEach((w) => w.terminate()); u = null; jot(null);
   $("facts").textContent = `Over capacity: the browser refused ${num.format(stars)} stars (${why}). Pick fewer.`;
 }
-function launch(stars) { try { open(stars); } catch (error) { if (error instanceof RangeError) full(stars, error.message); else throw error; } }
-function open(stars) {
+function launch(stars) { try { fill_sky(stars); } catch (error) { if (error instanceof RangeError) full(stars, error.message); else throw error; } }
+function fill_sky(stars) {
   if (u) { u.workers.forEach((w) => w.terminate()); gl.deleteVertexArray(u.vao); u.buffers.forEach((b) => gl.deleteBuffer(b)); }
   $("facts").textContent = `Starting ${num.format(stars)} actors.`;
   desk.lines.length = 0; desk.fresh = true; desk.was = null;
@@ -707,7 +707,7 @@ function open(stars) {
   const count = ways[0] === "page" ? 1 : Math.max(1, Math.min(8, cores - 2, Math.ceil(stars / 2500)));
   const vao = gl.createVertexArray(), buffers = [gl.createBuffer(), gl.createBuffer(), gl.createBuffer()];
   const now = u = { run: Math.random(), stars, awake: $("awake").checked, pace: { at: 0, wall: wall(), rate: 1 }, plans: [], base: new Float32Array(stars * 7), life: null, sweep: null, cap: Math.min(stars, 4000000), shown: Math.min(stars, 1000000), stirred: false, owed: 0, vao, buffers, workers: [], handled: [], alive: [], busy: [], desk: [], waiting: count, dirty: false, shaken: new Map() };
-  const retry = () => { if (u !== now || !now.waiting || ways.length < 2) return false; ways.shift(); open(stars); return true; };
+  const retry = () => { if (u !== now || !now.waiting || ways.length < 2) return false; ways.shift(); fill_sky(stars); return true; };
   for (let me = 0; me < count; me++) {
     let w;
     try { w = hire(); } catch (error) { if (retry()) return; throw error; }
@@ -999,7 +999,6 @@ let last = 0, pace = 17, frames = 0;
 function draw(ms) {
   requestAnimationFrame(draw);
   const began = performance.now(); paint(ms); drawing += performance.now() - began;
-  if (u && !u.waiting) picture();
 }
 function carry_out(t) { for (let i = u.plans.length - 1; i >= 0; i--) if (t >= u.plans[i].due) u.plans.splice(i, 1)[0].act(); }
 // A hidden tab draws nothing, but its actors go on.
@@ -1071,7 +1070,6 @@ $("kinds").insertAdjacentHTML("beforeend", Object.keys(KINDS).map((k) => `<p><co
 function show(open) {
   desk.open = open; desk.fresh = true; desk.was = null;
   $("desk").hidden = !open; document.querySelector("main").hidden = open;
-  if (open) $("stage").append(canvas); else document.body.prepend(canvas);
   hands.clear(); hand = stroke = null;
   document.title = open ? "Control center, Star Actor Galaxy" : "Star Actor Galaxy";
 }
@@ -1114,9 +1112,9 @@ function display(now) {
   const most = Math.log10(1 + Math.max(1, ...Object.keys(KINDS).map((k) => all[k] || 0)));
   for (const k in KINDS) { $("k-" + k).style.width = Math.log10(1 + (all[k] || 0)) / most * 100 + "%"; $("n-" + k).textContent = num.format(all[k] || 0); }
   desk.was = now;
-  print();
+  print_log();
 }
-function print() {
+function print_log() {
   if (desk.fresh && !$("hold").checked) {
     desk.fresh = false;
     const who = $("who").value;
@@ -1131,8 +1129,7 @@ setInterval(watch, 500);
 // ---- Two tabs: one runs the galaxy, the other one watches it ----
 const link = window.BroadcastChannel ? new BroadcastChannel("star-actor-galaxy-desk") : null, my = Math.random().toString(36).slice(2);
 // from: the tab that is watched. wanted: until when another tab watches this one.
-const far = { from: null, wanted: 0, sent: 0, heard: 0, picture: 0 };
-const small = document.createElement("canvas");
+const far = { from: null, wanted: 0, sent: 0, heard: 0 };
 if (link) link.onmessage = ({ data }) => {
   if (u && !far.from) {                      // this tab runs a galaxy
     if (data.ask) link.postMessage({ here: my });
@@ -1145,7 +1142,7 @@ if (link) link.onmessage = ({ data }) => {
     if (data.state.run !== desk.was?.run) desk.lines.length = 0;
     if (data.lines.length) { desk.lines.push(...data.lines); desk.lines.splice(0, Math.max(0, desk.lines.length - 600)); desk.fresh = true; }
     display(data.state);
-  } else if (data.picture && data.by === far.from) { const img = $("stage").querySelector("img"); URL.revokeObjectURL(img.src); img.src = URL.createObjectURL(data.picture); }
+  }
 };
 /** Sends the watching tab what is new. */
 setInterval(() => {
@@ -1154,30 +1151,35 @@ setInterval(() => {
   link.postMessage({ by: my, state: report_now(), lines: desk.lines.filter((l) => l.no > far.sent) });
   far.sent = desk.count;
 }, 500);
-function picture() {
-  if (performance.now() > far.wanted || performance.now() - far.picture < 250) return;
-  far.picture = performance.now();
-  small.width = 640; small.height = Math.round(640 * canvas.height / canvas.width); small.getContext("2d").drawImage(canvas, 0, 0, small.width, small.height);
-  small.toBlob((blob) => blob && link.postMessage({ by: my, picture: blob }), "image/jpeg", .8);
-}
 /** Looks for a galaxy in another tab. If there is one, this tab only watches it. */
 const find = () => new Promise((found) => { if (!link) return found(null); far.asking = found; link.postMessage({ ask: true }); setTimeout(() => found(null), 500); });
 function watch_far(tab) {
   far.from = tab; far.heard = performance.now();
-  show(true); canvas.remove(); $("stage").innerHTML = '<img alt="The galaxy as the other tab shows it">'; $("desk-back").hidden = $("desk-tab").hidden = true;
+  show(true); canvas.remove(); $("desk-back").hidden = $("desk-tab").hidden = true;
   const keep = () => { link.postMessage({ to: tab, watch: true }); if (performance.now() - far.heard > 6000) $("crew-title").textContent = "No word from the galaxy's tab. Is it closed? Reload this page to start a galaxy here."; };
   keep(); setInterval(keep, 1500);
 }
 const press = (what) => { if (far.from) link.postMessage({ to: far.from, press: what }); else $(what === "burn" ? "any" : "rock").click(); };
 // Inside another site's frame a page can't open tabs of its own.
 if (window.top !== window || !link) $("desk-tab").hidden = true;
-$("desk-tab").onclick = () => setTimeout(() => go(false));
+$("desk-tab").onclick = beside;
 const go = (open) => { show(open); try { history.replaceState(null, "", open ? "#control-center" : "#galaxy"); } catch { /* not allowed here */ } };
-$("center").onclick = (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); go(true); };
+/** Opens the control center in a window on the right half of the screen. Where that isn't allowed, it takes this page. */
+function beside(e) {
+  if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  let other = null;
+  if (window.top === window && link) {
+    const wide = Math.max(480, Math.floor(screen.availWidth / 2));
+    try { other = window.open(location.href.split("#")[0] + "#control-center", "star-actor-desk", `popup,width=${wide},height=${screen.availHeight},left=${(screen.availLeft || 0) + screen.availWidth - wide},top=${screen.availTop || 0}`); } catch { /* not allowed here */ }
+  }
+  if (other) { other.focus(); if (desk.open) go(false); } else go(true);
+}
+$("center").onclick = beside;
 $("desk-back").onclick = () => go(false);
 $("desk-burn").onclick = () => press("burn");
 $("desk-rock").onclick = () => press("rock");
-$("who").onchange = $("hold").onchange = () => { desk.fresh = true; print(); };
+$("who").onchange = $("hold").onchange = () => { desk.fresh = true; print_log(); };
 addEventListener("hashchange", () => { const open = location.hash === "#control-center"; if (open !== desk.open && !far.from) show(open); });
 
 // ---- Messages on their way ----
@@ -1185,7 +1187,6 @@ const wires = $("wires"), pen = wires.getContext("2d");
 const spot = (end, t) => {
   if (Array.isArray(end)) return project(end);
   if (typeof end === "number") return project(novas.find((n) => n.id === end)?.at ?? place(end, t));
-  if (desk.open) return [box.x + box.w * (end === $("boss") ? .85 : .5), box.y + box.h];
   const b = (end.offsetWidth ? end : $("gear")).getBoundingClientRect(); return [b.left + b.width / 2, b.top];
 };
 function tag(text, x, y, color) {
@@ -1261,7 +1262,7 @@ async function start(kept) {
     $("again").checked = Boolean(kept?.again); $("show").checked = !kept?.hide; $("keep").checked = !kept?.loose; $("slow").checked = !calm && !kept?.fast;
     if (Number($("many").value) > 1000000) $("many").value = "1000000";
     chosen = [$("many").value, false];
-    open(Number($("many").value));
+    fill_sky(Number($("many").value));
     if (location.hash === "#control-center") show(true);
     requestAnimationFrame(draw);
   } catch (error) { $("facts").textContent = error.message; }
