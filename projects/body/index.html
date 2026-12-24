@@ -44,6 +44,7 @@ button:hover{background:#ffffff14}
 #pulse strong{font-size:52px;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;font-weight:600}
 #pulse span{font-size:14px;color:var(--dim);line-height:1.3}
 #trace{grid-column:1/-1;width:100%;height:34px;margin-top:4px}
+#water{grid-column:1/-1;font-size:14px;color:var(--dim);margin-bottom:4px}#water b{font-size:16px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;margin-right:4px}#water .odd{color:var(--ask)}#water i{display:block;height:4px;border-radius:2px;background:#ffffff1f;margin-top:3px;overflow:hidden}#water u{display:block;height:100%;background:#5dbbff;transform-origin:0 0}
 #bp{grid-column:1/-1;font-size:14px;color:var(--dim);margin-top:4px;min-height:1.6em}#bp b{font-size:20px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;margin-right:4px}#bp .odd{color:var(--ask)}
 #organs{list-style:none;margin:0;padding:0}
 #organs button{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;height:auto;padding:7px 10px 9px;border:1px solid transparent;border-radius:9px;text-align:left;font-weight:400;font-size:15px;line-height:1.35}
@@ -87,6 +88,7 @@ select{display:block;height:44px;margin-top:4px;background:#04040a;border:1px so
 @media(max-width:1120px){#acts span{display:none}}
 @media(max-width:1000px){main{grid-template-columns:minmax(0,15rem) minmax(0,1fr) 13rem}#pulse strong{font-size:42px}}
 @media(max-width:760px){
+#water{display:none}
 #modes span{display:none}
 #profile{grid-column:1;grid-row:3;justify-self:end;align-self:start;z-index:1;height:34px;padding:0 12px;font-size:13px}#profile b{display:none}#people button{min-height:0}#about{grid-column:1;grid-row:5;margin:0;max-height:100%;padding:8px 12px;flex-direction:row;gap:10px;align-items:center;justify-content:space-between}#about details{flex:1}#about:has([open]){grid-row:3/6;align-self:end;flex-direction:column;align-items:stretch;z-index:2;background:#0c0d1a}main:has(#about [open]) #story{visibility:hidden}#about summary{font-size:14px}#treat{margin:0;height:34px;font-size:13px}
 main{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);padding:12px;gap:8px}
@@ -132,7 +134,7 @@ dialog code{font:.92em ui-monospace,Consolas,monospace;color:#ffd9a0}dialog pre 
     <section id="card" aria-label="The actor you picked" hidden></section>
   </div>
   <div class="right">
-    <div id="pulse"><strong id="bpm">66</strong><span id="bpm-of">heartbeats<br>a minute</span><canvas id="trace" aria-hidden="true"></canvas><p id="bp"></p></div>
+    <div id="pulse"><strong id="bpm">66</strong><span id="bpm-of">heartbeats<br>a minute</span><canvas id="trace" aria-hidden="true"></canvas><p id="bp"></p><p id="water"></p></div>
     <ul id="organs" aria-label="Oxygen in each organ"></ul>
   </div>
   <footer>
@@ -176,7 +178,7 @@ dialog code{font:.92em ui-monospace,Consolas,monospace;color:#ffd9a0}dialog pre 
       <button type="button" id="reopen">Open it again</button>
     </div>
     <div id="meal" hidden>
-      <button type="button" data-do="eat">Eat a meal</button><button type="button" data-do="drink">Drink water</button><button type="button" data-do="sweat">Sweat a lot</button><button type="button" data-do="empty">Empty the bladder</button>
+      <button type="button" data-do="eat">Eat a meal</button><button type="button" data-do="drink" id="sip">Drink water</button><button type="button" data-do="sweat">Sweat a lot</button><button type="button" data-do="empty">Empty the bladder</button>
       <span id="bladder"></span>
       <button type="button" data-do="see-food" class="see">Show only food</button><button type="button" data-do="see-waste">Show only waste</button>
     </div>
@@ -257,7 +259,7 @@ legs to cell 1204:  take  { amount: 0.23 }</code></pre>
   <h3>Eating, drinking and waste</h3>
   <p>There are two kinds of waste. The <b>intestine</b> keeps what the body can't digest. The <b>kidneys</b> take out what the body's own cells leave in the blood, such as urea. That waste is drawn as yellow-green dots. Every bit is an actor that drifts with the blood. When it gets to a kidney, it sends <code>filter</code>, and the kidney answers <code>out</code>.</p>
   <p>In <b>Eat and drink</b>, press <b>Show only food</b> or <b>Show only waste</b> to hide everything else and zoom in. <b>Show all</b> brings the rest back.</p>
-  <p><b>Eat a meal</b>, and the small intestine puts sugar into the blood, the pale dots. The liver stores some of it, and the organs use up the rest. <b>Drink water</b>, and the kidneys let the extra water out into the bladder. <b>Sweat a lot</b>, and they hold it back.</p>
+  <p><b>Eat a meal</b>, and the small intestine puts sugar into the blood, the pale dots. The liver stores some of it, and the organs use up the rest. <b>Drink water</b>, and the kidneys let the extra water out into the bladder. <b>Sweat a lot</b>, and they hold it back. When water runs low, the arteries tell the brain <code>thirsty</code>, and the outline of the body turns from blue to dusty brown.</p>
 
   <h3>Blood pressure</h3>
   <p>The arteries work it out from three things: how strongly the heart pumps, how much liquid there is, and how tight the vessels are. When liquid is lost, the vessels squeeze and the heart speeds up. That keeps the pressure up until about a quarter is gone, and then it falls. People who are low on iron have weak blood cells but enough liquid, so their pressure can be normal. The numbers are made up by the model.</p>
@@ -449,7 +451,7 @@ function flow(t) {
 
 // Every sleeping blood cell is one row of ten numbers on this board, plus a flag that says whether it is alive.
 // Waste and sugar drift along in the same way. They sit in extra seats after the blood cells, and "carry" says what they are.
-const WASTE = -1, SUGAR = -2, EXTRA = 1800;
+const WASTE = -1, SUGAR = -2, WATER = -3, EXTRA = 1800;
 let free = [], wasteHere = 0;
 const WIDE = 10, NEVER = 1e9;
 const ROUTE = 0, START = 1, STOP = 2, HAD = 3, HAS = 4, LAPS = 5, LIMIT = 6, STAGE = 7, DONOR = 8, CARRY = 9;
@@ -510,7 +512,7 @@ function cell(s, msg, self) {
       if (s.laps >= s.limit && r.organ === "gut") throw new Error("worn out");
   }
 }
-/** A bit of waste or sugar in the blood. Waste leaves in the kidneys. Sugar is stored by the liver or used up by an organ. */
+/** A bit of waste, sugar or water in the blood. Waste leaves in the kidneys. Sugar is stored by the liver or used up. Water goes into thirsty cells, and out through the kidneys if there is too much. */
 function drifter(s, msg, self) {
   const r = routes[s.route];
   if (msg.tag === "out") { bury(self); return; }
@@ -522,6 +524,7 @@ function drifter(s, msg, self) {
   if (s.stage === 0) {
     s.stage = 1; s.stop = s.start + r.long;
     if (s.carry === WASTE && r.organ === "kidneys") send("kidneys", { tag: "filter", from: self });
+    if (s.carry === WATER) { if (r.organ === "kidneys") send("kidneys", { tag: "filter", water: true, from: self }); else if (Math.random() < .12) bury(self); }
     if (s.carry === SUGAR && r.organ !== "lungs" && Math.random() < .5) { send(r.organ, { tag: "sugar" }); bury(self); }
     return;
   }
@@ -558,7 +561,7 @@ function vessels(s, msg, self) {
     case "dialyse": s.dialysis = true; return;
     case "drop": {            // an organ puts something into the blood that leaves it
       const id = free.pop(); if (id === undefined) return;
-      const from = bodyRoutes.filter((r) => r.organ === msg.organ && (msg.kind === WASTE || r.share > .1)), r = from[Math.floor(Math.random() * from.length)], start = flow(now()) - r.trade - .05;
+      const from = bodyRoutes.filter((r) => r.organ === msg.organ && (msg.kind !== SUGAR || r.share > .1)), r = from[Math.floor(Math.random() * from.length)], start = flow(now()) - r.trade - .05;
       birth(id, { route: r.no, start, had: 0, has: 0, laps: 0, stage: 1, carry: msg.kind }, now());
       if (msg.kind === SUGAR) { const b = seat(id) * WIDE; board[b + STAGE] = 2; board[b + STOP] = start + r.long * .66; }
       return;
@@ -747,6 +750,7 @@ function arteries(s, msg) {
       tell({ is: "blood", high: s.mean + s.wide * .67, low: s.mean - s.wide * .33, volume: s.volume, waste, level });
       const low = lost < .04 ? 0 : lost;
       if (s.mean < 74 && beating && now() - s.told > 5) { s.told = now(); say("arteries", "brain", { tag: "pressure_low", low: Math.max(low, .08) }); } else send("brain", { tag: "pressure_low", low });
+      if (s.volume < .93 && now() - s.dry > 9) { s.dry = now(); say("arteries", "brain", { tag: "thirsty" }); }
       sendAfter(.5, "arteries", msg);
       return;
     }
@@ -763,6 +767,7 @@ function arteries(s, msg) {
 /** The kidneys clean the blood. They also notice when it carries too little oxygen, and ask the marrow for more cells with a hormone called EPO. */
 function kidneys(s, msg, self) {
   if (msg.tag === "thin_blood") { s.missing = msg.missing; s.volume = msg.volume; return; }
+  if (msg.water) { if (s.volume > 1 || s.machine) send(msg.from, { tag: "out" }); return; }   // water goes out only when there is too much of it
   if (msg.tag === "filter") {  // a bit of waste comes by. Weak kidneys miss many of them.
     if (s.machine || Math.random() < body.kidneys) { s.caught++; send(msg.from, { tag: "out" }); if (!s.machine) send("bladder", { tag: "fill", amount: .0004 }); }
     return;
@@ -803,7 +808,7 @@ function bowel(s, msg, self) {
       return;
     case "stool": tell({ is: "stool" }); return;
     case "drink": s.drinks++; tell({ is: "drink", at: now() }); sendAfter(8, self, { tag: "sip", left: 9 }); return;
-    case "sip": send("arteries", { tag: "water", amount: .009 }); if (msg.left > 1) sendAfter(.8, self, { tag: "sip", left: msg.left - 1 });
+    case "sip": send("arteries", { tag: "water", amount: .009 }); for (let i = 0; i < 9; i++) send("vessels-" + (1 + i % lanes), { tag: "drop", kind: WATER, organ: "gut" }); if (msg.left > 1) sendAfter(.8, self, { tag: "sip", left: msg.left - 1 });
   }
 }
 
@@ -956,7 +961,7 @@ onmessage = ({ data }) => {
       send(name, { tag: "tick" });
     }
     spawn("lungs", lungs, { machine: false, helped: false, broken: false, air: .95, shown: .95, rate: body.breaths, best: body.best, strong: body.strong, held: false, holds: turnover * .25 * 21 });
-    spawn("arteries", arteries, { width: {}, hard: 0, holding: false, narrow: {}, told: -9, missing: body.missing, counts: {}, volume: body.volume, sweat: 0, strong: 1, rate: body.rest, felt: now(), tight: body.tight, mean: 92 * body.tight, wide: 40, hurry: false, cleaned: now() });
+    spawn("arteries", arteries, { width: {}, hard: 0, holding: false, narrow: {}, told: -9, dry: -9, missing: body.missing, counts: {}, volume: body.volume, sweat: 0, strong: 1, rate: body.rest, felt: now(), tight: body.tight, mean: 92 * body.tight, wide: 40, hurry: false, cleaned: now() });
     spawn("marrow", marrow, { lost: 0, made: 0, donated: 0, missing: Array.from({ length: cells }, (_, i) => i + 1).filter(absent), ready: 0, bag: 0, quality: body.carry, speed: body.marrow, epo: 0 });
     spawn("bladder", bladder, { fill: .15, told: .15, emptied: 0, full: false }); spawn("bowel", bowel, { meals: 0, drinks: 0, left: 0 }); send("arteries", { tag: "tick" });
     spawn("doctor", doctor, { down: {}, treated: 0 });
@@ -1200,7 +1205,7 @@ const BITS = Array.from({ length: 150 }, (_, i) => { const r = () => Math.random
 function bits_of(meal, t, out) {
   const water = meal.water, n = water ? 70 : 150;
   for (let i = 0; i < n; i++) {
-    const b = BITS[i]; let x = t - meal.at - b.lag * (water ? 3 : 6); if (x < 0) continue;
+    const b = BITS[i]; let x = t - meal.at - (water ? .9 : 1.1) - b.lag * (water ? 3 : 5); if (x < 0) continue;
     let p, wide, size = water ? .0075 : .0105, c = water ? [.35, .75, 1] : b.hue;
     const stay = water ? 2.5 : 9 + b.off[0] * 2, small = water ? 10 : 20;
     if (x < 2.2) { p = along(GULLET, x / 2.2); wide = .003; }
@@ -1231,8 +1236,8 @@ function make(vs, fs) {
 const COUNT = NAMES.length, QUAD = "out vec2 q;void main(){q=vec2((gl_VertexID&1)*2,(gl_VertexID&2));gl_Position=vec4(q*2.-1.,0.,1.);}";
 const programs = () => ({
   body: make(VIEW + "layout(location=0)in vec3 p;layout(location=1)in vec3 n;out vec3 v;out float y;void main(){v=spun(n);y=p.y;gl_Position=see(p);}",
-    `in vec3 v;in float y;out vec4 o;void main(){float r=1.-abs(normalize(v).z);float lit=.028+.5*pow(r,2.6)+.5*pow(r,9.);
-o=vec4(mix(vec3(.16,.36,.95),vec3(.45,.8,1.),r*r)*lit*(.72+.28*smoothstep(0.,1.5,y)),0.);}`),
+    `in vec3 v;in float y;uniform float dry;out vec4 o;void main(){float r=1.-abs(normalize(v).z);float lit=.028+.5*pow(r,2.6)+.5*pow(r,9.);
+o=vec4(mix(mix(vec3(.16,.36,.95),vec3(.45,.8,1.),r*r),mix(vec3(.62,.36,.16),vec3(.95,.72,.42),r*r),dry)*lit*(1.-.25*dry)*(.72+.28*smoothstep(0.,1.5,y)),0.);}`),
   organs: make(VIEW + `uniform vec3 mid[${COUNT}];uniform float grow[${COUNT}];uniform vec4 tint[${COUNT}];layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in float of;out vec3 v;out vec4 c;
 void main(){int i=int(of+.5);v=spun(n);c=tint[i];gl_Position=see(mid[i]+(p-mid[i])*grow[i]);}`,
     `in vec3 v;in vec4 c;out vec4 o;void main(){vec3 n=normalize(v);float r=1.-abs(n.z);float lit=.07+.12*max(0.,n.y*.6+abs(n.z)*.4)+.75*pow(r,2.2);o=vec4(c.rgb*lit*c.a,.05*c.a);}`),
@@ -1249,7 +1254,7 @@ float age=t-b.x,gone=b.y<0.?0.:clamp((t-b.y)/1.6,0.,1.);
 if(b.x>=0.)c.rgb=mix(vec3(1.,.86,.5),c.rgb,smoothstep(1.,7.,age));if(b.y>=0.)c=vec4(mix(c.rgb*1.5+vec3(.1),vec3(.4,.05,.09),gone),1.-gone);
 big=px*size*mix(1.,.72,thin)*(.8+.45*fract(k.w*7.))/gl_Position.w*(b.y>=0.?1.25+.3*gone:1.);if(b.x>=0.)big*=1.+1.2*exp(-age*.6);
 c*=fade;bool blood=b.z>0.;
-if(!blood){bool w=b.z>-1.5;c=vec4(w?vec3(.66,.88,.10):vec3(1.,.95,.8),1.);if(b.y>=0.)c.rgb*=1.-gone;c.a=1.-gone;big=px*size*(w?.62:.6)/gl_Position.w;}
+if(!blood){bool w=b.z>-1.5;c=vec4(w?vec3(.66,.88,.10):b.z<-2.5?vec3(.25,.68,1.):vec3(1.,.95,.8),1.);if(b.y>=0.)c.rgb*=1.-gone;c.a=1.-gone;big=px*size*(w?.62:.6)/gl_Position.w;}
 if((blood?on.x:b.z>-1.5?on.y:on.z)<.5)gl_Position=vec4(9.,9.,9.,1.);
 gl_PointSize=max(big,2.);ring=smoothstep(7.,16.,big);if(a.x<-.5||(b.y>=0.&&gone>=1.))gl_Position=vec4(9.,9.,9.,1.);}`,
     `in vec4 c;in float big;flat in float ring;out vec4 o;void main(){float d=length(gl_PointCoord-.5)*2.;float a=smoothstep(1.,1.-3./max(big,3.),d)*c.a;
@@ -1415,7 +1420,7 @@ function start(cells) {
   gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, buffers[0]); gl.bufferData(gl.ARRAY_BUFFER, now.rows, gl.DYNAMIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 28, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, 16);
   gl.bindBuffer(gl.ARRAY_BUFFER, buffers[1]); gl.bufferData(gl.ARRAY_BUFFER, drift, gl.STATIC_DRAW); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
-  Object.assign(state, { mode: "rest", since: 0, forced: -99, held: false, made: 0, goal: 66, rate: 66, asked: {}, blood: 1, wound: null, drip: null, enough: undefined, stopped: {}, machines: {}, waste: 0, bladder: .15, bp: null, meal: undefined, drink: undefined, sweat: undefined, stool: undefined, emptied: undefined, faint: false, help: undefined, treated: undefined, vent: false, narrow: { organ: $("which").value, open: 1 }, level: Object.fromEntries(ORDER.map((k) => [k, .98])) }); $("open").value = 100; aim(false); show_narrow(); stops(); tale = ""; packets.length = signals.length = 0; state.iron = state.signal = state.sore = state.felt = state.pulled = undefined; $("log").textContent = ""; pick(null); press("rest");
+  Object.assign(state, { mode: "rest", since: 0, forced: -99, held: false, made: 0, goal: 66, rate: 66, asked: {}, blood: 1, wound: null, drip: null, enough: undefined, stopped: {}, machines: {}, waste: 0, bladder: .15, bp: null, chase: undefined, meal: undefined, drink: undefined, sweat: undefined, stool: undefined, emptied: undefined, faint: false, help: undefined, treated: undefined, vent: false, narrow: { organ: $("which").value, open: 1 }, level: Object.fromEntries(ORDER.map((k) => [k, .98])) }); $("open").value = 100; aim(false); show_narrow(); stops(); tale = ""; packets.length = signals.length = 0; state.iron = state.signal = state.sore = state.felt = state.pulled = undefined; $("log").textContent = ""; pick(null); press("rest");
   const retry = () => { if (u !== now || now.ran || ways.length < 2) return false; ways.shift(); start(cells); return true; };
   state.blood = 1 - (PROFILES[who].body?.missing ?? 0);
   for (let me = 0; me < (solo ? 1 : lanes + 1); me++) {
@@ -1448,13 +1453,14 @@ const LINES = {
   faster: (e) => `Brain to heart: <b>faster</b>, ${e.rate} beats a minute`,
   slower: (e) => `Brain to heart: <b>slower</b>, ${e.rate} beats a minute${e.holding ? ", to save oxygen" : ""}`,
   pressure_low: () => "Arteries to brain: <b>pressure_low</b>. The blood pressure is falling",
+  thirsty: () => "Arteries to brain: <b>thirsty</b>. There is too little water",
   bladder_full: () => "Bladder to brain: <b>bladder_full</b>",
   busy: () => "Intestine to gut: <b>busy</b>. Food goes into the blood",
   breathe_now: () => "Brain to lungs: <b>breathe_now</b>",
   holding: (e) => e.on ? "Lungs to brain: no fresh air is coming in" : "Lungs to brain: breathing again",
   DOWN: (e) => `Cell ${num.format(e.id)} crashed, worn out after ${e.laps} rounds. Bone marrow got <b>DOWN</b>`,
 };
-const PLAIN = { bladder_full: "full", busy: "digesting", epo: "make more cells", silence: "no orders", breathe: "breathe", need_oxygen: "needs oxygen", faster: "beat faster", slower: "slow down", breathe_now: "breathe!", holding: "breath", pain: "pain", pressure_low: "low pressure", DOWN: "worn-out cell" };
+const PLAIN = { thirsty: "thirsty", bladder_full: "full", busy: "digesting", epo: "make more cells", silence: "no orders", breathe: "breathe", need_oxygen: "needs oxygen", faster: "beat faster", slower: "slow down", breathe_now: "breathe!", holding: "breath", pain: "pain", pressure_low: "low pressure", DOWN: "worn-out cell" };
 const said = {};
 function note(html, crash) { const li = document.createElement("li"); li.innerHTML = html; if (crash) li.className = "crash"; $("log").prepend(li); while ($("log").children.length > 5) $("log").lastChild.remove(); }
 function event(e) {
@@ -1532,6 +1538,7 @@ document.querySelectorAll("[data-do]").forEach((b) => { b.onclick = () => {
   if (what === "see-food" || what === "see-waste") {   // clear the stage, and zoom in on what matters
     const food = what === "see-food", keep = food ? ["skin", "gut", "food"] : ["skin", "kidneys", "waste"];
     for (const k of Object.keys(layers)) layer(k, keep.includes(k));
+    state.chase = food ? clock() : undefined; state.meal = food && !u.meals.some((m) => !m.water && clock() - m.at < 30) ? undefined : state.meal;
     pick(food ? "gut" : "kidneys"); follow = true; cam.want = 1; card();
     if (food && !u.meals.some((m) => !m.water && clock() - m.at < 30)) mail(["bowel", { tag: "eat" }]);
     return;
@@ -1648,6 +1655,12 @@ const PROFILES = {
     act: ["Start dialysis", () => mail(["kidneys", { tag: "machine" }])],
     tales: { rest: ["Weak kidneys", "They miss many of the yellow-green bits of waste. Some blood cells are missing too, because the kidneys send too little EPO."] },
     links: [["NIDDK: chronic kidney disease", "https://www.niddk.nih.gov/health-information/kidney-disease/chronic-kidney-disease-ckd/what-is-chronic-kidney-disease"], ["NIDDK: anemia and the kidneys", "https://www.niddk.nih.gov/health-information/kidney-disease/anemia"]] },
+  dry: { name: "Dehydrated", line: "Too little water. The heart races, and the kidneys save every drop.", body: { volume: .8 },
+    about: "The body has lost more water than it took in, for example by sweating, vomiting or drinking too little. There is less liquid in the vessels, so they squeeze tighter and the heart beats faster.",
+    signs: "Thirst, a dry mouth, dark urine, less urine, tiredness, dizziness. Confusion, fainting or a very fast heartbeat need help right away.", helps: "Drinking water, often in small sips. After a lot of sweat or diarrhea, salts are needed too. Severe cases get liquid through a vein.",
+    act: ["Drink water", () => $("sip").click()],
+    tales: { rest: ["Too little water", "The skin looks dusty, the vessels are tight, and the heart beats fast. Press Drink water, and watch the blue dots."] },
+    links: [["MedlinePlus: dehydration", "https://medlineplus.gov/dehydration.html"]] },
   athlete: { name: "Trained athlete", line: "A strong heart that needs fewer beats.", body: { rest: 50 },
     about: "Years of endurance training make the heart bigger and stronger. It pumps more blood with each beat, so it needs fewer beats at rest.",
     signs: "A resting heartbeat of 40 to 60 is common in trained people. In others, a slow heartbeat can have different reasons, and a doctor should look at it if there are signs like dizziness.", 
@@ -1698,14 +1711,14 @@ const TALES = {
   full: ["No blood is missing", "This body has all the blood it needs, so a transfusion would not help."],
 };
 const HALTS = {
-  "eat swallow": ["Down the gullet", "Muscles push the food down to the stomach. That works even when you lie down."],
+  "eat swallow": ["Eating", "Each bite is chewed. Then muscles push it down to the stomach, and that works even when you lie down."],
   "eat stomach": ["In the stomach", "Acid and strong muscles turn the food into a soft mash. In real life this takes some hours."],
   "eat small": ["In the small intestine", "Most of the good parts pass into the blood here. The pale dots are sugar. They go to the liver first, which stores some, and then to all organs."],
   "eat large": ["In the large intestine", "Only leftovers arrive here. The body takes back water, so they get firm. Their brown color comes from old, broken-down blood cells."],
   "eat stool": ["The leftovers leave the body", "In real life, a meal needs about one to three days for the whole way. Here it took a minute."],
-  "eat drink": ["Drinking water", "Water rushes through the stomach much faster than food."],
-  "eat sip": ["Water goes into the blood", "There is more liquid in the vessels now. If it is too much, the kidneys let it out into the bladder."],
-  "eat sweat": ["Sweating", "Water leaves the blood through the skin. The kidneys save water now and make less urine."],
+  "eat drink": ["Drinking water", "Water rushes through the stomach much faster than food. Follow the blue dots."],
+  "eat sip": ["Water goes into the blood", "The blue dots are water. Thirsty cells take it up on the way. If there is too much, the kidneys let it out into the bladder."],
+  "eat sweat": ["Sweating", "Water leaves the blood through the skin. The body dries out and turns dusty. The kidneys save water now and make less urine."],
   "eat dry": ["Too little water", "There is less liquid in the vessels. They squeeze tighter and the heart beats faster, so the pressure hardly drops yet. Drink water."],
   "eat pressure": ["The blood pressure is low", "So much liquid is missing that squeezing the vessels no longer helps. In real life this is an emergency."],
   "eat nothing": ["No food in here yet", "The Food layer stays empty until this body eats. Press Eat and drink, then Eat a meal."],
@@ -1790,6 +1803,7 @@ function numbers() {
   if (!u?.beats.length) return;
   $("bpm").textContent = !plain() ? Math.round(state.rate) : state.stopped.heart ? "Stopped" : state.rate < 60 ? "Slow" : state.rate < 85 ? "Calm" : state.rate < 120 ? "Fast" : "Very fast";
   if (state.bp) { const b = state.bp, h = Math.round(b.high), l = Math.round(b.low), odd = h < 95 || h > 135 && state.rate < 95; $("bp").innerHTML = `<b class="${odd ? "odd" : ""}">${plain() ? (h < 40 ? "None" : h < 95 ? "Low" : odd ? "High" : "Normal") : `${h}/${l}`}</b> blood pressure`; }
+  if (state.bp) { const v = state.bp.volume; $("water").innerHTML = `<b class="${v < .93 ? "odd" : ""}">${plain() ? (v < .85 ? "Very low" : v < .93 ? "Low" : "Good") : Math.round(v * 100) + "%"}</b> water in the blood<i><u style="transform:scaleX(${clamp(v / 1.2).toFixed(3)})"></u></i>`; }
   $("bladder").textContent = `Bladder: ${Math.min(100, Math.round(state.bladder * 100))}% full`;
   $("bpm-of").innerHTML = plain() ? "heartbeat" : "heartbeats<br>a minute";
   for (const k of ORDER) {
@@ -1895,7 +1909,9 @@ canvas.addEventListener("wheel", (e) => { e.preventDefault(); scale_by(Math.exp(
 canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); u?.workers.forEach((w) => w.terminate()); u = null; $("facts").textContent = "The graphics chip gave up. Reload the page and pick fewer cells."; });
 
 // ==== Drawing ====
-let hush = 1, frame = null, last = 0, swell = 0, sharp = Math.min(2, devicePixelRatio || 1), pace = 17, slowly = 0;
+/** While a meal is being eaten, the food view looks at the mouth first. */
+const mouthful = (t) => state.chase !== undefined && t - (state.meal ?? state.chase) < 6.2;
+let hush = 1, thirst = 0, frame = null, last = 0, swell = 0, sharp = Math.min(2, devicePixelRatio || 1), pace = 17, slowly = 0;
 /** Room to draw in: a smooth-edged picture, and two small ones for the glow. */
 function frames(W, H) {
   if (frame?.W === W && frame.H === H) return frame;
@@ -1911,6 +1927,22 @@ function use(prog, set) {
   if (at.focus) { gl.uniform3fv(at.focus, cam.focus); gl.uniform2f(at.turn, cam.turn, cam.pitch); gl.uniform2f(at.scale, 2 * view.k * cam.zoom / innerWidth, 2 * view.k * cam.zoom / innerHeight); }
   if (at.shift) gl.uniform2f(at.shift, 2 * view.cx / innerWidth - 1, 1 - 2 * view.cy / innerHeight);
   for (const k in set) if (at[k]) { const v = set[k]; if (typeof v === "number") gl.uniform1f(at[k], v); else if (v.length === 2) gl.uniform2fv(at[k], v); else gl["uniform" + v.n + "fv"](at[k], v.v); }
+}
+/** Drops of sweat: they come out of the skin, and run down. */
+function sweat_of(t, out) {
+  const age = t - (state.sweat ?? -99); if (age > 9) return;
+  const f = shapes.flesh, l = f.look;
+  for (let i = 0; i < 260; i++) {
+    const at = ((i * 7919) % f.count), o = at * 9; if (f.flesh[at * 5 + 3] || l[o + 1] < .35) continue;
+    const x = age - (i % 26) * .26; if (x < 0 || x > 2.2) continue;
+    const fall = x * x * .045, k = 1 - x / 2.2; out.push(l[o] + l[o + 3] * .006, l[o + 1] - fall, l[o + 2] + l[o + 5] * .006, .3 * k + .1, .75 * k + .1, k, (.006 + .005 * Math.min(1, x * 3)) * Math.max(1, 1.9 - cam.zoom * .35));
+  }
+}
+const URETER = curve([[.052, 1.06, -.05], [.04, .99, -.04], [.028, .935, -.016], [.012, .897, .016], [.004, .89, .03]]);
+/** Drops that run from the kidneys down to the bladder. More of them when there is too much water in the blood. */
+function urine_of(t, out) {
+  const v = state.bp?.volume ?? 1, n = v > 1.004 ? 18 : v < .97 ? 1 : 4;
+  if (state.rate > 0) for (let i = 0; i < n; i++) for (const s of [1, -1]) { const p = along(URETER, (t * .22 + i / n + (s > 0 ? 0 : .5 / n)) % 1); out.push(p[0] * s, p[1], p[2], 1, .86, .25, .0075); }
 }
 function bits_buffer() {
   const vao = gl.createVertexArray(), buffer = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
@@ -1933,7 +1965,7 @@ function draw(ms) {
   const goal = room(), ease = calm ? 1 : 1 - Math.exp(-dt * 5); if (!view.set) view = { ...goal, set: true }; for (const k of ["cx", "cy", "k"]) view[k] = mix(view[k], goal[k], ease);
   if ($("sway").checked && !calm && !hands.size && !aiming && !(follow && is_wound(picked))) cam.swing += dt * .22;
   cam.turn = cam.yaw + Math.sin(cam.swing) * .55;
-  const target = !follow || picked === null ? null : typeof picked === "number" ? spot_of(picked, t, reached) : is_flesh(picked) ? [...shapes.flesh.look.subarray(flesh_no(picked) * 9, flesh_no(picked) * 9 + 3)] : is_wound(picked) ? (state.wound?.name === picked ? state.wound.at : cam.focus) : ORGANS[picked].at, k2 = calm ? 1 : 1 - Math.exp(-dt * 3);
+  const target = !follow || picked === null ? null : typeof picked === "number" ? spot_of(picked, t, reached) : is_flesh(picked) ? [...shapes.flesh.look.subarray(flesh_no(picked) * 9, flesh_no(picked) * 9 + 3)] : is_wound(picked) ? (state.wound?.name === picked ? state.wound.at : cam.focus) : mouthful(t) ? [.09, 1.56, .05] : ORGANS[picked].at, k2 = calm ? 1 : 1 - Math.exp(-dt * 3);
   const exact = typeof picked === "number" || is_flesh(picked) || is_wound(picked), aim = target ? (exact ? target : [target[0] * .6, target[1], 0]) : [0, .9, 0]; cam.focus = cam.focus.map((v, i) => mix(v, aim[i], k2)); cam.zoom = mix(cam.zoom, cam.want * (target ? (is_wound(picked) ? 4.5 : exact ? 4 : 2.6) : 1), k2);
   if (!target && cam.want > 1.05) cam.focus[1] = mix(cam.focus[1], 1.2, k2);
   document.querySelector("main").classList.toggle("near", cam.zoom > 1.4);
@@ -1962,14 +1994,16 @@ function draw(ms) {
     use(P.cells, { flow: reached, t, fade: hush, on: { n: 3, v: [layers.blood, layers.waste, layers.food].map(Number) }, px: view.k * cam.zoom * sharp, pinch, size: .0088 * Math.min(1.25, (6000 / u.cells) ** .3), longs: { n: 1, v: routes.map((r) => r.long) } });
     gl.bindVertexArray(u.vao); gl.drawArrays(gl.POINTS, 0, u.cells + EXTRA);
   }
-  if (layers.food && u.meals.length) {
-    const out = []; u.meals = u.meals.filter((m) => t - m.at < 66); for (const m of u.meals) bits_of(m, t, out);
+  {
+    const out = []; u.meals = u.meals.filter((m) => t - m.at < 66); if (layers.food) for (const m of u.meals) bits_of(m, t, out);
+    sweat_of(t, out); if (layers.kidneys && !state.stopped.kidneys && !state.machines.kidneys) urine_of(t, out);
     if (out.length) { use(P.bits, { px: view.k * cam.zoom * sharp }); shapes.bits ??= bits_buffer(); gl.bindVertexArray(shapes.bits.vao); gl.bindBuffer(gl.ARRAY_BUFFER, shapes.bits.buffer); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(out), gl.DYNAMIC_DRAW); gl.drawArrays(gl.POINTS, 0, out.length / 7); }
   }
   if (layers.nerves) { use(P.nerves, { t, rush: packets.length ? .5 : 0 }); show(shapes.nerves); }
   if (u.healed) { u.healed = false; gl.bindBuffer(gl.ARRAY_BUFFER, shapes.fates); gl.bufferSubData(gl.ARRAY_BUFFER, 0, u.fates); }
   if (layers.cells) { use(P.flesh, { t, dim: Math.min(.95, .55 + .14 * cam.zoom) * clamp(view.k * cam.zoom / 340, .35, 1), px: view.k * cam.zoom * sharp, hue: { n: 3, v: [.34, .62, 1, 1, .6, .68, .45, .78, 1, 1, .4, .36, .95, .45, .5, .95, .45, .5, .95, .62, .4, .9, .5, .75] } }); gl.bindVertexArray(shapes.fleshVao); gl.drawArrays(gl.POINTS, 0, shapes.flesh.count); }
-  if (layers.skin) { use(P.body, {}); show(shapes.body); } gl.bindVertexArray(null); gl.disable(gl.BLEND);
+  thirst = mix(thirst, clamp((.97 - (state.bp?.volume ?? 1)) / .22), k2);
+  if (layers.skin) { use(P.body, { dry: thirst }); show(shapes.body); } gl.bindVertexArray(null); gl.disable(gl.BLEND);
   // The glow
   gl.bindFramebuffer(gl.READ_FRAMEBUFFER, f.soft.fb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, f.full.fb); gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST);
   const pass = (to, from, step, cut) => { gl.bindFramebuffer(gl.FRAMEBUFFER, to.fb); gl.viewport(0, 0, to.w, to.h); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, from.tex); use(P.blur, { step, cut }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 3); };
@@ -2007,6 +2041,7 @@ function wire(t, reached) {
     pen.save(); pen.beginPath(); pen.roundRect(x - w / 2, y - h, w, h, 14 * k); pen.fillStyle = "#e8ecff18"; pen.fill(); pen.clip(); pen.fillStyle = "#d3202c"; pen.fillRect(x - w / 2, y - h * (.06 + .8 * left), w, h); pen.restore();
     pen.strokeStyle = "#dfe6ffb0"; pen.lineWidth = 1.5; pen.beginPath(); pen.roundRect(x - w / 2, y - h, w, h, 14 * k); pen.stroke(); tag("donor blood", x - 48, y - h - 16, "#fff");
   }
+  for (const m of u.meals) if (layers.food && t - m.at < 6.5) (m.water ? glass : plate)(t - m.at, tag);
   if (is_flesh(picked)) { const o = flesh_no(picked) * 9, l = shapes.flesh.look, [x, y] = project([l[o], l[o + 1], l[o + 2]]); pen.strokeStyle = "#fff"; pen.lineWidth = 2; pen.beginPath(); pen.arc(x, y, 9 + cam.zoom * 3, 0, 7); pen.stroke(); }
   if (state.sore && t - state.sore.when < 1.4) { const [x, y] = project(state.sore.at), k = (t - state.sore.when) / 1.4; pen.strokeStyle = "#ff5a48"; pen.lineWidth = 2.5; for (const lag of [0, .25]) if (k > lag) { pen.globalAlpha = 1 - k; pen.beginPath(); pen.arc(x, y, 3 + (k - lag) * 38, 0, 7); pen.stroke(); } pen.globalAlpha = 1; }
   // Nerve signals: a burst of sparks, one after the other, along the way they take.
@@ -2019,6 +2054,47 @@ function wire(t, reached) {
     if (k <= 1) { const p = at(k); tag(g.text, g.cool ? p[0] + 16 : p[0] - 62 - (g.text.length > 5 ? 30 : 0), p[1], color); }
   }
   if (typeof picked === "number") { const p = spot_of(picked, t, reached); if (p) { const [x, y] = project(p), r = 11 + cam.zoom * 2; pen.strokeStyle = "#fff"; pen.lineWidth = 2; pen.beginPath(); pen.arc(x, y, r, 0, 7); pen.stroke(); pen.font = "600 13px Sora,system-ui,sans-serif"; pen.fillStyle = "#fff"; pen.shadowColor = "#000"; pen.shadowBlur = 6; pen.fillText(`Cell ${num.format(picked)}`, x + r + 6, y + 5); pen.shadowBlur = 0; } }
+}
+const MOUTH = [0, 1.612, .092];
+/** The mouth opens and closes. Only seen from the front. */
+function lips(open) {
+  if (spin([0, 0, 1])[2] < .2) return; const [x, y] = project(MOUTH), k = Math.max(.42, view.k * cam.zoom * .001);
+  pen.fillStyle = "#2a0509"; pen.strokeStyle = "#ff9a8c"; pen.lineWidth = Math.max(1.2, 3 * k); pen.beginPath(); pen.ellipse(x, y, 15 * k, (2.5 + 9 * open) * k, 0, 0, 7); pen.fill(); pen.stroke();
+}
+/** Moves from one point to another in a bow. */
+const bow = (a, b, k, high) => [mix(a[0], b[0], k), mix(a[1], b[1], k) - Math.sin(k * Math.PI) * high];
+/** Five things to eat, each drawn around 0, 0 and about 40 wide. */
+const DISHES = [
+  () => { pen.fillStyle = "#e2453c"; pen.beginPath(); pen.arc(-6, 2, 13, 0, 7); pen.arc(6, 2, 13, 0, 7); pen.fill(); pen.strokeStyle = "#6b4226"; pen.lineWidth = 3; pen.beginPath(); pen.moveTo(0, -8); pen.lineTo(3, -18); pen.stroke(); pen.fillStyle = "#6fbf4a"; pen.beginPath(); pen.ellipse(10, -15, 7, 3.5, -.5, 0, 7); pen.fill(); },
+  () => { pen.fillStyle = "#f08a2c"; pen.beginPath(); pen.moveTo(-20, 5); pen.lineTo(14, -9); pen.quadraticCurveTo(21, -3, 17, 5); pen.closePath(); pen.fill(); pen.strokeStyle = "#5fb04a"; pen.lineWidth = 3; pen.beginPath(); for (const d of [-7, 0, 7]) { pen.moveTo(17, -3); pen.lineTo(28, -8 + d); } pen.stroke(); },
+  () => { pen.fillStyle = "#c98a4b"; pen.beginPath(); pen.roundRect(-17, -13, 34, 26, 9); pen.fill(); pen.fillStyle = "#f3d9a6"; pen.beginPath(); pen.roundRect(-13, -9, 26, 19, 6); pen.fill(); },
+  () => { pen.fillStyle = "#8fce6b"; pen.beginPath(); pen.roundRect(-4, 0, 8, 16, 3); pen.fill(); pen.fillStyle = "#3f9b4b"; pen.beginPath(); for (const [x, y, r] of [[-9, -3, 9], [9, -3, 9], [0, -10, 10]]) { pen.moveTo(x + r, y); pen.arc(x, y, r, 0, 7); } pen.fill(); },
+  () => { pen.fillStyle = "#f6c945"; pen.beginPath(); pen.moveTo(-18, 10); pen.lineTo(18, 10); pen.lineTo(16, -10); pen.closePath(); pen.fill(); pen.fillStyle = "#d79f24"; for (const [x, y, r] of [[4, 4, 3.5], [11, -1, 2.5], [-6, 7, 2]]) { pen.beginPath(); pen.arc(x, y, r, 0, 7); pen.fill(); } },
+];
+/** A plate beside the head. One bite after the other flies into the mouth. */
+function plate(age, tag) {
+  const k = Math.max(.66, view.k * cam.zoom * .00115), at = project([.32, 1.5, .1]), mouth = project(MOUTH), gone = clamp((age - 5.4) / .9); let chew = 0;
+  pen.save(); pen.globalAlpha = 1 - gone; pen.translate(at[0], at[1]); pen.scale(k, k);
+  pen.fillStyle = "#dfe6ff26"; pen.strokeStyle = "#e8edffcc"; pen.lineWidth = 2.5; pen.beginPath(); pen.ellipse(0, 12, 84, 24, 0, 0, 7); pen.fill(); pen.stroke(); pen.strokeStyle = "#e8edff66"; pen.beginPath(); pen.ellipse(0, 10, 58, 14, 0, 0, 7); pen.stroke(); pen.restore();
+  DISHES.forEach((draw, i) => {
+    const x = (age - .15 - i * .95) / .95, home = [at[0] + (i - 2) * 29 * k, at[1] - 4 * k]; if (x >= 1) { chew = Math.max(chew, 1 - (x - 1) * 1.2); return; }
+    const go = x > 0 ? x * x * (3 - 2 * x) : 0, [px, py] = bow(home, mouth, go, 60 * k); if (x > .6) chew = Math.max(chew, (x - .6) * 2.5);
+    pen.save(); pen.globalAlpha = 1 - gone; pen.translate(px, py); pen.rotate(go * 1.4 * (i % 2 ? 1 : -1)); const s = k * mix(.95, .38, go); pen.scale(s, s); draw(); pen.restore();
+  });
+  if (age < 5.6) lips(age > .4 ? chew * (.55 + .45 * Math.sin(age * 13)) + .1 : .1);
+  if (age < 5.2) tag("a meal", at[0] - 28, at[1] + 58 * k + 8, "#fff");
+}
+/** A glass that tips, and pours into the mouth. */
+function glass(age, tag) {
+  const k = Math.max(.66, view.k * cam.zoom * .00115), at = project([.21, 1.62, .1]), mouth = project(MOUTH), full = clamp(1 - (age - .5) / 3.2), gone = clamp((age - 4) / .8), tip = -Math.min(1, age / .5) * (1 - gone) * mix(.55, 1.15, 1 - full); if (gone >= 1) return;
+  pen.save(); pen.globalAlpha = 1 - gone; pen.translate(at[0], at[1]); pen.scale(k, k); pen.rotate(tip);
+  pen.beginPath(); pen.moveTo(-24, -40); pen.lineTo(24, -40); pen.lineTo(18, 40); pen.lineTo(-18, 40); pen.closePath(); pen.fillStyle = "#cfe4ff1c"; pen.fill(); pen.save(); pen.clip(); pen.rotate(-tip); pen.fillStyle = "#4fb2ffd0"; pen.fillRect(-90, 44 - 74 * full, 180, 140); pen.fillStyle = "#c8e8ff"; pen.fillRect(-90, 44 - 74 * full, 180, 2.5); pen.restore();
+  pen.strokeStyle = "#e8f2ffd8"; pen.lineWidth = 2.5; pen.stroke(); pen.restore();
+  if (age > .5 && full > 0) {
+    const lip = [at[0] + (-24 * Math.cos(tip) + 40 * Math.sin(tip)) * k, at[1] + (-24 * Math.sin(tip) - 40 * Math.cos(tip)) * k];
+    for (let i = 0; i < 16; i++) { const q = (age * 1.7 + i / 16) % 1, [x, y] = bow(lip, mouth, q, 14 * k); pen.fillStyle = i % 3 ? "#5dbbff" : "#d5eeff"; pen.beginPath(); pen.arc(x + Math.sin(i * 9) * 2 * k, y, (3.2 + (i % 3)) * k, 0, 7); pen.fill(); }
+  }
+  lips(age > .4 && full > 0 ? .6 : .1); if (gone < .5) tag("water", at[0] + 34 * k, at[1], "#8fd0ff");
 }
 const strip = $("trace"), ink = strip.getContext("2d");
 /** The last four seconds of the pulse: one wave for every beat that the heart sent. */
