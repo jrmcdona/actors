@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Actor playground</title>
-<meta name="description" content="Small browser projects that show how actors work: tiny separate programs that share nothing and only send each other messages. A rocket launch, a human body, a galaxy, and a slow walk through one message.">
+<meta name="description" content="Small browser projects that show how actors work: tiny separate programs that share nothing and only send each other messages. A city at night, a rocket launch, a human body, a galaxy, and a slow walk through one message.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600&display=swap">
 <style>
@@ -32,13 +32,13 @@ article>a{display:block}
 article h2{font-size:clamp(30px,3.2vw,48px);line-height:1.02;letter-spacing:-.035em;font-weight:500}
 article p{color:var(--soft);max-width:34em}
 .go{display:inline-block;margin-top:16px;font-weight:600;color:var(--ink)}
-#rocket,#body{grid-column:1/-1}
-:is(#rocket,#body) .text{display:grid;grid-template-columns:subgrid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,3vw,44px);margin-top:26px;align-items:start}
-#rocket h2,#body h2{font-size:clamp(44px,6.6vw,104px);line-height:.92;letter-spacing:-.05em}
-#rocket img,#body img{aspect-ratio:1200/620;object-fit:cover;object-position:50% 30%}#rocket img{object-position:50% 60%}
+#city,#rocket,#body{grid-column:1/-1}
+:is(#city,#rocket,#body) .text{display:grid;grid-template-columns:subgrid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,3vw,44px);margin-top:26px;align-items:start}
+#city h2,#rocket h2,#body h2{font-size:clamp(44px,6.6vw,104px);line-height:.92;letter-spacing:-.05em}
+#city img,#rocket img,#body img{aspect-ratio:1200/620;object-fit:cover;object-position:50% 30%}#rocket img{object-position:50% 60%}
 #galaxy{grid-column:1/8}#five{grid-column:8/-1;align-self:end}
 #galaxy h2,#five h2{margin:20px 0 10px}
-@media(max-width:760px){#galaxy,#five{grid-column:1/-1}:is(#rocket,#body) .text{grid-template-columns:minmax(0,1fr)}#rocket img,#body img{aspect-ratio:1/1}}
+@media(max-width:760px){#galaxy,#five{grid-column:1/-1}:is(#city,#rocket,#body) .text{grid-template-columns:minmax(0,1fr)}#city img,#rocket img,#body img{aspect-ratio:1/1}}
 
 /* The guides, in reading order */
 #read{border-top:1px solid var(--line);padding-block:clamp(48px,7vw,96px)}
@@ -62,8 +62,16 @@ footer{border-top:1px solid var(--line);padding-block:26px 44px;color:var(--soft
 </header>
 
 <main class="page">
+  <article id="city">
+    <a href="projects/city/index.html"><img src="images/city.jpg" width="1200" height="720" alt="A city at night by a river. Red queues of cars stand on the bridges and streets, and stacks of letters glow over the crossings"></a>
+    <div class="text">
+      <h2>City at Night</h2>
+      <div><p>Every car, traffic light and building is an actor. Kill one light, and a jam grows backwards through the streets, because its neighbors' mailboxes fill faster than they empty.</p>
+        <a class="go" href="projects/city/index.html">Open the city</a></div>
+    </div>
+  </article>
   <article id="rocket">
-    <a href="projects/rocket/index.html"><img src="images/rocket.jpg" width="1200" height="720" alt="A rocket with two boosters rises from its launch pad at sunrise, on a column of fire"></a>
+    <a href="projects/rocket/index.html"><img src="images/rocket.jpg" width="1200" height="720" loading="lazy" alt="A rocket with two boosters rises from its launch pad at sunrise, on a column of fire"></a>
     <div class="text">
       <h2>Rocket Launch</h2>
       <div><p>Every flame is an actor, and only their pushes lift the rocket. Put some out, freeze them or stop a booster, and see if it still gets to orbit.</p>
@@ -107,6 +115,7 @@ document.getElementById("guides").innerHTML = [
   ["supervision.md", "Let it crash", "Supervisors, and three ways to restart."],
   ["how-the-body-works.md", "How the body works", "Many kinds of actors, and nobody in charge."],
   ["how-the-rocket-works.md", "How the rocket works", "Thousands of small pushes, and what happens without them."],
+  ["how-the-city-works.md", "How the city works", "One dead light, and why everyone behind it has to wait."],
   ["scaling.md", "Scaling up", "From one laptop to hundreds of servers."],
 ].map(([file, name, text]) => `<li><a href="${base}${file}"><b>${name}</b><span>${text}</span></a></li>`).join("");
 

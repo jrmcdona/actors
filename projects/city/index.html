@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>City at Night</title>
+<meta name="claude:search" content="An interactive city at night where every car, traffic light and building is an Erlang-style actor. Kill one traffic light and watch a traffic jam grow backwards through the streets, while the letters pile up over each crossing. It shows mailboxes, backpressure and what happens when mail comes in faster than it is read. Full-screen 3D city with lit windows, headlights and a river, live mailbox counts, a supervisor that restarts lights, and scenes to try.">
+<meta name="description" content="A city at night in which every car, traffic light and building is an Erlang-style actor. Kill one light, and a jam grows backwards through the streets.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23060a18'/><rect x='10' y='4' width='12' height='24' rx='4' fill='%23303a5c'/><circle cx='16' cy='10' r='3.2' fill='%23ff5548'/><circle cx='16' cy='17' r='2.6' fill='%236b5a30'/><circle cx='16' cy='23.5' r='2.6' fill='%23255a48'/></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#eef1fb;--dim:#b3bad0;--red:#ff6257;--lamp:#ffc46b;--go:#4fe0a8;--panel:rgb(8 12 27/.82);--line:#ffffff24}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#050812;color:var(--ink);font:16px/1.5 Sora,"Segoe UI",system-ui,sans-serif;overflow:hidden}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+p{margin:0}
+button,select{font:600 15px Sora,"Segoe UI",system-ui,sans-serif;color:var(--ink)}
+button{height:44px;padding:0 15px;border-radius:9px;border:1px solid #ffffff55;background:none;cursor:pointer;white-space:nowrap}
+button:hover{background:#ffffff14}button:disabled{opacity:.45;cursor:default}
+#city,#words{position:fixed;inset:0;width:100%;height:100%}
+#city{touch-action:none;cursor:grab}#words{pointer-events:none}
+main{position:relative;height:100%;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,20rem) minmax(0,1fr) 17.5rem;gap:14px;padding:20px;pointer-events:none}
+.left{display:flex;flex-direction:column;gap:14px;text-shadow:0 0 12px #050812,0 0 3px #050812,0 0 24px #050812}
+h1{font-size:clamp(30px,3.4vw,42px);line-height:1.05;font-weight:600;margin:0;letter-spacing:-.03em}
+#story{flex:none;min-height:7em}#story b{display:block;font-size:19px;font-weight:600;line-height:1.3;margin-bottom:4px}
+.links{flex:none;display:flex;gap:18px}.link{pointer-events:auto;height:36px;padding:0;border:0;color:var(--ink);font-weight:600;font-size:15px;line-height:36px;text-decoration:underline;text-underline-offset:4px;text-shadow:inherit}.link:hover{background:none;text-decoration-thickness:2px}
+#log{list-style:none;margin:auto 0 0;padding:0;overflow:hidden;min-height:0;font-size:14px;line-height:1.4}
+#log li{width:fit-content;margin-top:3px;padding:2px 8px;border-radius:6px;background:rgb(5 8 18/.72);color:var(--dim);text-shadow:none}#log li:first-child{color:var(--ink)}#log b{font-weight:600;color:var(--lamp)}#log .crash b{color:var(--red)}
+#card{flex:none;pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px 14px;text-shadow:none;font-size:14px;line-height:1.4}
+#card h2{margin:0;font-size:18px;line-height:1.25;display:flex;justify-content:space-between;align-items:center;gap:8px}#card h2 button{border:0;height:32px;padding:0 6px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+#card dl{margin:6px 0 10px;display:grid;grid-template-columns:auto 1fr;gap:3px 14px}#card dt{color:var(--dim)}#card dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}#card div{display:flex;gap:8px;flex-wrap:wrap}#card div button{height:38px;font-size:14px}
+.right{grid-column:3;align-self:start;pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 8px 8px;font-variant-numeric:tabular-nums}
+#dash{padding:0 8px;display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}#dash>*{font-size:14px;color:var(--dim);line-height:1.3}#dash strong{display:block;font-size:22px;font-weight:600;color:var(--ink);letter-spacing:-.02em;white-space:nowrap}
+#mail{grid-column:1/-1}#dash #waiting{font-size:40px;line-height:1.05;letter-spacing:-.04em}#line{display:block;width:100%;height:58px;margin:6px 0 4px}
+#flow{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr 2.2em;gap:3px 8px;align-items:center}#flow i{height:7px;border-radius:4px;background:#ffffff1c;overflow:hidden}#flow i b{display:block;height:100%;transform-origin:0 0;background:#9fb6ff}#flow span:nth-of-type(2n){text-align:right;color:var(--ink)}#flow i:last-of-type b{background:var(--go)}
+.right h2{margin:12px 8px 2px;font-size:14px;font-weight:600;line-height:1.3}
+#full{list-style:none;margin:0;padding:0}#full button{display:grid;grid-template-columns:1fr auto;gap:1px 10px;width:100%;height:auto;min-height:36px;padding:4px 8px 7px;border:1px solid transparent;text-align:left;font-weight:400;font-size:14px;line-height:1.35}#full button:hover{background:#ffffff10}#full [aria-pressed=true]{border-color:#ffffff66}
+#full i{grid-column:1/-1;height:5px;border-radius:3px;background:#ffffff1c;overflow:hidden}#full i b{display:block;height:100%;transform-origin:0 0;background:#dfe5f7}#full .warm b{background:var(--lamp)}#full .hot b{background:var(--red)}
+footer{grid-column:1/-1;grid-row:2;pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#go{background:var(--red);border-color:var(--red);color:#1c0300;min-width:11rem}#go:hover{filter:brightness(1.1)}#go:disabled{opacity:.6}#go.up{background:var(--go);border-color:var(--go);color:#00200f}
+#again[aria-pressed=true]{border-color:var(--lamp);color:var(--lamp)}#gear{margin-left:auto}
+.pick{position:relative}.pick>button::after{content:"";display:inline-block;margin:0 -2px 2px 7px;border:4px solid transparent;border-top-color:currentColor;border-bottom:0}
+.menu{position:absolute;z-index:5;left:0;bottom:calc(100% + 9px);width:max-content;max-width:19rem;padding:6px;border-radius:12px;background:#151c36;border:1px solid #ffffff3d;box-shadow:0 10px 34px #000b}
+.menu button{display:block;width:100%;height:auto;min-height:42px;padding:8px 12px;border:0;text-align:left;white-space:normal}.menu button:hover,.menu button:focus-visible{background:#2a3560}.menu small{display:block;font-size:13px;font-weight:400;color:#c4cbe2}.menu [aria-checked=true]{color:var(--lamp)}
+#set{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;border-top:1px solid var(--line);padding-top:12px}
+label{font-size:14px;color:var(--dim)}select{display:block;height:44px;margin-top:4px;background:#050812;border:1px solid #ffffff55;border-radius:9px;padding:0 10px;font-size:16px;font-weight:400}
+.tick{display:flex;align-items:center;gap:8px;height:44px;color:var(--ink);font-size:15px}.tick input{width:20px;height:20px;accent-color:var(--lamp);margin:0}
+#facts{flex-basis:100%;margin-top:-2px;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+@media(max-width:1050px){main{grid-template-columns:minmax(0,16rem) minmax(0,1fr) 15rem}button{padding:0 11px;font-size:14px}}
+@media(max-height:760px) and (min-width:761px){#story{min-height:0;font-size:14px}#full li:nth-child(n+4){display:none}#dash #waiting{font-size:32px}#line{height:40px}#log li:nth-child(n+5){display:none}}
+@media(max-width:760px){
+main{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);padding:10px;gap:8px}
+.left{display:contents}h1{font-size:23px;grid-row:1}.links{position:absolute;right:12px;top:6px;gap:14px}.link{font-size:14px}
+.right{grid-column:1;grid-row:2;padding:8px 6px 6px}#dash{grid-template-columns:1.25fr 1fr 1fr;gap:2px 12px}#mail{grid-column:auto}#dash>*{font-size:13px}#dash #waiting,#dash strong{font-size:20px;line-height:1.2}#line,#flow,.right h2,#full{display:none}
+#story{grid-row:3;align-self:end;min-height:0;font-size:14px;line-height:1.4;background:rgb(5 8 18/.72);border-radius:10px;padding:8px 10px;text-shadow:none}#story b{font-size:16px;margin:0}#log{display:none}
+#card{grid-row:3;align-self:end;z-index:2;background:#0b1022}
+footer{grid-row:4;padding:9px;gap:7px}#go{flex:1 1 100%}footer>button,.pick{flex:1 1 30%}.pick>button{width:100%}footer button{font-size:13px;padding:0 6px}.menu button{font-size:15px}#scenes{left:50%;transform:translateX(-50%)}#views{left:0}#speeds{left:auto;right:0}#gear{margin:0}#facts{display:none}
+}
+dialog{width:min(780px,calc(100vw - 24px));max-height:calc(100dvh - 32px);padding:0;border:1px solid #ffffff40;border-radius:16px;background:#0b1022;color:var(--ink);overflow:auto;overscroll-behavior:contain}dialog::backdrop{background:rgb(0 0 0/.65)}dialog>div{padding:0 clamp(16px,4vw,36px) 32px}
+.top{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;background:#0b1022;padding:16px 0 12px;border-bottom:1px solid var(--line)}dialog h2{margin:0;font-size:28px;line-height:1.1;letter-spacing:-.02em}dialog h3{margin:28px 0 8px;font-size:19px;line-height:1.3}dialog p,dialog li{max-width:68ch;color:#d3d8ea}dialog p+p{margin-top:10px}dialog li b,dialog p b{color:#fff}dialog ul{margin:8px 0;padding-left:22px}dialog li{margin:7px 0}
+dialog pre{overflow-x:auto;margin:12px 0;padding:14px 16px;border-radius:10px;background:#050812;font:14px/1.55 ui-monospace,Consolas,monospace}dialog code{font:.92em ui-monospace,Consolas,monospace;color:#ffd9a0}dialog pre code{font:inherit;color:#e6e9f7}
+</style>
+</head>
+<body>
+<canvas id="city" role="img" aria-label="A city at night, seen from above. Over each crossing floats a stack of letters: the mailbox of its traffic light."></canvas>
+<canvas id="words" aria-hidden="true"></canvas>
+<main>
+  <div class="left">
+    <h1>City at Night</h1>
+    <p id="story" aria-live="polite"><b>Switching on the lights</b>This takes a moment.</p>
+    <p class="links"><button type="button" class="link" id="how">How it works</button><a class="link" href="../../index.html" id="home">All projects</a></p>
+    <ol id="log" aria-label="What the actors report, newest first"></ol>
+    <section id="card" aria-label="The actor you picked" hidden></section>
+  </div>
+  <div class="right">
+    <div id="dash">
+      <div id="mail"><strong id="waiting">0</strong>letters waiting<canvas id="line" aria-hidden="true"></canvas></div>
+      <p><strong id="moving">0</strong>cars moving</p><p><strong id="still">0</strong>cars standing</p>
+      <div id="flow"><span>in</span><i><b id="in"></b></i><span id="inN">0</span><span>out</span><i><b id="out"></b></i><span id="outN">0</span></div>
+    </div>
+    <h2>Fullest mailboxes</h2>
+    <ul id="full"></ul>
+  </div>
+  <footer>
+    <button type="button" id="go">Kill one light</button>
+    <div class="pick"><button type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="harm">More trouble</button><div class="menu" id="harm" role="menu" hidden></div></div>
+    <div class="pick"><button type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="scenes">Scenes</button><div class="menu" id="scenes" role="menu" hidden></div></div>
+    <button type="button" id="again" aria-pressed="false">Supervisor: off</button>
+    <div class="pick"><button type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="views">Camera</button><div class="menu" id="views" role="menu" hidden></div></div>
+    <div class="pick"><button type="button" id="speed" aria-haspopup="menu" aria-expanded="false" aria-controls="speeds">Speed: 8×</button><div class="menu" id="speeds" role="menu" hidden></div></div>
+    <button type="button" id="gear" aria-expanded="false" aria-controls="set">Settings</button>
+    <div id="set" hidden>
+      <label for="traffic">Traffic<select id="traffic"><option value="2">Quiet</option><option value="3" selected>Normal</option><option value="4.2">Busy</option></select></label>
+      <label class="tick" for="stacks"><input type="checkbox" id="stacks" checked>Show mailboxes</label>
+      <label class="tick" for="fly"><input type="checkbox" id="fly" checked>Show letters on their way</label>
+      <label class="tick" for="drift"><input type="checkbox" id="drift" checked>Turn the camera slowly</label>
+    </div>
+    <p id="facts">Starting the actors.</p>
+  </footer>
+</main>
+
+<dialog id="info" aria-labelledby="info-title"><div>
+  <div class="top"><h2 id="info-title">How it works</h2><button type="button" id="shut">Close</button></div>
+  <h3>Every light has a mailbox</h3>
+  <p>Every car, traffic light and building here is an actor, with its own <b>ID</b>, <b>private state</b> and <b>mailbox</b>. Tap one to pick it.</p>
+  <p>A traffic light has never seen a car. It only gets letters. A car that comes close writes <code>may_i_go</code>, and the letter stays in the mailbox until the light can say yes. The stacks above the crossings are these mailboxes, with one sheet for each letter.</p>
+  <h3>One crossing, message by message</h3>
+<pre><code>car 412 to light 24:   may_i_go  { lane: "east", at: 61.2 }
+light 24 to car 412:   go        { way: "south", ahead: 87 }
+car 412 to car 87:     follow_me { }
+car 87 to car 412:     at        { pos: 31.4, v: 9.8 }
+car 412 to light 24:   through   { }</code></pre>
+  <p>This is the shortened code of a light:</p>
+<pre><code>function light(s, msg) {
+  switch (msg.tag) {
+    case "may_i_go":
+      if (red(s, msg.lane)) return LATER;    // the letter stays
+      if (full(s, msg.way)) return LATER;    // no room in the next street
+      send(msg.car, { tag: "go" });
+      return;
+    case "left":                             // a car left the next street
+      s.room[msg.way].delete(msg.car);       // so there is room again
+      return;
+    case "crash":
+      throw new Error("stopped by you");     // let it crash
+  }
+}</code></pre>
+  <h3>Why the jam grows backwards</h3>
+  <p>A street has room for about 13 cars. When a light dies, nobody at it gets an answer, and the streets that lead to it fill up. The light before it then has no room to send cars to, so its own mailbox fills. Then the same happens one crossing further back.</p>
+  <p>Nobody wrote a traffic jam. Each light only follows one rule: don't send a car to a full street. In software this is called <b>backpressure</b>. It keeps the damage in the queue, but it passes the waiting on to everyone behind.</p>
+  <h3>In faster than out</h3>
+  <p>A mailbox is fine as long as letters go out as fast as they come in. A little slower is enough to break it: the stack then never gets shorter, however long you wait. The two bars show it. After you kill a light, both get shorter, because fewer cars get through. And <b>out</b> stays a little behind <b>in</b>.</p>
+  <h3>Dead is not the same as frozen</h3>
+  <ul>
+    <li><b>Dead:</b> the light is gone, and its mailbox with it. Letters to it are lost. The supervisor hears <code>DOWN</code> at once.</li>
+    <li><b>Frozen:</b> the light still exists, but it doesn't read. Its stack grows and grows, and nobody is told. The supervisor asks <code>are_you_there</code> and treats five seconds of silence as a crash.</li>
+  </ul>
+  <p>A light that starts again knows nothing. It doesn't know which cars wait or which streets are full. So the supervisor asks every car <code>who_is_here</code>, and the ones near it write again.</p>
+  <h3>Who does what</h3>
+  <ul>
+    <li><b>Cars</b> know the map, their goal, and what the car in front tells them. A car that stands still sleeps.</li>
+    <li><b>Traffic lights</b> know who is on the streets that start at them, because the cars tell them when they leave.</li>
+    <li><b>Buildings</b> keep parked cars, send them off, and switch their windows on when someone comes home.</li>
+    <li><b>The supervisor</b> starts dead lights and buildings again. It is off at the start, so that a dead light stays dead.</li>
+  </ul>
+  <h3>What is simplified</h3>
+  <p>The city is made up. Real drivers at a dark light take turns, and these wait for an answer. After a bit more than three minutes at a crossing, they take any way that is free. There are no pedestrians, and every street has one lane each way. The time runs eight times faster than real time, and you can change that.</p>
+</div></dialog>
+<script id="shared">
+// ---- What the page and the worker both know: the map. It never changes, like a map in every glove box. ----
+const COLS = 10, ROWS = 8, NODES = COLS * ROWS, BRIDGES = [1, 4, 6, 8], CORNER = 11, SPACE = 6.8;
+const AVENUES = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th"], ROADS = ["Hill", "Garden", "Market", "River", "Dock", "Mill", "Station", "Field"];
+const WAY = [[1, 0], [0, 1], [-1, 0], [0, -1]];              // east, south, west, north
+/** A number from 0 to 1 that is always the same for the same two numbers */
+function luck(a, b) {
+  let x = Math.imul(a + 1, 1664525) + Math.imul(b + 1, 1013904223) | 0;
+  x ^= x >>> 16; x = Math.imul(x, 0x45d9f3b); x ^= x >>> 16; x = Math.imul(x, 0x45d9f3b); x ^= x >>> 16;
+  return (x >>> 0) / 4294967296;
+}
+/** Where two streets cross. The grid is a little bent, and opens up for the river. It also works outside the city. */
+const crossing = (c, r) => [(c - 4.5) * 120 + 24 * Math.sin(r * .62 + .5) + 7 * Math.sin(c * 1.9), (r - 3.5) * 106 + (r > 3 ? 34 : -34) + 17 * Math.sin(c * .55 + .4)];
+const POINTS = [], STREETS = [], HOUSES = [];
+for (let n = 0; n < NODES; n++) POINTS.push(crossing(n % COLS, Math.floor(n / COLS)));
+const nameOf = (n) => `${ROADS[Math.floor(n / COLS)]} & ${AVENUES[n % COLS]}`;
+/** A street has one direction. Its number is the crossing it starts at, times four, plus its way. */
+for (let n = 0; n < NODES; n++) for (let d = 0; d < 4; d++) {
+  const c = n % COLS + WAY[d][0], r = Math.floor(n / COLS) + WAY[d][1], over = d % 2 === 1 && Math.min(r, r - WAY[d][1]) === 3;
+  if (c < 0 || r < 0 || c >= COLS || r >= ROWS || (over && !BRIDGES.includes(c))) { STREETS.push(null); continue; }
+  const to = r * COLS + c, [ax, az] = POINTS[n], [bx, bz] = POINTS[to], full = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / full, uz = (bz - az) / full, len = full - 2 * CORNER;
+  STREETS.push({ id: n * 4 + d, from: n, to, d, len, ux, uz, x: ax + ux * CORNER - uz * 3, z: az + uz * CORNER + ux * 3, holds: Math.floor((len - 3) / SPACE), bridge: over });
+}
+/** The way over a crossing, from the end of one street to the start of the next: a curve with three points. */
+const curves = new Map();
+function curve(a, b) {
+  const key = a.id * 1000 + b.id; let k = curves.get(key); if (k) return k;
+  const p = [a.x + a.ux * a.len, a.z + a.uz * a.len], q = [b.x, b.z], turn = a.ux * b.uz - a.uz * b.ux, far = Math.hypot(q[0] - p[0], q[1] - p[1]);
+  const t = Math.abs(turn) < .4 ? far / 2 : ((q[0] - p[0]) * b.uz - (q[1] - p[1]) * b.ux) / turn, m = [p[0] + a.ux * t, p[1] + a.uz * t];
+  k = { p, m, q, len: Math.abs(turn) < .4 ? far : (far + Math.hypot(m[0] - p[0], m[1] - p[1]) + Math.hypot(q[0] - m[0], q[1] - m[1])) / 2 }; curves.set(key, k); return k;
+}
+/** Buildings. Each one stands on the right side of a street, where cars can stop at its door. */
+const PARKS = ["2,1", "7,5", "4,4"], isRiver = (c, r) => r === 3;
+for (let r = -1; r < ROWS; r++) for (let c = -1; c < COLS; c++) {
+  if (isRiver(c, r) || PARKS.includes(`${c},${r}`)) continue;
+  const inside = c >= 0 && r >= 0 && c < COLS - 1 && r < ROWS - 1, key = (r + 1) * 20 + c + 1, sides = [];
+  // The four streets that go around this block, with the block on their right
+  const at = (i, j) => (i < 0 || j < 0 || i >= COLS || j >= ROWS ? -1 : j * COLS + i), around = [[at(c, r), 0], [at(c + 1, r), 1], [at(c + 1, r + 1), 2], [at(c, r + 1), 3]];
+  around.forEach(([n, d]) => { const s = n >= 0 && STREETS[n * 4 + d]; if (s) sides.push(s); });
+  const pick = luck(key, 1) < .5 ? 0 : 1;
+  for (const s of sides) {
+    if (inside && s.d % 2 !== pick) continue;
+    const deep = inside ? (pick ? 40 : 33) : 38, from = 1, till = s.len - 1; let x = from, k = 0;
+    while (till - x > 13) {
+      let wide = 17 + luck(key * 9 + s.d, 20 + k) * 17; if (till - x - wide < 15) wide = till - x;
+      const mid = x + wide / 2, off = 9.6 + deep / 2, px = s.x + s.ux * mid - s.uz * off, pz = s.z + s.uz * mid + s.ux * off, i = HOUSES.length;
+      const town = Math.exp(-(((px - 190) / 300) ** 2 + ((pz + 190) / 210) ** 2)) + .55 * Math.exp(-(((px + 260) / 170) ** 2 + ((pz - 230) / 150) ** 2));
+      const high = 13 + luck(i, 3) * 15 + town * (22 + 125 * luck(i, 4) ** 1.8) * (wide > 21 ? 1 : .6);
+      HOUSES.push({ id: i, street: s.id, spot: Math.max(16, Math.min(s.len - 8, mid)), x: px, z: pz, ux: s.ux, uz: s.uz, wide: wide - 1.4, deep, high, town, name: `${Math.round(10 + mid / 4) * 2 + (s.d > 1 ? 1 : 0)} ${s.d % 2 ? AVENUES[s.from % COLS] : ROADS[Math.floor(s.from / COLS)]} Street` });
+      x += wide; k++;
+    }
+  }
+}
+const LIGHT = 100000, HOUSE = 200000;                         // the IDs: cars from 1, traffic lights from 100000, buildings from 200000
+</script>
+
+<script type="text/plain" id="actors">
+// ---- Runtime: processes, mailboxes, a fair scheduler. It is the one from the galaxy, with one new thing: LATER. ----
+const procs = new Map();      // ID -> process
+const ready = [];             // processes with mail to read
+const TURN = 32;              // letters a process may read before others get a go
+const LATER = Symbol("later"); // "I can't answer this now." The letter stays in the mailbox. Erlang calls it a selective receive.
+let handled = 0, awake = false, busy = 0, told = [];
+const lost = new Map();       // letters to dead processes, for each ID
+const bell = new MessageChannel();
+bell.port1.onmessage = run;
+
+function spawn(id, behaviour, state) { procs.set(id, { id, behaviour, state, box: [], kept: [], queued: false, frozen: false, done: 0 }); }
+function send(to, msg) {
+  const p = procs.get(to);
+  if (!p) { lost.set(to, (lost.get(to) ?? 0) + 1); return; }  // mail to a dead process goes nowhere
+  p.box.push(msg);
+  if (!p.queued && !p.frozen) { p.queued = true; ready.push(p); }
+  if (!awake) { awake = true; bell.port2.postMessage(0); }
+}
+/** Reads one letter. If it changed something, the letters that were kept for later get another chance, oldest first. */
+function read(p, msg) {
+  handled++;
+  if (p.behaviour(p.state, msg, p.id, false) === LATER) { p.kept.push(msg); return; }
+  p.done++;
+  if (!p.kept.length) return;
+  const old = p.kept; p.kept = [];
+  old.forEach((m, i) => { if (p.behaviour(p.state, m, p.id, i === 0) === LATER) p.kept.push(m); else p.done++; });
+}
+function run() {
+  const began = performance.now(), until = began + 8; let next = 0;
+  while (next < ready.length && ((next & 63) || performance.now() < until)) {
+    const p = ready[next++]; if (procs.get(p.id) !== p || p.frozen) { p.queued = false; continue; }
+    const letters = p.box.length > TURN ? p.box.splice(0, TURN) : p.box; if (letters === p.box) p.box = [];
+    try {
+      while (letters.length) { read(p, letters.shift()); if (p.frozen) break; }
+      if (letters.length) p.box.unshift(...letters);
+      if (p.box.length && !p.frozen) ready.push(p); else p.queued = false;
+    } catch (error) {         // let it crash: only this process dies, and its mailbox goes with it
+      procs.delete(p.id); lost.set(p.id, letters.length + p.box.length + p.kept.length);
+      send("supervisor", { tag: "DOWN", id: p.id, reason: error.message });
+    }
+  }
+  ready.splice(0, next);
+  awake = ready.length > 0;
+  if (awake) bell.port2.postMessage(0);
+  const end = performance.now(); busy += end - began;
+  if (end - shown > 45) show(end);
+}
+
+// Time in seconds. It can run faster than the time on the wall, or stand still, and the timers go along with it.
+let pace = { wall: 0, at: 0, rate: 1 }, alarm = 0;
+const timers = [];            // a heap, with the next one due at the top
+const now = () => pace.at + (performance.timeOrigin + performance.now() - pace.wall) / 1000 * pace.rate;
+function sendAfter(seconds, to, msg) {
+  const due = now() + seconds; let i = timers.push({ due, to, msg }) - 1;
+  for (let up; i && timers[up = (i - 1) >> 1].due > timers[i].due; i = up) [timers[i], timers[up]] = [timers[up], timers[i]];
+  if (!i) setAlarm();
+}
+function setAlarm() { clearTimeout(alarm); if (timers.length && pace.rate) alarm = setTimeout(ring, Math.max(0, (timers[0].due - now()) / pace.rate * 1000)); }
+function ring() {
+  while (timers.length && timers[0].due <= now() + .0005) {
+    const { to, msg } = timers[0], last = timers.pop();
+    if (timers.length) {
+      timers[0] = last;
+      for (let i = 0, k; (k = 2 * i + 1) < timers.length; i = k) {
+        if (k + 1 < timers.length && timers[k + 1].due < timers[k].due) k++;
+        if (timers[i].due <= timers[k].due) break;
+        [timers[i], timers[k]] = [timers[k], timers[i]];
+      }
+    }
+    send(to, msg);
+  }
+  setAlarm();
+}
+const tell = (event) => told.push(event);
+const mailOf = (p) => p.box.length + p.kept.length;
+
+// ---- A traffic light. It has never seen a car. It only has its mailbox. ----
+const GREEN = 0, AMBER = 1;
+/**
+ * A letter stays in the mailbox until the answer is yes. So the mailbox is the queue of waiting cars.
+ * room[d] holds the cars that are on the street that starts here and goes way d. If it is full, nobody may go there.
+ */
+function light(s, msg, self, first) {
+  if (first) { s.shut = 0; s.want = 0; }                      // a new look at all letters
+  switch (msg.tag) {
+    case "may_i_go": {
+      if (s.asking) return LATER;                             // a new light first has to find out who is here
+      const lane = msg.lane, bit = 1 << lane; let way = -1;
+      if (!(s.shut & bit)) way = mayGo(s, msg);
+      if (way < 0) { s.shut |= bit; s.want |= bit; return LATER; }  // nobody can pass the first car, so its whole lane waits
+      const street = s.room[way], ahead = [...street.keys()].pop() ?? 0;
+      street.set(msg.car, 0);                                 // this place is taken now
+      if (lane < 4) { s.inside.set(msg.car, { from: lane, to: way }); answers++; }
+      s.next[lane] = now() + 1.2; if (s.turner === lane) s.turner = -1;
+      send(msg.car, { tag: "go", way, ahead });
+      return;
+    }
+    case "through": s.inside.delete(msg.car); return;
+    case "left": s.room[msg.way].delete(msg.car); return;      // a car left the street behind me, so there is room again
+    case "tick": {
+      sendAfter(.5, self, { tag: "tick" });
+      const t = now(), age = t - s.since;
+      if (s.asking) { if (t < s.asking) return; s.asking = 0; for (let d = 0; d < 4; d++) s.room[d] = new Map([...s.room[d]].sort((a, b) => b[1] - a[1])); }
+      const mine = s.axis ? 10 : 5, other = 15 - mine;
+      if (s.phase === GREEN && age > 4 && (s.want & other) && (age > 15 || !(s.want & mine))) { s.phase = AMBER; s.since = t; }
+      else if (s.phase === AMBER && age > 1.5 && !s.inside.size) { s.phase = GREEN; s.axis ^= 1; s.since = t; s.turner = -1; for (let i = 0; i < 4; i++) s.next[i] = t + .4; }
+      return;
+    }
+    case "here": if (msg.pos !== undefined) s.room[msg.way].set(msg.car, msg.pos); if (msg.inside) s.inside.set(msg.car, msg.inside); return;
+    case "are_you_there": send("supervisor", { tag: "yes", id: self }); return;
+    case "crash": throw new Error(msg.why ?? "stopped by you"); // let it crash
+  }
+}
+/** Which way this car may go right now, or -1 */
+function mayGo(s, msg) {
+  const lane = msg.lane, t = now();
+  if (t < s.next[lane]) return -1;
+  if (lane >= 4) { const d = lane - 4; return s.room[d].size < s.holds[d] * .5 ? d : -1; }   // out of a garage: only if there is plenty of room
+  if (s.phase !== GREEN || lane % 2 !== s.axis) return -1;
+  if (s.turner >= 0 && s.turner !== lane && t - s.turning > 4) return -1;   // someone has waited long to turn left
+  for (const way of t - msg.at > PATIENCE ? msg.any : msg.best) {
+    if (s.room[way].size >= s.holds[way]) { if (!s.full[way]) { s.full[way] = true; tell({ full: s.n, way }); } continue; }
+    if (s.room[way].size < s.holds[way] - 4) s.full[way] = false;
+    let clash = false; for (const c of s.inside.values()) if (c.from !== lane && (c.to === way || (c.from + 3) % 4 === c.to || (lane + 3) % 4 === way)) clash = true;
+    if (clash) { if (s.turner < 0) { s.turner = lane; s.turning = t; } continue; }
+    return way;
+  }
+  return -1;
+}
+const PATIENCE = 200;          // seconds until a driver takes any way that is free
+function newLight(n, asking) {
+  const room = [0, 1, 2, 3].map(() => new Map()), holds = [0, 1, 2, 3].map((d) => STREETS[n * 4 + d]?.holds ?? 0);
+  spawn(LIGHT + n, light, { n, axis: n % 2, phase: GREEN, since: now() - luck(n, 7) * 8, next: [0, 0, 0, 0, 0, 0, 0, 0], room, holds, inside: new Map(), shut: 0, want: 0, full: [], turner: -1, turning: 0, asking: asking ? now() + .7 : 0 });
+  sendAfter(luck(n, 8) * .5, LIGHT + n, { tag: "tick" });
+}
+
+// ---- A car. It knows the map, where it wants to go, and the car in front, because that one writes to it. ----
+const link = (street, ahead) => ({ street, ahead, pos: ahead ? NaN : Infinity, v: 0, asked: !ahead, behind: 0, gone: false });
+const linkOf = (s, id) => (s.here?.street.id === id ? s.here : s.then?.street.id === id ? s.then : s.past.find((l) => l.street.id === id));
+function car(s, msg, self) {
+  switch (msg.tag) {
+    case "tick": s.ticking = false; drive(s, self); return;
+    case "at": {                                              // the car in front: this is where I am
+      const l = linkOf(s, msg.street); if (!l || l.gone || l.ahead !== msg.from) return;
+      l.pos = msg.pos; l.v = msg.v; l.asked = msg.asked; wake(s, self); return;
+    }
+    case "follow_me": {                                       // a car behind wants to hear from me
+      const l = linkOf(s, msg.street); if (l) l.behind = msg.from;
+      if (l && !l.gone) report(s, self, l); else send(msg.from, { tag: "ahead_is", street: msg.street, ahead: l?.ahead ?? 0 });
+      return;
+    }
+    case "ahead_is": {
+      const l = linkOf(s, msg.street); if (!l) return;
+      l.ahead = msg.ahead; l.pos = msg.ahead ? NaN : Infinity; l.asked = !msg.ahead;
+      if (l.gone) { if (l.behind) send(l.behind, msg); return; }   // I left that street, so this is for the car behind me
+      if (msg.ahead) send(msg.ahead, { tag: "follow_me", street: msg.street, from: self });
+      wake(s, self); return;
+    }
+    case "drive": {                                           // the building sends me off
+      const home = HOUSES[s.house]; s.goal = msg.to; s.mode = "garage"; s.asked = true; s.street = STREETS[home.street];
+      ask(s, self); return;
+    }
+    case "go": {
+      const from = s.mode === "garage" ? s.street.from : s.here.street.to, street = STREETS[from * 4 + msg.way], l = link(street, msg.ahead);
+      if (s.mode === "garage") { s.mode = "drive"; s.here = l; s.pos = 12; s.v = 0; s.side = 1; s.asked = false; s.at = now(); s.out = true; }
+      else { s.then = l; s.path = curve(s.here.street, street); }
+      if (msg.ahead) send(msg.ahead, { tag: "follow_me", street: street.id, from: self });
+      wake(s, self); return;
+    }
+    case "park_here": if (s.mode === "door") { leave(s, self, s.here); s.mode = "park"; s.house = s.goal; s.trips++; wake(s, self); } return;
+    case "nobody_home?":                                      // the building gave no answer, so I go somewhere else
+      if (s.mode !== "door" || msg.trip !== s.trips) return;
+      s.goal = Math.floor(Math.random() * HOUSES.length); s.mode = "drive"; s.trips++; wake(s, self); return;
+    case "who_is_here": {                                     // a new light knows nothing, so everyone near it writes again
+      const near = LIGHT + msg.light;
+      if (s.mode === "garage") { if (s.street.from === msg.light) ask(s, self); return; }
+      if (s.mode === "home" || !s.here) return;
+      if (s.mode !== "park" && s.here.street.from === msg.light) send(near, { tag: "here", car: self, way: s.here.street.d, pos: s.pos });
+      if (s.then && s.here.street.to === msg.light) send(near, { tag: "here", car: self, way: s.then.street.d, pos: s.pos - s.here.street.len - s.path.len, inside: { from: s.here.street.d, to: s.then.street.d } });
+      else if (s.here.street.to === msg.light) { s.asked = false; if (s.here.ahead) s.here.asked = false; wake(s, self); }
+      return;
+    }
+    case "who_lives_here": if (s.mode === "home" && s.house === msg.house) send(HOUSE + s.house, { tag: "i_do", car: self }); return;
+    case "break_down": if (s.mode === "drive") { s.broken = true; wake(s, self); } return;
+    case "repair": s.broken = false; wake(s, self); return;
+  }
+}
+const wake = (s, self) => { if (!s.ticking) { s.ticking = true; s.at = now(); send(self, { tag: "tick" }); } };
+function report(s, self, l = s.here) {
+  if (l?.behind) send(l.behind, { tag: "at", from: self, street: l.street.id, pos: l === s.here ? s.pos : s.pos - s.here.street.len - s.path.len, v: s.v, asked: l === s.here && s.asked });
+}
+/** Leaving a street: the light behind me gets its room back, and the car behind me gets a new car to follow. */
+function leave(s, self, l) {
+  l.gone = true; send(LIGHT + l.street.from, { tag: "left", car: self, way: l.street.d });
+  if (l.behind) send(l.behind, { tag: "ahead_is", street: l.street.id, ahead: l.ahead });
+  s.past = [l, ...s.past.filter((p) => p.street !== l.street)].slice(0, 3);
+}
+/** Writes to the light. "best" are the shortest ways, "any" is for when the driver has waited too long. */
+function ask(s, self) {
+  if (s.mode === "garage") { send(LIGHT + s.street.from, { tag: "may_i_go", car: self, lane: 4 + s.street.d, at: now() }); return; }
+  const st = s.here.street, goal = HOUSES[s.goal].street, ways = [0, 1, 2, 3].filter((d) => d !== (st.d + 2) % 4 && STREETS[st.to * 4 + d]).map((d) => ({ d, far: steps(goal)[st.to * 4 + d] + (d === (st.d + 3) % 4 ? .5 : 0) + Math.random() * .45 })).sort((a, b) => a.far - b.far);
+  const best = ways.filter((w) => Math.floor(w.far) === Math.floor(ways[0].far)).map((w) => w.d);
+  s.asked = true; asks++; send(LIGHT + st.to, { tag: "may_i_go", car: self, lane: st.d, best, any: ways.map((w) => w.d), at: now() }); tell({ ask: self, at: st.to });
+}
+function drive(s, self) {
+  const t = now(), dt = Math.min(.3, t - s.at); s.at = t;
+  if (s.mode === "park") { s.side = Math.min(1, s.side + dt * .9); if (s.side >= 1) { s.mode = "home"; s.out = false; s.here = s.then = null; } else { s.ticking = true; sendAfter(.1, self, { tag: "tick" }); } return; }
+  if (s.mode !== "drive" && s.mode !== "door") return;
+  const st = s.here.street, end = st.len, was = s.pos, goal = HOUSES[s.goal], here = goal.street === st.id && !s.then && s.pos < goal.spot + 2;
+  if (!s.asked && !s.then && !here && (end - s.pos < 34 || s.v < 1) && s.here.asked && s.side < .5) { ask(s, self); report(s, self); }
+  // How far is the next thing I must not hit, and how fast does it move?
+  let gap = 1e4, their = 0; const see = (g, v) => { if (!(g >= gap)) { gap = g; their = v; } };
+  see(s.here.pos - s.pos - SPACE, s.here.v);
+  if (s.then) see(end + s.path.len - s.pos + s.then.pos - SPACE, s.then.v); else see(end - s.pos, 0);
+  if (here) see(goal.spot - s.pos + .5, 0);
+  if (Number.isNaN(gap)) gap = 0;
+  const bend = s.then && Math.abs(st.ux * s.then.street.uz - st.uz * s.then.street.ux) > .4, top = bend && s.pos > end - 12 ? 6.5 : s.top;
+  const wish = Math.max(0, s.v * 1.1 + s.v * (s.v - their) / 5.2) + .4;
+  let push = 2.6 * (1 - (s.v / top) ** 4 - (wish / Math.max(.15, gap + .4)) ** 2); if (gap <= 0) push = -7;
+  if (s.broken) push = -5;
+  if (s.side > 0) { if (s.here.pos - s.pos < SPACE + 1 || Number.isNaN(s.here.pos)) push = -5; else s.side = Math.max(0, s.side - dt * .8); }   // still at the curb
+  s.v = Math.max(0, s.v + Math.max(-8, push) * dt); s.pos += Math.min(s.v * dt, Math.max(0, gap)); s.brake = push < -.6 || s.v < .3;
+  if (here && s.mode === "drive" && goal.spot - s.pos < 1.6) { s.mode = "door"; send(HOUSE + goal.id, { tag: "may_i_park", car: self }); sendAfter(5, self, { tag: "nobody_home?", trip: s.trips }); }
+  if (s.then) {
+    if (was <= end && s.pos > end) leave(s, self, s.here);
+    if (s.pos >= end + s.path.len) { send(LIGHT + st.to, { tag: "through", car: self }); s.pos -= end + s.path.len; s.here = s.then; s.then = null; s.asked = false; }
+  }
+  if (s.pos !== was || s.v > 0) { report(s, self); if (s.then) report(s, self, s.then); }
+  // A car that stands still sleeps, until a letter wakes it.
+  if (s.v > .02 || push > .05 || s.side > 0 && !s.broken) { s.ticking = true; sendAfter(.1 + Math.random() * .02, self, { tag: "tick" }); } else s.v = 0;
+}
+/** For every street: how many streets it is to this goal. Worked out once, when someone first goes there. */
+const routes = new Map();
+function steps(goal) {
+  let far = routes.get(goal); if (far) return far;
+  far = new Uint8Array(STREETS.length).fill(99); far[goal] = 0; const line = [goal];
+  for (const id of line) { const s = STREETS[id]; for (let d = 0; d < 4; d++) { const from = (d + 2) % 4, c = s.from % COLS + WAY[from][0], r = Math.floor(s.from / COLS) + WAY[from][1]; if (d === (s.d + 2) % 4 || c < 0 || r < 0 || c >= COLS || r >= ROWS) continue; const p = STREETS[(r * COLS + c) * 4 + d]; if (p && p.to === s.from && far[p.id] === 99) { far[p.id] = far[id] + 1; line.push(p.id); } } }
+  routes.set(goal, far); return far;
+}
+
+// ---- A building. It keeps parked cars, sends them off, and switches its windows on and off. ----
+function house(s, msg, self) {
+  switch (msg.tag) {
+    case "evening": {
+      sendAfter((.4 + Math.random() * 1.2) * HOUSES.length / flow, self, msg);
+      if (s.cars.size) { const id = s.cars.values().next().value; s.cars.delete(id); send(id, { tag: "drive", to: somewhere(s.n) }); glow(s, -.05); }
+      return;
+    }
+    case "may_i_park": s.cars.add(msg.car); send(msg.car, { tag: "park_here" }); glow(s, .06); return;
+    case "i_do": s.cars.add(msg.car); return;
+    case "crash": throw new Error(msg.why ?? "stopped by you");
+  }
+}
+let flow = 3;                                                 // how many cars set off each second, in the whole city
+const glow = (s, by) => { s.lit = Math.max(.12, Math.min(.85, s.lit + by)); tell({ house: s.n, lit: s.lit }); };
+/** Most trips are short, some go right through the city */
+function somewhere(from) { const a = HOUSES[from]; let best = 0, low = Infinity; for (let i = 0; i < 5; i++) { const k = Math.floor(Math.random() * HOUSES.length), h = HOUSES[k], far = Math.hypot(h.x - a.x, h.z - a.z); if (far > 150 && far < low) { low = far; best = k; } if (i === 0 && Math.random() < .5 && far > 150) return k; } return best; }
+function newHouse(n) { const s = { n, cars: new Set(), lit: .2 + luck(n, 9) * .45 }; spawn(HOUSE + n, house, s); glow(s, 0); sendAfter(Math.random() * HOUSES.length / flow, HOUSE + n, { tag: "evening" }); }
+
+// ---- The supervisor hears DOWN. A frozen actor sends nothing, so it asks the lights, and silence is an answer too. ----
+function supervisor(s, msg) {
+  switch (msg.tag) {
+    case "DOWN": tell({ down: msg.id, reason: msg.reason }); s.dead.add(msg.id); if (s.again) sendAfter(3, "supervisor", { tag: "restart", id: msg.id }); return;
+    case "restart": {
+      if (procs.has(msg.id)) return;
+      s.dead.delete(msg.id); s.heard.set(msg.id, now()); lost.delete(msg.id);
+      if (msg.id >= HOUSE) { newHouse(msg.id - HOUSE); everyCar({ tag: "who_lives_here", house: msg.id - HOUSE }); }
+      else { newLight(msg.id - LIGHT, true); everyCar({ tag: "who_is_here", light: msg.id - LIGHT }); }
+      tell({ up: msg.id, by: msg.by }); return;
+    }
+    case "yes": s.heard.set(msg.id, now()); return;
+    case "rounds":
+      sendAfter(2, "supervisor", msg); if (!s.again) return;
+      for (let n = 0; n < NODES; n++) { const id = LIGHT + n; if (!procs.has(id)) continue; if (now() - (s.heard.get(id) ?? now()) > 5) { tell({ silent: id }); kill(id, "no answer"); } else send(id, { tag: "are_you_there" }); }
+      return;
+    case "policy": s.again = msg.again; s.heard.clear(); for (let n = 0; n < NODES; n++) s.heard.set(LIGHT + n, now()); if (s.again) for (const id of s.dead) sendAfter(1 + Math.random(), "supervisor", { tag: "restart", id }); return;
+  }
+}
+const everyCar = (msg) => { for (let id = 1; id <= fleet; id++) send(id, msg); };
+/** Ends a process from outside, even one that is frozen and would never read a letter that asks it to stop */
+function kill(id, why) { const p = procs.get(id); if (!p) return; procs.delete(id); lost.set(id, mailOf(p)); send("supervisor", { tag: "DOWN", id, reason: why }); }
+function freeze(id, on) { const p = procs.get(id); if (!p || p.frozen === on) return; p.frozen = on; tell({ frozen: id, on, mail: mailOf(p) }); if (!on && p.box.length && !p.queued) { p.queued = true; ready.push(p); if (!awake) { awake = true; bell.port2.postMessage(0); } } }
+
+// ---- Letters from the page, and pictures for it ----
+let fleet = 0, shown = 0, watch = 0, asks = 0, answers = 0;   // asks and answers: how fast the mailboxes fill and empty
+function start(data) {
+  ({ fleet, flow, pace } = data);
+  spawn("supervisor", supervisor, { again: data.again, dead: new Set(), heard: new Map() }); send("supervisor", { tag: "rounds" });
+  for (let n = 0; n < NODES; n++) newLight(n, false);
+  for (let n = 0; n < HOUSES.length; n++) newHouse(n);
+  for (let id = 1; id <= fleet; id++) {
+    const home = Math.floor(luck(id, 5) * HOUSES.length);
+    spawn(id, car, { mode: "home", house: home, goal: 0, street: null, here: null, then: null, past: [], path: null, pos: 0, v: 0, top: 11.5 + luck(id, 6) * 3.5, side: 0, asked: false, broken: false, brake: false, ticking: false, at: 0, out: false, trips: 0 });
+    procs.get(HOUSE + home).state.cars.add(id);
+  }
+}
+/** Where a car is on the map: x, z, and which way it points */
+function place(s, o, i) {
+  const st = s.here.street; let x, z, ux = st.ux, uz = st.uz;
+  if (s.then && s.pos > st.len) {
+    const { p, m, q, len } = s.path, k = Math.min(1, (s.pos - st.len) / len), j = 1 - k;
+    x = j * j * p[0] + 2 * j * k * m[0] + k * k * q[0]; z = j * j * p[1] + 2 * j * k * m[1] + k * k * q[1];
+    ux = j * (m[0] - p[0]) + k * (q[0] - m[0]); uz = j * (m[1] - p[1]) + k * (q[1] - m[1]); const l = Math.hypot(ux, uz) || 1; ux /= l; uz /= l;
+  } else { const e = s.side * s.side * (3 - 2 * s.side) * 3.1; x = st.x + ux * s.pos - uz * e; z = st.z + uz * s.pos + ux * e; }
+  o[i + 1] = x; o[i + 2] = z; o[i + 3] = ux; o[i + 4] = uz;
+}
+function show(at) {
+  shown = at; let n = 0, moving = 0, waiting = 0;
+  const cars = new Float32Array(fleet * 8), lights = new Int32Array(NODES * 4);
+  for (let id = 1; id <= fleet; id++) {
+    const s = procs.get(id).state; if (!s.out || !s.here) continue;
+    const i = n++ * 8; cars[i] = id; place(s, cars, i); cars[i + 5] = s.v; cars[i + 6] = (s.brake ? 1 : 0) + (s.broken ? 2 : 0) + (s.then || s.mode === "park" ? 4 : 0); cars[i + 7] = 1 - Math.max(0, s.side * 1.6 - .6);
+    if (s.v > .5) moving++; else waiting++;
+  }
+  let mail = 0;
+  for (let k = 0; k < NODES; k++) {
+    const p = procs.get(LIGHT + k), i = k * 4;
+    if (!p) { lights[i] = 9; lights[i + 1] = 0; lights[i + 2] = lost.get(LIGHT + k) ?? 0; continue; }
+    lights[i] = (p.state.phase === AMBER ? 2 : 0) + p.state.axis + (p.frozen ? 4 : 0); lights[i + 1] = mailOf(p); mail += lights[i + 1]; lights[i + 3] = p.done;
+  }
+  const picture = { at: now(), cars: cars.slice(0, n * 8), lights, moving, waiting, mail, asks, answers, handled, busy, card: watch ? card(watch) : null };
+  postMessage({ told, picture }, [picture.cars.buffer, lights.buffer]); told = [];
+}
+function card(id) {
+  const p = procs.get(id); if (!p) return { id, dead: true, lost: lost.get(id) ?? 0 };
+  const s = p.state, base = { id, mail: mailOf(p), read: p.done, frozen: p.frozen };
+  if (id >= HOUSE) return { ...base, cars: s.cars.size, lit: s.lit };
+  if (id >= LIGHT) return { ...base, green: s.phase === AMBER ? "changing" : s.axis ? "north–south" : "east–west", room: s.room.map((r, d) => (s.holds[d] ? [r.size, s.holds[d]] : null)) };
+  return { ...base, mode: s.mode, v: s.v, goal: s.goal, house: s.house, broken: s.broken, trips: s.trips, light: s.here && s.asked && !s.then && s.mode === "drive" ? s.here.street.to : -1 };
+}
+onmessage = ({ data }) => {
+  if (data.start) start(data.start);
+  if (data.pace) { pace = data.pace; setAlarm(); }
+  if (data.mail) for (const [to, msg] of data.mail) send(to, msg);
+  if (data.freeze) freeze(data.freeze.id, data.freeze.on);
+  if (data.kill) for (const id of data.kill) kill(id, "stopped by you");
+  if (data.flow) flow = data.flow;
+  if ("watch" in data) watch = data.watch;
+};
+</script>
+
+<script>
+{
+const $ = (id) => document.getElementById(id), num = new Intl.NumberFormat("en-US");
+const canvas = $("city"), gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "high-performance" });
+const words = $("words"), pen = words.getContext("2d");
+const phone = matchMedia("(max-width:760px)"), calm = matchMedia("(prefers-reduced-motion:reduce)").matches, asked = new URLSearchParams(location.search);
+
+// ---- Vectors and matrices ----
+const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], sub = (a, b) => add(a, b, -1);
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], size = (v) => Math.hypot(v[0], v[1], v[2]), unit = (v) => { const l = size(v) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const times = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; };
+const mix = (a, b, k) => a + (b - a) * k, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+
+// ---- The city as triangles. Each point has a place, a direction, four numbers, and what it is made of. ----
+const mesh = [], parts = {}, lamps = [], beacons = [], STATIC = [];
+const ROAD = 0, WALK = 1, WATER = 2, LAND = 3, WALL = 4, ROOF = 5, PLAIN = 6, GRASS = 7;
+const point = (p, n, d, k) => mesh.push(p[0], p[1], p[2], n[0], n[1], n[2], d[0], d[1], d[2], d[3], k);
+const quad = (a, b, c, d, n, k, da, db = da, dc = da, dd = da) => { point(a, n, da, k); point(b, n, db, k); point(c, n, dc, k); point(a, n, da, k); point(c, n, dc, k); point(d, n, dd, k); };
+function part(name, make) { const from = mesh.length / 11; make(); parts[name] = [from, mesh.length / 11 - from]; }
+const UP = [0, 1, 0], flat = (p, y) => [p[0], y, p[1]];
+/** A box that stands on the ground and looks along u */
+function block(x, z, ux, uz, wide, deep, y0, y1, wall, top, kind = WALL) {
+  const at = (i, j, y) => [x + ux * i * wide / 2 - uz * j * deep / 2, y, z + uz * i * wide / 2 + ux * j * deep / 2];
+  const sides = [[[-1, -1], [1, -1], [uz, 0, -ux], wide], [[1, -1], [1, 1], [ux, 0, uz], deep], [[1, 1], [-1, 1], [-uz, 0, ux], wide], [[-1, 1], [-1, -1], [-ux, 0, -uz], deep]];
+  sides.forEach(([a, b, n, w], i) => { const d = wall(w, y0, y1, i); quad(at(...a, y0), at(...b, y0), at(...b, y1), at(...a, y1), n, kind, d[0], d[1], d[2], d[3]); });
+  quad(at(-1, -1, y1), at(1, -1, y1), at(1, 1, y1), at(-1, 1, y1), UP, kind === WALL ? ROOF : kind, top);
+}
+const plain = (x, z, ux, uz, w, d, y0, y1, c) => block(x, z, ux, uz, w, d, y0, y1, () => [c, c, c, c], c, PLAIN);
+/** A round blob, for the trees */
+function blob(x, y, z, r, c) { const N = 7, M = 5, at = (i, j) => { const a = i / N * 6.2832, b = j / M * 3.1416, s = Math.sin(b); return [Math.cos(a) * s, Math.cos(b), Math.sin(a) * s]; }; for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) { const v = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]; for (const k of [0, 1, 2, 0, 2, 3]) point(add([x, y, z], v[k], r * (1 + .12 * Math.sin(i * 5 + j * 3 + x))), v[k], c, PLAIN); } }
+
+part("ground", () => {
+  const G = 4200, y = -1.2; quad([-G, y, -G], [G, y, -G], [G, y, G], [-G, y, G], UP, LAND, [0, 0, 0, 0]);
+  // The river runs on both sides out of the city
+  for (let c = -26; c < COLS + 26; c++) { const p = [crossing(c, 3), crossing(c + 1, 3), crossing(c + 1, 4), crossing(c, 4)], a = [p[0][0], p[0][1] + 13], b = [p[1][0], p[1][1] + 13], e = [p[2][0], p[2][1] - 13], f = [p[3][0], p[3][1] - 13]; quad(flat(a, -1), flat(b, -1), flat(e, -1), flat(f, -1), UP, WATER, [0, 0, 0, 0]);
+    if (c >= -1 && c < COLS) for (const [q, r, s] of [[a, b, 1], [f, e, -1]]) { const w = [.10, .10, .115, 0]; quad(flat(q, -1), flat(r, -1), flat(r, .9), flat(q, .9), [0, 0, s], PLAIN, w); } }
+  // The blocks, and the river walks
+  for (let r = -1; r < ROWS; r++) for (let c = -1; c < COLS; c++) {
+    const k = [crossing(c, r), crossing(c + 1, r), crossing(c + 1, r + 1), crossing(c, r + 1)], park = PARKS.includes(`${c},${r}`);
+    const inset = (i, by) => { const p = k[i], a = k[(i + 3) % 4], b = k[(i + 1) % 4], u = unit([a[0] - p[0], 0, a[1] - p[1]]), v = unit([b[0] - p[0], 0, b[1] - p[1]]), s = Math.abs(u[0] * v[2] - u[2] * v[0]); return [p[0] + (u[0] + v[0]) * by / s, p[1] + (u[2] + v[2]) * by / s]; };
+    if (isRiver(c, r)) { for (const [i, j, s] of [[0, 1, 1], [3, 2, -1]]) { const a = [k[i][0], k[i][1] + 7 * s], b = [k[j][0], k[j][1] + 7 * s]; quad(flat(a, .16), flat(b, .16), [b[0], .16, b[1] + 6 * s], [a[0], .16, a[1] + 6 * s], UP, WALK, [0, 0, 0, 0]); } continue; }
+    if ((c < 0 || c === COLS - 1) && (r < 0 || r === ROWS - 1)) continue;
+    const q = [0, 1, 2, 3].map((i) => flat(inset(i, 7), .16)); quad(...q, UP, WALK, [0, 0, 0, 0]);
+    if (park) { const g = [0, 1, 2, 3].map((i) => flat(inset(i, 11), .22)); quad(...g, UP, GRASS, [0, 0, 0, 0]);
+      for (let t = 0; t < 46; t++) { const u = luck(t, c + 40), v = luck(t, r + 60), P = (i) => mix(mix(g[0][i], g[1][i], u), mix(g[3][i], g[2][i], u), .05 + v * .9), x = P(0), z = P(2), h = 4 + luck(t, 71) * 4; plain(x, z, 1, 0, .5, .5, 0, h, [.05, .04, .03, 0]); blob(x, h + 1.6, z, 2.6 + luck(t, 72) * 1.6, [.05, .085, .045, 0]); if (t % 7 === 0) { lamps.push([x + 3, 4.2, z, 1, .74, .45, .75, 13]); plain(x + 3, z, 1, 0, .16, .16, 0, 4.2, [.06, .06, .07, 0]); } } }
+  }
+  // The streets, with their marks, and the crossings
+  const seen = new Set();
+  for (const s of STREETS) if (s && !seen.has(s.to * 100 + s.from)) {
+    seen.add(s.from * 100 + s.to); const a = POINTS[s.from], b = POINTS[s.to], L = s.len + 2 * CORNER, w = 7, at = (p, k) => [p[0] - s.uz * k, .05, p[1] + s.ux * k], t = s.bridge ? 1 : 0;
+    quad(at(a, -w), at(b, -w), at(b, w), at(a, w), UP, ROAD, [-w, 0, L, t], [-w, L, L, t], [w, L, L, t], [w, 0, L, t]);
+    if (s.bridge) for (const k of [-1, 1]) {   // walls, arches and lamps of a bridge
+      const mid = [(a[0] + b[0]) / 2 - s.uz * k * 8.6, (a[1] + b[1]) / 2 + s.ux * k * 8.6], F = L - 26; plain(...mid, s.ux, s.uz, F, 3.2, -.9, .2, [.11, .11, .12, 0]); plain(mid[0] - s.uz * k * 1.6, mid[1] + s.ux * k * 1.6, s.ux, s.uz, F, .3, -.9, 1.3, [.2, .19, .18, 0]);
+      for (let i = 0; i < 22; i++) { const h = (j) => 1 + 15 * (1 - (2 * j / 22 - 1) ** 2), x = (j) => [mid[0] + s.ux * (j / 22 - .5) * F * .92, mid[1] + s.uz * (j / 22 - .5) * F * .92], p = x(i), q = x(i + 1), c = [.24, .16, .11, .05]; quad([p[0], h(i), p[1]], [q[0], h(i + 1), q[1]], [q[0], h(i + 1) + 1.2, q[1]], [p[0], h(i) + 1.2, p[1]], [-s.uz * k, 0, s.ux * k], PLAIN, c); if (i % 2 === 0) { plain(...p, s.ux, s.uz, .22, .22, .2, h(i), c); STATIC.push([p[0], h(i) + 1.4, p[1], 1.5, 1.3, .8, .42, 0]); } }
+    }
+  }
+  for (const [x, z] of POINTS) quad([x - 7.4, .07, z - 7.4], [x + 7.4, .07, z - 7.4], [x + 7.4, .07, z + 7.4], [x - 7.4, .07, z + 7.4], UP, ROAD, [0, 0, 1, 2]);
+  // Street lamps and signal posts
+  for (const s of STREETS) if (s) {
+    const n = Math.round(s.len / 34), warm = luck(Math.floor(s.from / COLS), 80) < .7, k = s.bridge ? 8 : 8;
+    for (let i = 0; i < n; i++) { const t = (i + .5) / n * s.len, x = s.x + s.ux * t - s.uz * (k - 3), z = s.z + s.uz * t + s.ux * (k - 3); plain(x, z, 1, 0, .2, .2, 0, 8, [.05, .055, .065, 0]); plain(x + s.uz * 1.1, z - s.ux * 1.1, s.ux, s.uz, .3, 2.4, 7.9, 8.1, [.05, .055, .065, 0]); lamps.push([x + s.uz * 2, 7.8, z - s.ux * 2, ...(warm ? [1, .62, .3] : [1, .84, .66]), 1, 19]); }
+    const [px, pz] = signal(s); plain(px, pz, s.ux, s.uz, .22, .22, 0, 6.6, [.06, .06, .07, 0]); plain(px + s.uz * 1.6, pz - s.ux * 1.6, s.ux, s.uz, .18, 3.4, 6.3, 6.5, [.06, .06, .07, 0]); plain(px + s.uz * 3.1, pz - s.ux * 3.1, s.ux, s.uz, .5, .6, 5.1, 6.7, [.025, .025, .03, 0]);
+  }
+});
+/** Where the signal for cars on this street hangs: on the far side of the crossing */
+function signal(s) { const t = s.len + 5; return [s.x + s.ux * t - s.uz * 5.6, s.z + s.uz * t + s.ux * 5.6]; }
+part("houses", () => {
+  for (const h of HOUSES) {
+    const tall = h.high > 46, style = tall ? (luck(h.id, 11) < .55 ? 2 : 1) : luck(h.id, 11) < .3 ? 1 : luck(h.id, 11) < .4 ? 3 : 0, bay = [3.1, 4.4, 1.9, 6][style], floor = [3.3, 3.5, 3.6, 4.4][style];
+    const wall = (w, y0, y1, side) => { const n = Math.max(1, Math.round(w / bay)), lo = y0 / floor, hi = Math.round(y1 / floor * 1) + .12; const k = style + side * 10; return [[0, lo, h.id, k], [n, lo, h.id, k], [n, hi, h.id, k], [0, hi, h.id, k]]; };
+    let y = 0, w = h.wide, d = h.deep; const tiers = tall ? (h.high > 85 ? [.2, .72, 1] : [.42, 1]) : [1], roof = [luck(h.id, 12), 0, h.id, 0];
+    tiers.forEach((t, i) => { const top = Math.round(h.high * t / floor) * floor; block(h.x, h.z, h.ux, h.uz, w, d, y, top, wall, roof); if (i < tiers.length - 1) { w *= .82; d *= .76; } y = top; });
+    const at = (i, j) => [h.x + h.ux * i * w - h.uz * j * d, h.z + h.uz * i * w + h.ux * j * d], grey = [.07, .075, .09, 0];
+    for (let i = 0; i < 1 + luck(h.id, 13) * 3; i++) plain(...at(luck(h.id, 14 + i) * .6 - .3, luck(h.id, 20 + i) * .6 - .3), h.ux, h.uz, 2 + luck(h.id, 30 + i) * 4, 2 + luck(h.id, 40 + i) * 3, y, y + 1.4 + luck(h.id, 50 + i) * 2, grey);
+    if (!tall && luck(h.id, 60) < .2) { const [x, z] = at(.25, -.2); plain(x, z, 1, 0, 3, 3, y + 2.4, y + 6, [.09, .06, .045, 0]); for (const [i, j] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) plain(x + i, z + j, 1, 0, .25, .25, y, y + 2.4, grey); }
+    if (h.high > 100) { const c = luck(h.id, 61) < .5 ? [1.5, 1.05, .6] : [.55, .85, 1.5]; plain(h.x, h.z, h.ux, h.uz, w * 1.01, d * 1.01, y - 1.1, y - .3, [...c.map((v) => v * .5), 1]); }
+    if (h.high > 72) { plain(h.x, h.z, h.ux, h.uz, .5, .5, y, y + 16, grey); beacons.push([h.x, y + 16.5, h.z, h.id]); }
+  }
+});
+part("car", () => {
+  const paint = [0, 0, 0, 2], glass = [0, 0, 0, 3], B = (x0, x1, w0, w1, y0, y1, d) => { const v = [[x0, y0, -w0], [x1, y0, -w0], [x1, y0, w0], [x0, y0, w0]], in_ = (x1 - x0) * (d === glass ? .2 : .03), t = [[x0 + in_ * .7, y1, -w1], [x1 - in_ * 1.3, y1, -w1], [x1 - in_ * 1.3, y1, w1], [x0 + in_ * .7, y1, w1]]; [[0, 1, [0, 0, -1]], [1, 2, [1, 0, 0]], [2, 3, [0, 0, 1]], [3, 0, [-1, 0, 0]]].forEach(([a, b, n]) => quad(v[a], v[b], t[b], t[a], n, PLAIN, d)); quad(...t, UP, PLAIN, paint); };
+  B(-2.2, 2.2, .92, .86, .28, .92, paint); B(-1.7, 1.1, .8, .62, .92, 1.46, glass);
+});
+part("sheet", () => plain(0, 0, 1, 0, 1, 1, 0, 1, [0, 0, 0, 0]));
+
+// ---- Shaders ----
+const HEAD = `#version 300 es
+precision highp float; precision highp int; precision highp sampler2D;
+float rnd(uvec3 v){ v=v*1664525u+1013904223u; v.x+=v.y*v.z; v.y+=v.z*v.x; v.z+=v.x*v.y; v^=v>>16u; v.x+=v.y*v.z; v.y+=v.z*v.x; return float((v.x^v.y)&0xffffffu)/16777216.; }
+float rnd(vec2 p,float k){ return rnd(uvec3(ivec3(ivec2(floor(p))+4096,int(k)))); }
+float noise(vec2 p){ vec2 i=floor(p),f=p-i; f=f*f*(3.-2.*f); return mix(mix(rnd(i,1.),rnd(i+vec2(1,0),1.),f.x),mix(rnd(i+vec2(0,1),1.),rnd(i+1.,1.),f.x),f.y); }
+vec3 haze(vec3 d){ float up=max(d.y,0.); return mix(vec3(.026,.030,.062),vec3(.008,.013,.036),1.-exp(-up*5.))+vec3(.040,.019,.010)*exp(-up*14.); }
+`;
+const MAP = 1700;             // meters across the map of light
+const SHADERS = {
+  solid: [`layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=2) in vec4 aData; layout(location=3) in float aKind;
+layout(location=4) in vec4 iA; layout(location=5) in vec4 iB; uniform mat4 uView; uniform float uFlip; uniform int uWhat; uniform sampler2D uLit;
+out vec3 vP,vN; out vec4 vD; flat out int vK; flat out float vLevel; flat out vec4 vI;
+void main(){ vec3 p=aPos,n=aNor; vD=aData; vK=int(aKind+.5); vI=vec4(0); vLevel=0.;
+if(uWhat==1){ vec2 u=iA.zw; float s=smoothstep(0.,.5,iB.w); p*=s; p=vec3(iA.x+u.x*p.x-u.y*p.z,p.y,iA.y+u.y*p.x+u.x*p.z); n=vec3(u.x*n.x-u.y*n.z,n.y,u.y*n.x+u.x*n.z); vI=iB; }
+if(uWhat==2){ float a=iB.x,c=cos(a),s=sin(a); p*=vec3(iB.y,iA.w,iB.y*.68); p=vec3(c*p.x-s*p.z,p.y,s*p.x+c*p.z)+iA.xyz; n=vec3(c*n.x-s*n.z,n.y,s*n.x+c*n.z); vD=vec4(aPos.x+.5,aPos.z+.5,aPos.y,0); vI=vec4(iB.zw,0,0); vK=9; }
+if(vK==4||vK==5) vLevel=texelFetch(uLit,ivec2(int(aData.z+.5),0),0).r;
+vP=p; vN=n; gl_Position=uView*vec4(p.x,p.y*uFlip,p.z,1); }`,
+`in vec3 vP,vN; in vec4 vD; flat in int vK; flat in float vLevel; flat in vec4 vI; out vec4 o;
+uniform vec3 uEye; uniform sampler2D uMap,uMirror; uniform vec2 uSize; uniform float uClock,uFlip,uSeen; 
+vec3 lightAt(vec2 p){ return texture(uMap,p/${MAP}.+.5).rgb; }
+vec3 mirror(vec2 off,vec3 r){ vec4 m=texture(uMirror,gl_FragCoord.xy/uSize+off); return m.rgb+haze(r)*(1.-min(m.a,1.)); }
+float line(float x,float w){ float f=fwidth(x); return 1.-smoothstep(w-f,w+f,abs(x)); }
+void main(){ if(uFlip<0.&&vP.y<.3) discard;
+vec3 v=vP-uEye; float far=length(v); v/=far; vec3 n=normalize(vN),c=vec3(0),r=reflect(v,vec3(0,1,0)); float fres=pow(1.-max(-v.y,0.),4.);
+vec3 sky=mix(vec3(.030,.024,.030),vec3(.020,.028,.055),n.y*.5+.5);
+if(vK==0||vK==1||vK==7){
+  float grain=noise(vP.xz*3.)*.5+noise(vP.xz*.7)*.5, keep=1.-smoothstep(150.,700.,far); vec3 base=vK==0?vec3(.052,.054,.060):vK==1?vec3(.105,.10,.098):vec3(.018,.040,.024); base*=.72+.56*mix(.5,grain,keep);
+  if(vK==1){ vec2 g=abs(fract(vP.xz/2.4)-.5); base*=1.-.25*keep*(1.-smoothstep(0.,.05,min(.5-g.x,.5-g.y))); }
+  if(vK==0&&vD.w<1.5){ float a=vD.x,t=vD.y,L=vD.z,end=min(t,L-t),m=0.; vec3 paint=vec3(.42,.41,.38);
+    if(end>${CORNER}.){ m=line(abs(a)-.16,.06); m=max(m,line(abs(a)-5.4,.06)*step(.45,fract(t/6.))); }
+    m=max(m,line(end-${CORNER}.6,.28)*step(.2,(t<L*.5?a:-a)));                             // stop lines
+    if(end>8.2&&end<10.4) m=max(m,step(.5,fract(a*.72))*.8);                               // zebra
+    if(end<8.2) m=0.; base=mix(base,paint,m*.8*(.7+.3*grain)); }
+  vec3 L=lightAt(vP.xz); c=base*(L*2.1+sky*.8);
+  float wet=vK==0?smoothstep(.35,.75,noise(vP.xz*.045))*.75+.25:vK==1?.14:0.; float w=mix(.004,.012,noise(vP.xz*.9+uClock*.02));
+  vec3 R=vec3(0); if(wet>0.){ for(int i=0;i<4;i++) R+=mirror(vec2((noise(vP.xz*1.7+float(i)*7.)-.5)*.004,-(float(i)-1.2)*w),r); R*=.25; } c+=min(R,vec3(1.6))*wet*(.05+.40*fres);
+}else if(vK==2){
+  float s=1./(1.+far*.004); vec2 q=vP.xz; vec2 g=vec2(noise(q*.35+uClock*.5)-.5+(noise(q*1.3-uClock*.9)-.5)*.5,noise(q*vec2(.22,.6)-uClock*.4)-.5+(noise(q*1.7+uClock)-.5)*.5);
+  vec3 R=vec3(0); for(int i=0;i<4;i++) R+=mirror(vec2(g.x*.010,g.y*.030+(float(i)-1.5)*.007)*(.35+s),r); R*=.25; c=vec3(.004,.007,.012)+lightAt(q)*vec3(.01,.012,.016)+min(R,vec3(2.))*(.12+.55*fres);
+}else if(vK==3){
+  // Far outside the city: only points of light
+  vec2 q=vP.xz/30.; float edge=smoothstep(560.,1100.,max(abs(vP.x)*.86,abs(vP.z)*1.05)); c=vec3(.010,.011,.015)+lightAt(vP.xz)*.05; float f=max(fwidth(q.x),fwidth(q.y));
+  vec2 k=fract(q)-.5-(vec2(rnd(q,3.),rnd(q,4.))-.5)*.92; float on=step(.42,rnd(q,5.)); float spot=on*smoothstep(.05+f*.7,0.,length(k))*(1./(1.+f*5.)); vec3 tint=mix(vec3(1.,.55,.24),vec3(1.,.86,.66),rnd(q,6.));
+  c+=tint*(spot*1.9+.05*smoothstep(.12,.9,f))*edge*smoothstep(.18,.55,noise(q*.09+3.));
+}else if(vK==4){
+  vec2 q=vD.xy,cell=floor(q),f=fract(q); float id=floor(vD.z+.5),code=floor(vD.w+.5),st=mod(code,10.),face=floor(code/10.),a=rnd(vec2(id,1.),7.),fw=max(fwidth(q.x),fwidth(q.y));
+  vec3 stone=st>1.5&&st<2.5?vec3(.030,.040,.056):mix(vec3(.105,.070,.052),vec3(.105,.105,.115),a); if(st<.5&&a<.35) stone=vec3(.10,.045,.032);
+  vec4 b=st<.5?vec4(.26,.74,.22,.80):st<1.5?vec4(.04,.96,.30,.82):st<2.5?vec4(.07,.93,.07,.93):vec4(.10,.90,.25,.85);
+  vec2 e=vec2(fwidth(q.x),fwidth(q.y))*.7+.004; float in_=smoothstep(b.x-e.x,b.x+e.x,f.x)*(1.-smoothstep(b.y-e.x,b.y+e.x,f.x))*smoothstep(b.z-e.y,b.z+e.y,f.y)*(1.-smoothstep(b.w-e.y,b.w+e.y,f.y));
+  float lev=vLevel*(st>1.5&&st<2.5?mix(.35,1.5,rnd(vec2(id,cell.y),8.)):1.), h=rnd(vec2(cell.x+id*37.,cell.y+face*97.),9.);
+  float on=smoothstep(h-.02,h+.02,lev-.02)*step(.005,vLevel), dimmer=.35+.95*rnd(cell+id*11.+face*31.,10.); vec3 tint=mix(mix(vec3(1.,.60,.27),vec3(1.,.80,.54),rnd(cell+id,11.)),vec3(.72,.86,1.),step(.86,rnd(cell+id*3.,12.))*(st>.5?1.:.35)); float tv=step(.965,rnd(cell+id*5.,13.)); tint=mix(tint,vec3(.35,.5,1.),tv);
+  vec3 room=tint*dimmer*(.55+.75*smoothstep(b.z,b.w,f.y))*1.25; if(st<.5) room*=1.-.55*step(.5,rnd(cell+id*7.,14.))*step(.62,f.y);
+  float area=(b.y-b.x)*(b.w-b.z), blur=smoothstep(.35,1.1,fw); vec3 near=mix(stone,vec3(.012,.016,.026),in_), glow=room*on*in_;
+  vec3 wide=vec3(1.,.70,.42)*area*clamp(lev,0.,1.)*.62; glow=mix(glow,wide,blur); near=mix(near,mix(stone,vec3(.012,.016,.026),area),blur);
+  if(cell.y<1.){ float shop=step(.42,rnd(vec2(id,4.),15.)); float pane=smoothstep(.04,.07,f.x)*smoothstep(.96,.93,f.x)*smoothstep(.10,.13,f.y)*smoothstep(.80,.77,f.y); vec3 col=mix(vec3(1.,.72,.42),mix(vec3(1.,.36,.40),vec3(.35,.85,1.),rnd(vec2(id,5.),16.)),step(.66,rnd(vec2(id,6.),17.))); vec3 sg=col*shop*step(.01,vLevel)*1.15; glow=mix(glow*(1.-shop),sg*mix(pane,.55,blur),shop); }
+  vec3 L=lightAt(vP.xz+n.xz*5.); c=near*(L*1.8*exp(-vP.y/13.)+L*.16*exp(-vP.y/55.)+sky*(.9+.7*max(dot(n,normalize(vec3(-.5,.5,.4))),0.)))+glow*uSeen;
+  float fr=pow(1.-max(dot(-v,n),0.),5.); c+=haze(reflect(v,n))*(st>1.5&&st<2.5?.10+.5*fr:.02+.10*fr)*(1.-on*in_);
+}else if(vK==5){ float g=noise(vP.xz*.35)*.5+noise(vP.xz*1.6)*.3; c=mix(vec3(.10,.105,.125),vec3(.17,.155,.15),vD.x)*(sky*1.9+lightAt(vP.xz)*.10)*(.6+g); }
+else if(vK==9){                                                                              // a letter in a mailbox
+  vec2 q=vD.xy; float up=step(.5,n.y), e=.045; float flap=up*(line(q.y-.5+abs(q.x-.5)*.9-.06,.018)); vec3 paper=mix(mix(vec3(.80,.86,1.),vec3(1.,.70,.28),smoothstep(0.,.5,vI.x)),vec3(1.,.17,.12),smoothstep(.5,1.,vI.x));
+  c=paper*(.30+.30*up-.08*max(-n.y,0.)-.2*flap)*(.8+1.0*smoothstep(.4,1.,vI.x)); o=vec4(c*vI.y,vI.y); return; }
+else{ vec3 b=vD.rgb; if(vD.w>1.5&&vD.w<2.5){ float k=fract(vI.x*.6180339); b=k<.28?vec3(.32):k<.5?vec3(.035):k<.66?vec3(.12,.125,.14):k<.78?vec3(.20,.03,.025):k<.9?vec3(.03,.06,.16):vec3(.36,.27,.06); }
+  if(vD.w>2.5) b=vec3(.015,.018,.024); vec3 L=lightAt(vP.xz); c=b*(L*1.5*exp(-vP.y/14.)+sky*1.4*(.6+.4*n.y)); if(vD.w>1.5) c+=haze(reflect(v,n))*(.12+.5*pow(1.-max(dot(-v,n),0.),4.)); if(vD.w>.5&&vD.w<1.5) c+=vD.rgb*1.3; }
+float fog=1.-exp(-pow(far/2300.,1.7)); c=mix(c,haze(vec3(v.x,max(v.y,.01),v.z)),fog); o=vec4(c,1); }`],
+  sky: [`void main(){ vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.; gl_Position=vec4(p,.9999,1); }`,
+`uniform vec3 uX,uY,uZ; uniform vec2 uTan,uSize; uniform float uShift; out vec4 o; void main(){ vec2 p=gl_FragCoord.xy/uSize*2.-1.; p.y-=uShift; vec3 d=normalize(uX*p.x*uTan.x+uY*p.y*uTan.y-uZ); vec3 c=haze(d); vec2 q=vec2(atan(d.x,d.z)*160.,d.y*200.); vec2 f=fract(q)-.5; c+=vec3(.8,.85,1.)*step(.985,rnd(q,2.))*smoothstep(.22,0.,length(f))*smoothstep(.12,.5,d.y)*.35; o=vec4(c,1); }`],
+  // Light on the ground, seen straight from above
+  pool: [`layout(location=0) in vec4 iA; layout(location=1) in vec4 iB; uniform int uWhat; out vec2 vQ; out vec3 vC; flat out int vW;
+void main(){ vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.; vQ=q; vec2 p; vW=uWhat; int f=int(iB.z+.5);
+if(uWhat==0){ p=iA.xz+q*iB.w*1.9; vC=iB.rgb; vW=0; }
+else if(uWhat==1){ vec2 u=iA.zw; p=iA.xy+u*(13.5+q.x*12.)+vec2(-u.y,u.x)*q.y*6.5; vC=vec3(1.,.90,.72)*iB.w; if((f&2)!=0) vC*=.1; else if((f&1)!=0) vC*=.22; }
+else if(uWhat==2){ vec2 u=iA.zw; p=iA.xy-u*3.5+q*5.2; vC=vec3(1.,.05,.025)*((f&1)!=0?1.7:.32)*iB.w; }
+else { p=iA.xz+q*15.; vC=iB.rgb*.10; vW=0; }
+gl_Position=vec4(p/${MAP/2}.,0,1); }`, `in vec2 vQ; in vec3 vC; flat in int vW; out vec4 o; void main(){ float k; if(vW==1){ float t=vQ.x*.5+.5; k=smoothstep(0.,.12,t)*(1.-t)*(1.-t)*2.2*exp(-pow(vQ.y/(.22+t*.55),2.)*1.6)*smoothstep(1.,.8,abs(vQ.y)); } else { float r=dot(vQ,vQ); k=max(0.,1.-r); k*=k*(1.+2.*exp(-r*7.)); } o=vec4(vC*k,1); }`],
+  // Points of light: lamps, signals, headlights
+  glow: [`layout(location=0) in vec4 iA; layout(location=1) in vec4 iB; uniform mat4 uView; uniform vec3 uX,uY,uEye; uniform int uWhat; uniform float uFlip,uPix; out vec2 vQ; out vec3 vC;
+void main(){ vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.; vQ=q; vec3 p; float s; if(uWhat==0){ p=iA.xyz; s=iA.w; vC=iB.rgb; }
+else { vec2 u=iA.zw; float side=(uWhat&1)==1?.66:-.66; bool head=uWhat<3; int f=int(iB.z+.5); p=vec3(iA.x,.72,iA.y)+vec3(u.x,0,u.y)*(head?2.25:-2.25)+vec3(-u.y,0,u.x)*side; vec3 to=normalize(uEye-p); float face=dot(vec3(u.x,0,u.y)*(head?1.:-1.),to);
+ if(head){ float k=max(face+.12,0.); vC=vec3(1.,.93,.80)*(.35+2.6*k*k)*step(-.12,face); s=.6+.6*k; if((f&1)!=0) vC*=.45; if((f&2)!=0) vC=vec3(1.5,.7,.1)*step(.5,fract(iB.w*.0+iA.x*.0+uPix*0.+1.)); }
+ else { vC=vec3(1.,.09,.05)*((f&1)!=0?1.9:.75)*smoothstep(-.35,.2,face); s=(f&1)!=0?1.05:.7; } vC*=iB.w; }
+float d=length(uEye-p), least=d*uPix*1.5; vC*=s>least?1.:pow(s/least,1.15); s=max(s,least); vec4 c=uView*vec4(p.x,p.y*uFlip,p.z,1); vec4 a=uView*vec4(p+uX*q.x*s+uY*q.y*s,1),b=uView*vec4(p,1); gl_Position=c+vec4((a-b).xy,-.02*s,0); }`,
+`in vec2 vQ; in vec3 vC; out vec4 o; void main(){ float r=length(vQ),k=exp(-r*r*7.)*1.4+.12*max(0.,1.-r); k*=smoothstep(1.,.7,r); o=vec4(vC*k,k*.2); }`],
+  copy: [`void main(){ vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.; gl_Position=vec4(p,0,1); }`, `uniform sampler2D uA; uniform vec2 uSize; uniform int uMode; uniform float uGain; out vec4 o; vec3 at(vec2 p){ return min(texture(uA,p).rgb,vec3(24)); }
+void main(){ vec2 p=gl_FragCoord.xy/uSize,e=1./uSize; if(uMode==0){ o=vec4(at(p)*uGain,1); return; }
+if(uMode==1){ vec3 c=(at(p+e*vec2(-.5,-.5))+at(p+e*vec2(.5,-.5))+at(p+e*vec2(-.5,.5))+at(p+e*vec2(.5,.5)))*.25; if(uGain>0.){ float l=max(c.r,max(c.g,c.b)); c*=smoothstep(.45,1.7,l); } o=vec4(c,1); return; }
+vec3 c=at(p)*4.; for(int i=0;i<4;i++){ vec2 d=vec2(i<2?1:-1,(i&1)==0?1:-1); c+=at(p+e*d*.75)*2.+at(p+e*vec2(d.x*(float(i&1)),d.y*(1.-float(i&1)))*1.5); } o=vec4(c/16.*uGain,1); }`],
+  last: [`void main(){ vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.; gl_Position=vec4(p,0,1); }`, `uniform sampler2D uA,uG; uniform vec2 uSize; out vec4 o; void main(){ vec2 p=gl_FragCoord.xy/uSize; vec3 c=texture(uA,p).rgb+texture(uG,p).rgb*.55; c*=1.45; c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14); vec2 q=p-.5; c*=1.-dot(q,q)*.55; c=pow(clamp(c,0.,1.),vec3(1./2.2)); c+=(rnd(uvec3(gl_FragCoord.xy,1))-.5)/190.; o=vec4(c,1); }`],
+};
+const programs = {};
+function build(name) {
+  const p = gl.createProgram(), [vs, fs] = SHADERS[name];
+  for (const [type, text] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(type); gl.shaderSource(s, HEAD + text); gl.compileShader(s); gl.attachShader(p, s); s.name = type; p[type] = s; }
+  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(`${name}: ${gl.getShaderInfoLog(p[gl.VERTEX_SHADER])} ${gl.getShaderInfoLog(p[gl.FRAGMENT_SHADER])} ${gl.getProgramInfoLog(p)}`);
+  p.places = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const u = gl.getActiveUniform(p, i); p.places[u.name] = [gl.getUniformLocation(p, u.name), u.type]; } return p;
+}
+function use(name, set) {
+  const p = programs[name]; gl.useProgram(p); let unitNo = 0;
+  for (const key in set) { const at = p.places[key]; if (!at) continue; const [l, type] = at, v = set[key];
+    if (type === gl.SAMPLER_2D) { gl.activeTexture(gl.TEXTURE0 + unitNo); gl.bindTexture(gl.TEXTURE_2D, v); gl.uniform1i(l, unitNo++); }
+    else if (type === gl.FLOAT) gl.uniform1f(l, v); else if (type === gl.INT) gl.uniform1i(l, v); else if (type === gl.FLOAT_VEC2) gl.uniform2fv(l, v); else if (type === gl.FLOAT_VEC3) gl.uniform3fv(l, v); else if (type === gl.FLOAT_MAT4) gl.uniformMatrix4fv(l, false, v); }
+}
+
+// ---- Sheets to draw on ----
+let W = 1, H = 1, fine = 1, view = null, deep = false, shapes = {}, buffers = {}, lit, litNow, litWant, map, mapStill;
+function picture(w, h, filter = gl.LINEAR) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, deep ? gl.RGBA16F : gl.RGBA8, w, h, 0, gl.RGBA, deep ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, filter); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); return t; }
+function sheet(w, h, depth) { w = Math.max(1, Math.round(w)); h = Math.max(1, Math.round(h)); const f = gl.createFramebuffer(), t = picture(w, h), o = { f, t, w, h }; gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); if (depth) { o.d = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, o.d); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, o.d); } return o; }
+function drop(o) { if (!o) return; gl.deleteFramebuffer(o.f); if (o.t) gl.deleteTexture(o.t); if (o.d) gl.deleteRenderbuffer(o.d); if (o.c) gl.deleteRenderbuffer(o.c); }
+function stage() {
+  W = innerWidth; H = innerHeight; const d = Math.min(devicePixelRatio || 1, 2) * fine, w = Math.max(2, Math.round(W * d)), h = Math.max(2, Math.round(H * d)), k = Math.min(2, devicePixelRatio || 1);
+  canvas.width = w; canvas.height = h; words.width = W * k; words.height = H * k; pen.setTransform(k, 0, 0, k, 0, 0);
+  if (view) { drop(view.scene); drop(view.mirror); drop(view.ms); view.rungs.forEach(drop); }
+  view = { w, h, scene: sheet(w, h), mirror: sheet(w / 2, h / 2, true), rungs: [] };
+  const many = Math.min(4, gl.getInternalformatParameter(gl.RENDERBUFFER, deep ? gl.RGBA16F : gl.RGBA8, gl.SAMPLES)[0] ?? 0), ms = { f: gl.createFramebuffer(), c: gl.createRenderbuffer(), d: gl.createRenderbuffer() }; gl.bindFramebuffer(gl.FRAMEBUFFER, ms.f);
+  gl.bindRenderbuffer(gl.RENDERBUFFER, ms.c); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, many, deep ? gl.RGBA16F : gl.RGBA8, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, ms.c);
+  gl.bindRenderbuffer(gl.RENDERBUFFER, ms.d); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, many, gl.DEPTH_COMPONENT24, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, ms.d); view.ms = ms;
+  for (let i = 1; i <= 5; i++) view.rungs.push(sheet(w >> i, h >> i));
+}
+const FLOATS = { car: 8, light: 8, sheet: 8 };
+function prepare() {
+  deep = !!gl.getExtension("EXT_color_buffer_float"); gl.getExtension("OES_texture_float_linear");
+  for (const name in SHADERS) programs[name] = build(name);
+  shapes.empty = gl.createVertexArray();
+  const solid = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, solid); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mesh), gl.STATIC_DRAW); mesh.length = 0;
+  const ground = () => { gl.bindBuffer(gl.ARRAY_BUFFER, solid); [[0, 3, 0], [1, 3, 12], [2, 4, 24], [3, 1, 40]].forEach(([i, n, at]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 44, at); }); };
+  const each = (first, buffer) => { gl.bindBuffer(gl.ARRAY_BUFFER, buffer); for (let i = 0; i < 2; i++) { gl.enableVertexAttribArray(first + i); gl.vertexAttribPointer(first + i, 4, gl.FLOAT, false, 32, i * 16); gl.vertexAttribDivisor(first + i, 1); } };
+  const shape = (make) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); make(); gl.bindVertexArray(null); return v; };
+  const room = (n) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, n * 32, gl.DYNAMIC_DRAW); return b; };
+  buffers = { cars: room(CARS), signals: room(1200), sheets: room(SHEETS), still: gl.createBuffer(), lamps: gl.createBuffer() };
+  const still = [...lamps.map(([x, y, z, r, g, b, k]) => [x, y, z, .85, r * 1.5 * k, g * 1.5 * k, b * 1.5 * k, 0]), ...STATIC]; buffers.stills = still.length;
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffers.still); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(still.flat()), gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffers.lamps); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(lamps.flatMap(([x, y, z, r, g, b, k, s]) => [x, y, z, 0, r * .19 * k, g * .19 * k, b * .19 * k, s])), gl.STATIC_DRAW);
+  shapes.solid = shape(ground); shapes.cars = shape(() => { ground(); each(4, buffers.cars); }); shapes.sheets = shape(() => { ground(); each(4, buffers.sheets); });
+  for (const k of ["cars", "signals", "still", "lamps"]) shapes[k + "Glow"] = shape(() => each(0, buffers[k]));
+  // The windows: one number for each building
+  lit = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, lit); litNow = new Float32Array(1024); litWant = new Float32Array(1024); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, 1024, 1, 0, gl.RED, gl.FLOAT, litNow); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
+  // The street lamps never move, so their light on the ground is drawn only once
+  mapStill = sheet(1024, 1024); map = sheet(1024, 1024); gl.bindFramebuffer(gl.FRAMEBUFFER, mapStill.f); gl.viewport(0, 0, 1024, 1024); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); use("pool", { uWhat: 0 }); gl.bindVertexArray(shapes.lampsGlow); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, lamps.length); gl.disable(gl.BLEND);
+}
+
+// ---- The worker with all the actors, and what the page knows about them ----
+let u = null, runs = 0;
+const CARS = 2400, SHEETS = 5000, FULL = 10;                  // a light with this many letters counts as jammed
+const wall = () => performance.timeOrigin + performance.now(), clock = () => u.pace.at + (wall() - u.pace.wall) / 1000 * u.pace.rate;
+let speed = 8;
+function run_at(rate) { u.pace = { at: clock(), wall: wall(), rate }; post({ pace: u.pace }); }
+const rate = () => (document.hidden ? 0 : u && u.warm ? 22 : speed);
+const post = (data) => u.worker.postMessage(data), mail = (to, msg) => post({ mail: [[to, msg]] });
+// Some viewers block workers made from a page's own text. Then the page tries another way, and at last runs the actors itself.
+const ways = ["blob", "data", "page"], text = $("shared").textContent + $("actors").textContent;
+function hire() {
+  if (ways[0] === "blob") return new Worker(URL.createObjectURL(new Blob([text], { type: "text/javascript" })));
+  if (ways[0] === "data") return new Worker("data:text/javascript;charset=utf-8," + encodeURIComponent(text));
+  if (!window.actorsHere) { const s = document.createElement("script"); s.textContent = `window.actorsHere = (postMessage) => { let onmessage;\n${text}\nreturn { hear: (data) => onmessage({ data }), stop: () => { procs.clear(); ready.length = 0; timers.length = 0; clearTimeout(alarm); } }; };`; document.body.append(s); }
+  let gone = false; const w = { postMessage: (data) => setTimeout(() => gone || here.hear(data)), terminate: () => { gone = true; here.stop(); } }, here = window.actorsHere((data) => queueMicrotask(() => gone || w.onmessage({ data }))); return w;
+}
+const WARM = 75;              // the first seconds go by fast, until the streets are full of cars
+function begin(then) {
+  u?.worker?.terminate();
+  const no = ++runs, a = new Float32Array((CARS + 1) * 8);
+  u = { no, heard: false, warm: true, pace: { at: 0, wall: wall(), rate: 0 }, a, b: new Float32Array(a.length), seen: new Uint32Array(CARS + 1), turn: 0, times: [0, 0], cars: new Float32Array(CARS * 8), count: 0, lights: new Int32Array(NODES * 4), stack: new Float32Array(NODES), flying: [], down: new Set(), cold: new Set(), reach: 0, first: -1, history: [], inn: 0, out: 0, last: null, picked: 0, card: null, then, plans: [], story: "", full: 0, over: 0 };
+  u.pace.rate = rate(); litWant.fill(.3); litWant.fill(0, HOUSES.length);
+  $("log").textContent = ""; pickActor(0);
+  try {
+    u.worker = hire(); u.worker.onmessage = ({ data }) => { if (u?.no === no) hear(data); };
+    u.worker.onerror = (e) => { e.preventDefault?.(); if (u?.no !== no) return; if (!u.heard && ways.length > 1) { ways.shift(); begin(then); } else console.error(e.message); };
+    post({ start: { fleet: 2000, flow: +$("traffic").value, pace: u.pace, again: $("again").getAttribute("aria-pressed") === "true" } });
+  } catch { if (ways.length > 1) { ways.shift(); return begin(then); } }
+  say("The evening begins", "Cars leave their garages. Every car, light and building is an actor, and the stacks over the crossings are the mailboxes of the lights."); button();
+}
+const say = (title, words) => { if (u) { if (u.story === title + words) return; u.story = title + words; } const b = document.createElement("b"); b.textContent = title; $("story").replaceChildren(b, words); };
+function note(kind, words, key) { const li = document.createElement("li"), who = { light: "Light", supervisor: "Supervisor", car: "Car" }[kind]; if (kind === "crash") li.className = "crash"; const b = document.createElement("b"); if (who) { b.textContent = who + (key ? ` ${key}: ` : ": "); li.append(b, words); } else { b.textContent = words; li.append(b); } $("log").prepend(li); while ($("log").children.length > 6) $("log").lastChild.remove(); }
+
+const SIDE = ["east", "south", "west", "north"];
+const nameId = (id) => (id >= HOUSE ? HOUSES[id - HOUSE].name : id >= LIGHT ? nameOf(id - LIGHT) : `Car ${id}`);
+const next = (n) => [0, 1, 2, 3].map((d) => STREETS[n * 4 + d]?.to).filter((x) => x !== undefined);
+function hear({ told, picture: p }) {
+  u.heard = true;
+  for (const e of told) {
+    if (e.house !== undefined) { if (!u.down.has(HOUSE + e.house)) litWant[e.house] = e.lit; }
+    else if (e.ask) { if ($("fly").checked && u.flying.length < 140 && !u.down.has(LIGHT + e.at)) { const i = e.ask * 8; if (u.seen[e.ask] === u.turn) u.flying.push({ x: u.b[i + 1], z: u.b[i + 2], to: e.at, at: performance.now() }); } }
+    else if (e.full !== undefined) { if (u.first >= 0 && performance.now() > u.full) { u.full = performance.now() + 1500; note("light", `the street to the ${SIDE[e.way]} is full, so I keep my letters`, nameOf(e.full)); } }
+    else if (e.down) { u.down.add(e.down); if (e.down >= HOUSE) { litWant[e.down - HOUSE] = 0; u.dark = (u.dark ?? 0) + 1; clearTimeout(u.darkNote); u.darkNote = setTimeout(() => { note("crash", u.dark > 1 ? `${u.dark} buildings went dark` : `${nameId(e.down)} went dark`); u.dark = 0; }, 80); } else { u.cold.delete(e.down); note("crash", `The light at ${nameId(e.down)} is dead`); trouble(e.down - LIGHT, "dead"); } button(); }
+    else if (e.up) { u.down.delete(e.up); if (e.up < HOUSE) { note("supervisor", `I started ${nameId(e.up)} again. Who is here?`); healed(e.up - LIGHT, !e.by); } button(); }
+    else if (e.silent) note("supervisor", `${nameId(e.silent)} gives no answer. I treat it as dead`);
+    else if (e.frozen) { if (e.on) { u.cold.add(e.frozen); if (e.frozen < HOUSE) { note("crash", `The light at ${nameId(e.frozen)} is frozen`); trouble(e.frozen - LIGHT, "frozen"); } } else { u.cold.delete(e.frozen); note("light", `I read again. ${e.mail} letters are waiting`, nameId(e.frozen)); healed(e.frozen - LIGHT); } button(); }
+  }
+  // Two pictures are kept, and the page draws the cars somewhere in between
+  [u.a, u.b] = [u.b, u.a]; const was = u.turn++, c = p.cars; u.times = [u.times[1], performance.now()];
+  for (let i = 0; i < c.length; i += 8) { const id = c[i], k = id * 8; u.b.set(c.subarray(i, i + 8), k); if (u.seen[id] !== was) u.a.set(c.subarray(i, i + 8), k); u.seen[id] = u.turn; }
+  u.lights = p.lights; u.last = p; u.card = p.card;
+  if (u.warm && p.at > WARM) { u.warm = false; run_at(rate()); say("A normal evening", "Every light answers its letters about as fast as they come in, so the stacks stay low. Kill one light and watch what happens."); u.then?.(); u.then = null; button(); }
+  for (let i = u.plans.length - 1; i >= 0; i--) if (p.at >= u.plans[i].at) u.plans.splice(i, 1)[0].act();
+  measure(p);
+}
+/** Follows the jam: it starts at the broken light and goes from one full mailbox to the next. */
+function measure(p) {
+  const h = u.history, last = h.at(-1); if (!last || p.at - last.at > 1.5) { h.push({ at: p.at, mail: p.mail, asks: p.asks, answers: p.answers }); if (h.length > 330) h.shift(); const old = h[Math.max(0, h.length - 32)], dt = h.at(-1).at - old.at; if (dt > 3) { u.inn = (p.asks - old.asks) / dt; u.out = (p.answers - old.answers) / dt; } }
+  if (u.first < 0) { if (u.over && p.at > u.over && u.lights.filter((x, i) => i % 4 === 1 && x >= FULL).length < 3) { u.over = 0; say("Flowing again", "The queues are gone. The city is back to normal."); } return; }
+  const seen = new Map([[u.first, 0]]), line = [u.first]; let far = 0, end = u.first;
+  for (const n of line) for (const m of next(n)) if (!seen.has(m) && (u.lights[m * 4 + 1] >= FULL || u.down.has(LIGHT + m) || u.cold.has(LIGHT + m))) { seen.set(m, seen.get(n) + 1); line.push(m); if (seen.get(m) > far) { far = seen.get(m); end = m; } }
+  const ill = (k) => u.down.has(LIGHT + k) || u.cold.has(LIGHT + k), n = [...seen.keys()].filter((k) => !ill(k)).length;
+  if (far > u.reach) { u.reach = far; note("crash", far === 1 ? `The jam has reached ${nameOf(end)}` : `Now it has reached ${nameOf(end)}, ${far} crossings away`); }
+  if (n) say(...(n === 1 ? ["The jam starts to grow", "The street to the broken light is full. So the light before it has nowhere to send its cars, and its mailbox fills up too."] : [`${n} more lights are stuck`, far > 2 ? `The jam is ${far} crossings deep. These lights all work. They can't answer, because the street ahead of them is full.` : "They all work. They can't answer their letters, because the street ahead of them is full."]));
+}
+function trouble(n, how) {
+  if (u.first < 0) { u.first = n; u.reach = 0; u.over = 0; fly(n); }
+  const all = [...u.down].filter((id) => id < HOUSE).length;
+  if (all > 1) say(`${all} lights are dead`, "Nobody at these crossings gets an answer. The cars that are already there can't get out, and the ones behind them can't get in.");
+  else say(...(how === "dead" ? ["One light is dead", `Nobody at ${nameOf(n)} gets an answer now. The cars wait, and the streets behind them fill up.`] : ["One light is frozen", `The light at ${nameOf(n)} still exists, but it reads nothing. Its mailbox grows, and nobody is told.`]));
+}
+function healed(n, alone) {
+  const small = u.reach < 2;
+  if (u.first === n || ![...u.down, ...u.cold].some((id) => id < HOUSE)) { const rest = [...u.down, ...u.cold].filter((id) => id >= LIGHT && id < HOUSE); u.first = rest.length ? rest[0] - LIGHT : -1; u.reach = u.first < 0 ? 0 : u.reach; }
+  if (u.first < 0) { u.over = clock() + 60; if (alone && small) say("The supervisor was faster", "It heard DOWN and started a new light three seconds later. The new light knew nothing, so it asked the cars who is there. The jam had no time to grow."); else say("The light works again", "But the letters that piled up don't vanish. The queue has to be worked off, and that takes longer than it took to break."); }
+}
+/** The light that has answered the most cars, away from the edge */
+function busiest() { let best = -1, n = 0; for (let k = 0; k < NODES; k++) { const c = k % COLS, r = Math.floor(k / COLS), id = LIGHT + k; if (c < 2 || c > COLS - 3 || r < 1 || r > ROWS - 2 || u.down.has(id) || u.cold.has(id)) continue; if (u.lights[k * 4 + 3] > best) { best = u.lights[k * 4 + 3]; n = k; } } return n; }
+const killLight = (n) => post({ kill: [LIGHT + n] }), freeze = (id, on) => post({ freeze: { id, on } });
+const restart = (id) => mail("supervisor", { tag: "restart", id, by: "you" });
+function button() { const b = $("go"), ill = [...u.down, ...u.cold].filter((id) => id < HOUSE).length; b.disabled = u.warm; b.classList.toggle("up", ill > 0); b.textContent = ill ? (ill > 1 ? `Repair ${ill} lights` : "Repair the light") : "Kill one light"; }
+$("go").addEventListener("click", () => { if (u.down.size + u.cold.size && $("go").classList.contains("up")) { for (const id of u.down) if (id < HOUSE) restart(id); for (const id of u.cold) if (id < HOUSE) freeze(id, false); } else { const n = u.picked >= LIGHT && u.picked < HOUSE ? u.picked - LIGHT : busiest(); killLight(n); } });
+
+// ---- Trouble, scenes, cameras ----
+const HARM = [
+  ["freeze", "Freeze a light", "It exists, but reads no mail", () => freeze(LIGHT + busiest(), true)],
+  ["break", "Break down a car", "It blocks its street until you repair it", () => { let best = 0, d0 = 1e9; const n = busiest(), [x, z] = POINTS[n]; for (let i = 0; i < u.count; i++) { const o = i * 8, d = Math.hypot(u.cars[o] - x, u.cars[o + 1] - z); if (d < d0 && d > 25 && !(u.cars[o + 6] & 4)) { d0 = d; best = u.cars[o + 4]; } } if (!best) return; mail(best, { tag: "break_down" }); pickActor(best); goto(u.b[best * 8 + 1], u.b[best * 8 + 2], 330); note("car", "I broke down. Nobody can pass me", best); say("A car broke down", "It answers all its letters, but it doesn't move. The cars behind it hear that from the one in front, and stop too."); }],
+  ["nine", "Kill nine lights", "A whole part of the city loses its lights", () => { const n = busiest(), c = clamp(n % COLS, 1, COLS - 2), r = clamp(Math.floor(n / COLS), 1, ROWS - 2), all = []; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) all.push(LIGHT + (r + j) * COLS + c + i); post({ kill: all.sort((a, b) => (b === LIGHT + r * COLS + c) - (a === LIGHT + r * COLS + c)) }); }],
+  ["dark", "Switch off buildings", "150 buildings die. Cars that wanted to park there look for another place", () => { const [x, z] = POINTS[busiest()]; post({ kill: HOUSES.map((h) => [Math.hypot(h.x - x, h.z - z), HOUSE + h.id]).sort((a, b) => a[0] - b[0]).slice(0, 150).map((h) => h[1]) }); goto(x, z, 620); say("The windows go dark", "The buildings are gone, and nobody answers the cars at their doors. After five seconds they drive on to another one."); }],
+];
+const SCENES = [
+  ["kill", "One dead light", "Watch the jam grow backwards", () => killLight(busiest())],
+  ["frozen", "One frozen light", "Its mailbox grows, and nobody is told", () => freeze(LIGHT + busiest(), true)],
+  ["saved", "Saved by the supervisor", "The same light dies, but someone listens for DOWN", () => killLight(busiest()), { boss: true }],
+  ["bridge", "Trouble at the bridge", "Only four bridges cross the river", () => killLight(3 * COLS + 4)],
+  ["busy", "Too many cars", "No light is broken. There is just a little more mail than the city can answer", () => { say("Too many cars", "Every light works. But more cars set off than the city can carry, so the mailboxes fill all the same."); }, { traffic: "4.2" }],
+];
+const VIEWS = [["over", "Over the city"], ["down", "Straight down"], ["street", "Down at a crossing"], ["ride", "Ride along with a car"]], SPEEDS = [[1, "1×", "Real time"], [8, "8×", "Normal"], [20, "20×", "Time-lapse"], [0, "Pause", ""]];
+function fill(id, list) { $(id).replaceChildren(...list.map(([key, name, more]) => { const b = document.createElement("button"); b.type = "button"; b.role = "menuitem"; b.dataset.key = key; b.textContent = name; if (more) { const s = document.createElement("small"); s.textContent = more; b.append(s); } return b; })); }
+fill("harm", HARM); fill("scenes", SCENES); fill("views", VIEWS); fill("speeds", SPEEDS);
+const shutMenus = () => document.querySelectorAll(".menu").forEach((m) => { m.hidden = true; m.previousElementSibling.setAttribute("aria-expanded", "false"); });
+document.querySelectorAll(".pick>button").forEach((b) => b.addEventListener("click", () => { const m = b.nextElementSibling, open = m.hidden; shutMenus(); m.hidden = !open; b.setAttribute("aria-expanded", String(open)); if (open) m.firstElementChild.focus({ focusVisible: false }); }));
+document.addEventListener("pointerdown", (e) => { if (!e.target.closest(".pick")) shutMenus(); });
+document.addEventListener("keydown", (e) => { const m = document.querySelector(".menu:not([hidden])"); if (!m) return; if (e.key === "Escape") { shutMenus(); m.previousElementSibling.focus(); } const step = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (step) { e.preventDefault(); const all = [...m.children]; all[(all.indexOf(document.activeElement) + step + all.length) % all.length].focus(); } });
+const chosen = (id, act) => $(id).addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { shutMenus(); act(b.dataset.key); } });
+function supervise(on) { $("again").setAttribute("aria-pressed", String(on)); $("again").textContent = `Supervisor: ${on ? "on" : "off"}`; if (u?.worker) mail("supervisor", { tag: "policy", again: on }); }
+function scene(key) { const [, , , act, more = {}] = SCENES.find((s) => s[0] === key); supervise(!!more.boss); $("traffic").value = more.traffic ?? "3"; look("over"); begin(act); }
+chosen("harm", (key) => { if (!u.warm) HARM.find((h) => h[0] === key)[3](); }); chosen("scenes", scene); chosen("views", (key) => look(key)); chosen("speeds", (key) => setSpeed(+key));
+function setSpeed(x) { speed = x; $("speed").textContent = x ? `Speed: ${x}×` : "Paused"; if (u && !u.warm) run_at(rate()); }
+$("again").addEventListener("click", () => { const on = $("again").getAttribute("aria-pressed") !== "true"; supervise(on); note("supervisor", on ? "I listen for DOWN, and start dead actors again" : "I am off. What dies stays dead"); });
+$("gear").addEventListener("click", () => { const s = $("set"); s.hidden = !s.hidden; $("gear").setAttribute("aria-expanded", String(!s.hidden)); room(); });
+$("traffic").addEventListener("change", () => post({ flow: +$("traffic").value }));
+document.addEventListener("visibilitychange", () => { if (u?.worker) { run_at(rate()); before = performance.now(); } });
+$("how").addEventListener("click", () => $("info").showModal()); $("shut").addEventListener("click", () => $("info").close()); $("info").addEventListener("click", (e) => { if (e.target === $("info")) $("info").close(); });
+
+// ---- The card of one actor ----
+function pickActor(id) { u.picked = id; u.card = null; $("card").hidden = !id; $("card").dataset.of = ""; if (u.worker) post({ watch: id }); }
+function drawCard() {
+  const c = u.card; if (!c || c.id !== u.picked) return; const id = c.id, kind = id >= HOUSE ? "Building" : id >= LIGHT ? "Traffic light" : "Car", rows = [["ID", num.format(id).replaceAll(",", " ")]], acts = [];
+  if (c.dead) { rows.push(["State", "dead"], ["Letters lost", num.format(c.lost)]); acts.push(["Start it again", () => restart(id)]); }
+  else if (id >= HOUSE) { rows.push(["Parked cars", c.cars], ["Windows lit", `${Math.round(c.lit * 100)}%`], ["Letters read", num.format(c.read)]); acts.push(["Switch it off", () => post({ kill: [id] })]); }
+  else if (id >= LIGHT) { rows.push(["State", c.frozen ? "frozen" : c.green === "changing" ? "changing" : `green ${c.green}`], ["In the mailbox", c.mail], ["Letters read", num.format(c.read)]); const d = [0, 1, 2, 3].filter((k) => c.room[k]).sort((a, b) => c.room[b][0] / c.room[b][1] - c.room[a][0] / c.room[a][1])[0]; rows.push(["Fullest street", `${SIDE[d]}, ${c.room[d][0]} of ${c.room[d][1]} cars`]); acts.push(["Kill", () => killLight(id - LIGHT)], c.frozen ? ["Unfreeze", () => freeze(id, false)] : ["Freeze", () => freeze(id, true)]); }
+  else { rows.push(["State", c.broken ? "broken down" : c.mode === "home" ? "parked, asleep" : c.mode === "garage" ? "waits to drive out" : c.v < .3 ? "stands still" : `${Math.round(c.v * 3.6)} km/h`]); if (c.light >= 0) rows.push(["Waits for", nameOf(c.light)]); if (c.mode !== "home") rows.push(["Goes to", HOUSES[c.goal].name]); rows.push(["Letters read", num.format(c.read)]); acts.push(c.broken ? ["Repair", () => mail(id, { tag: "repair" })] : ["Break it down", () => mail(id, { tag: "break_down" })], ["Ride along", () => look("ride", id)]); }
+  const key = [id, c.dead, c.frozen, c.broken].join();
+  if ($("card").dataset.of !== key) { $("card").dataset.of = key; const h = document.createElement("h2"), t = document.createElement("span"), x = document.createElement("button"), p = document.createElement("p"), dl = document.createElement("dl"), div = document.createElement("div"); t.textContent = nameId(id); x.type = "button"; x.textContent = "Close"; x.onclick = () => pickActor(0); h.append(t, x); if (id >= LIGHT) p.textContent = kind; acts.forEach(([name, act]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = name; b.onclick = act; div.append(b); }); $("card").replaceChildren(h, p, dl, div); }
+  $("card").querySelector("dl").replaceChildren(...rows.flatMap(([a, b]) => { const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = a; dd.textContent = b; return [dt, dd]; }));
+}
+// ---- The numbers on the right ----
+const chart = $("line"), ink = chart.getContext("2d");
+for (let i = 0; i < 5; i++) { const li = document.createElement("li"), b = document.createElement("button"); b.type = "button"; b.append(document.createElement("span"), document.createElement("span"), document.createElement("i")); b.lastChild.append(document.createElement("b")); b.onclick = () => { if (b.dataset.n === undefined) return; const n = +b.dataset.n; pickActor(LIGHT + n); fly(n, 420); }; li.append(b); $("full").append(li); }
+function drawNumbers() {
+  const p = u.last; if (!p) return; $("waiting").textContent = num.format(p.mail); $("moving").textContent = num.format(p.moving); $("still").textContent = num.format(p.waiting);
+  const top = Math.max(14, u.inn * 1.15, u.out * 1.15); $("in").style.transform = `scaleX(${clamp(u.inn / top)})`; $("out").style.transform = `scaleX(${clamp(u.out / top)})`; $("inN").textContent = u.inn.toFixed(1); $("outN").textContent = u.out.toFixed(1);
+  const list = [...Array(NODES).keys()].map((n) => [n, u.lights[n * 4 + 1]]).sort((a, b) => b[1] - a[1]);
+  [...$("full").children].forEach((li, i) => { const [n, k] = list[i], b = li.firstChild; b.dataset.n = n; b.className = k >= 20 ? "hot" : k >= FULL ? "warm" : ""; b.setAttribute("aria-pressed", String(u.picked === LIGHT + n)); b.children[0].textContent = nameOf(n); b.children[1].textContent = k; b.children[2].firstChild.style.transform = `scaleX(${clamp(k / 40)})`; });
+  const w = chart.clientWidth, h = chart.clientHeight, d = Math.min(2, devicePixelRatio || 1); if (w) { if (chart.width !== Math.round(w * d)) { chart.width = Math.round(w * d); chart.height = Math.round(h * d); } ink.setTransform(d, 0, 0, d, 0, 0); ink.clearRect(0, 0, w, h); const q = u.history, most = Math.max(120, ...q.map((x) => x.mail)) * 1.1, X = (i) => w - (q.length - 1 - i) * w / 329, Y = (m) => h - 1 - m / most * (h - 3); if (q.length > 1) { ink.beginPath(); q.forEach((x, i) => ink.lineTo(X(i), Y(x.mail))); ink.strokeStyle = "#ffc46b"; ink.lineWidth = 2; ink.lineJoin = "round"; ink.stroke(); ink.lineTo(w, h); ink.lineTo(X(0), h); ink.fillStyle = "#ffc46b26"; ink.fill(); } }
+  $("facts").textContent = `2,000 cars, ${NODES} traffic lights, ${HOUSES.length} buildings. ${num.format(Math.round(u.persec ?? 0))} letters a second.`;
+}
+setInterval(() => { if (!u?.last || document.hidden) return; const t = performance.now(), h = u.last.handled; if (u.tick) u.persec = mix(u.persec ?? 0, (h - u.tick[1]) / (t - u.tick[0]) * 1000, u.persec ? .3 : 1); u.tick = [t, h]; drawNumbers(); drawCard(); }, 250);
+
+// ---- The camera ----
+const cam = { mode: "over", at: [15, 0, 15], want: [15, 0, 15], yaw: -.55, tip: .56, dist: 860, far: 860, wyaw: null, wtip: null, eye: [0, 0, 0], x: [1, 0, 0], y: UP, z: [0, 0, 1], tan: [1, 1], shift: 0, ride: 0 };
+const slim = () => clamp(H / W, 1, 2.1);
+function goto(x, z, far) { cam.mode = "over"; cam.want = [x, 0, z]; cam.far = far * slim(); }
+function fly(n, far = 600) { goto(...POINTS[n], far); cam.wtip = .82; }
+function look(mode, id) {
+  cam.mode = mode; if (mode === "over") { cam.want = [15, 0, 15]; cam.far = 860 * slim(); cam.wtip = .56; }
+  if (mode === "down") { cam.want = [0, 0, -10]; cam.far = 1800 * (W > H ? 1 : 1.5); cam.wtip = 1.52; cam.wyaw = 0; }
+  if (mode === "street") { const n = u.first >= 0 ? u.first : busiest(); let best = null; for (const s of STREETS) if (s && s.to === n && (!best || s.d === 3 && !s.bridge)) best = s; cam.want = [POINTS[n][0], 5, POINTS[n][1]]; cam.far = 46; cam.wtip = .10; cam.wyaw = Math.atan2(-best.ux, -best.uz) - .06; }
+  if (mode === "ride") { cam.ride = id || (u.picked && u.picked < LIGHT ? u.picked : 0); if (!cam.ride || u.seen[cam.ride] !== u.turn) { let best = 0; for (let i = 0; i < u.count; i++) if (u.cars[i * 8 + 5] > 6 && Math.abs(u.cars[i * 8]) < 400) { best = u.cars[i * 8 + 4]; if (Math.random() < .03) break; } cam.ride = best; } if (cam.ride) pickActor(cam.ride); else cam.mode = "over"; cam.far = 26; cam.wtip = .22; }
+}
+function aim(dt) {
+  if (cam.mode === "ride") { const i = u.index?.get(cam.ride); if (i === undefined) { if (u.seen[cam.ride] !== u.turn) { const [x, , z] = cam.want; goto(x, z, 300); cam.wtip = .5; say("The car has parked", "It sleeps now, until its building sends it off again."); } } else { const o = i * 8; cam.want = [u.cars[o] + u.cars[o + 2] * 6, 1.6, u.cars[o + 1] + u.cars[o + 3] * 6]; cam.wyaw = Math.atan2(-u.cars[o + 2], -u.cars[o + 3]); } }
+  const k = 1 - Math.exp(-dt * (cam.mode === "ride" ? 7 : 2.4)), slow = 1 - Math.exp(-dt * 2.6);
+  for (let i = 0; i < 3; i++) cam.at[i] += (cam.want[i] - cam.at[i]) * k; cam.dist *= Math.exp(Math.log(cam.far / cam.dist) * (1 - Math.exp(-dt * 2.2)));
+  if (cam.wtip !== null) { cam.tip += (cam.wtip - cam.tip) * slow; if (Math.abs(cam.wtip - cam.tip) < .003 && cam.mode !== "ride") cam.wtip = null; }
+  if (cam.wyaw !== null) { const d = Math.atan2(Math.sin(cam.wyaw - cam.yaw), Math.cos(cam.wyaw - cam.yaw)); cam.yaw += d * (cam.mode === "ride" ? 1 - Math.exp(-dt * 2) : slow); if (Math.abs(d) < .003 && cam.mode !== "ride") cam.wyaw = null; }
+  if ($("drift").checked && !calm && cam.mode === "over" && !hands.size) cam.yaw += dt * .010;
+  const e = [Math.sin(cam.yaw) * Math.cos(cam.tip), Math.sin(cam.tip), Math.cos(cam.yaw) * Math.cos(cam.tip)]; cam.eye = add(cam.at, e, cam.dist); cam.eye[1] = Math.max(2, cam.eye[1]);
+  const z = unit(sub(cam.eye, cam.at)), x = unit([Math.cos(cam.yaw), 0, -Math.sin(cam.yaw)]), y = cross(z, x), tan = Math.tan((cam.dist < 120 ? 25 : 17) / 57.3); cam.lens = mix(cam.lens ?? tan, tan, slow); Object.assign(cam, { x, y, z, tan: [cam.lens * W / H, cam.lens] });
+}
+/** Keeps the middle of the picture in the free part of the screen, between the panels */
+function room() { const f = document.querySelector("footer").getBoundingClientRect(), r = document.querySelector(".right").getBoundingClientRect(); cam.shift = phone.matches ? (H - f.top - r.bottom) / H : (H - f.top) / H * .7; }
+function project(p) { const m = cam.flat, r = p, w = m[3] * r[0] + m[7] * r[1] + m[11] * r[2] + m[15]; if (w < 1) return null; return [((m[0] * r[0] + m[4] * r[1] + m[8] * r[2] + m[12]) / w * .5 + .5) * W, (.5 - (m[1] * r[0] + m[5] * r[1] + m[9] * r[2] + m[13]) / w * .5) * H, w]; }
+
+// ---- Drawing ----
+let before = 0, slowFrames = 0, frames = 0; const signals = new Float32Array(1200 * 8), sheets = new Float32Array(SHEETS * 8);
+function draw(ms) {
+  requestAnimationFrame(draw); if (!u || document.hidden || !view) return;
+  if (!asked.has("quality")) { slowFrames = Math.max(0, slowFrames + (ms - before > 30 ? 1 : -.6)); if (++frames > 40 && slowFrames > 26 && fine > .4) { fine = Math.max(.4, fine * .8); slowFrames = 0; frames = 0; stage(); } }
+  const dt = Math.min(.1, (ms - before) / 1000 || .016); before = ms; paint(dt);
+}
+const STEP = 1.5, BASE = 17;  // meters from one sheet to the next, and the height where a stack begins
+function gather(dt) {
+  // Cars, between the last two pictures
+  const [t0, t1] = u.times, k = clamp((performance.now() - t1) / Math.max(20, t1 - t0), 0, 1.25), o = u.cars; let n = 0; u.index = new Map();
+  for (let id = 1; id <= CARS; id++) { if (u.seen[id] !== u.turn) continue; const i = id * 8, a = u.a, b = u.b, j = n * 8, jump = Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 90, m = jump ? 1 : k; o[j] = mix(a[i + 1], b[i + 1], m); o[j + 1] = mix(a[i + 2], b[i + 2], m); let x = mix(a[i + 3], b[i + 3], Math.min(1, m)), z = mix(a[i + 4], b[i + 4], Math.min(1, m)); const l = Math.hypot(x, z) || 1; o[j + 2] = x / l; o[j + 3] = z / l; o[j + 4] = id; o[j + 5] = b[i + 5]; o[j + 6] = b[i + 6]; o[j + 7] = b[i + 7]; u.index.set(id, n++); }
+  u.count = n; gl.bindBuffer(gl.ARRAY_BUFFER, buffers.cars); gl.bufferSubData(gl.ARRAY_BUFFER, 0, o, 0, n * 8);
+  // Signals
+  let g = 0; const spot = (x, y, z, s, r, gr, b) => { if (g < 1200) signals.set([x, y, z, s, r, gr, b, 0], g++ * 8); }, t = performance.now() / 1000;
+  for (const s of STREETS) if (s) { const st = u.lights[s.to * 4]; if (st === 9 || !u.last) continue; const mine = (st & 1) === s.d % 2, amber = mine && (st & 2), [x, z] = signal(s), px = x + s.uz * 3.1 - s.ux * .5, pz = z - s.ux * 3.1 - s.uz * .5; if (amber) spot(px, 5.9, pz, 1.15, 2.6, 1.35, .15); else if (mine) spot(px, 5.4, pz, 1.15, .15, 2.5, 1.1); else spot(px, 6.4, pz, 1.15, 2.7, .16, .1); }
+  u.pools = g; for (const [x, y, z, id] of beacons) if ((t * .45 + id * .37) % 1 < .5 && !u.down.has(HOUSE + id)) spot(x, y, z, 1.5, 2.6, .12, .08);
+  for (let i = 0; i < n; i++) if (o[i * 8 + 6] & 2 && (t * 1.3) % 1 < .5) for (const s of [-1, 1]) spot(o[i * 8] + o[i * 8 + 2] * 2.2 * s, 1.1, o[i * 8 + 1] + o[i * 8 + 3] * 2.2 * s, 2.2, 4, 1.9, .2);
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffers.signals); gl.bufferSubData(gl.ARRAY_BUFFER, 0, signals, 0, g * 8); u.signals = g;
+  // Mailboxes: a sheet for each letter
+  let h = 0; const wide = clamp(cam.dist / 62, 5.4, 13), page = (x, y, z, turn, heat, a, w = wide) => { if (h < SHEETS) sheets.set([x, y, z, STEP * .46, turn, w, heat, a], h++ * 8); };
+  if ($("stacks").checked) for (let k = 0; k < NODES; k++) { const want = u.lights[k * 4] === 9 ? 0 : u.lights[k * 4 + 1]; u.stack[k] += (want - u.stack[k]) * (1 - Math.exp(-dt * 6)); const m = u.stack[k], [x, z] = POINTS[k], heat = clamp((m - 5) / 18); for (let i = 0; i < Math.min(60, Math.round(m)); i++) page(x + (luck(k, i) - .5) * wide * .1, BASE + i * STEP, z + (luck(i, k) - .5) * wide * .1, (luck(k + 7, i) - .5) * .34 + .25, heat, 1); }
+  const now = performance.now(); u.flying = u.flying.filter((f) => now - f.at < 620); if ($("stacks").checked) for (const f of u.flying) { const q = (now - f.at) / 620, e = q * q * (3 - 2 * q), [x, z] = POINTS[f.to], top = BASE + u.stack[f.to] * STEP; page(mix(f.x, x, e), mix(2, top, e) + Math.sin(q * 3.1416) * 9, mix(f.z, z, e), .25 + (1 - q) * 3, 0, .9, wide * .6); }
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffers.sheets); gl.bufferSubData(gl.ARRAY_BUFFER, 0, sheets, 0, h * 8); u.sheets = h;
+  // Windows
+  for (let i = 0; i < HOUSES.length; i++) { const d = litWant[i] - litNow[i]; litNow[i] = Math.abs(d) < .002 ? litWant[i] : litNow[i] + d * (1 - Math.exp(-dt * (litWant[i] ? 1.2 : 5))); }
+  gl.bindTexture(gl.TEXTURE_2D, lit); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 1024, 1, gl.RED, gl.FLOAT, litNow);
+}
+function paint(dt) {
+  gather(dt); aim(dt); const o = cam.eye, near = cam.dist < 120 ? .5 : 4, far = 6500, t = performance.now() / 1000 % 4000;
+  const look4 = new Float32Array([cam.x[0], cam.y[0], cam.z[0], 0, cam.x[1], cam.y[1], cam.z[1], 0, cam.x[2], cam.y[2], cam.z[2], 0, -dot(cam.x, o), -dot(cam.y, o), -dot(cam.z, o), 1]);
+  const proj = new Float32Array([1 / cam.tan[0], 0, 0, 0, 0, 1 / cam.tan[1], 0, 0, 0, -cam.shift, -(far + near) / (far - near), -1, 0, 0, -2 * far * near / (far - near), 0]), m = cam.flat = times(proj, look4);
+  // 1. Light on the ground, from above
+  gl.bindFramebuffer(gl.FRAMEBUFFER, map.f); gl.viewport(0, 0, 1024, 1024); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.bindVertexArray(shapes.empty); use("copy", { uA: mapStill.t, uSize: [1024, 1024], uMode: 0, uGain: 1 }); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.bindVertexArray(shapes.carsGlow); for (const w of [1, 2]) { use("pool", { uWhat: w }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, u.count); }
+  gl.bindVertexArray(shapes.signalsGlow); use("pool", { uWhat: 3 }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, u.pools);
+  const all = { uView: m, uEye: o, uMap: map.t, uMirror: mapStill.t, uLit: lit, uClock: t, uX: cam.x, uY: cam.y, uZ: cam.z, uSeen: 1 };
+  const glows = (flip, h) => {
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); const set = { ...all, uFlip: flip, uPix: cam.tan[1] * 2 / h };
+    use("glow", { ...set, uWhat: 0 }); gl.bindVertexArray(shapes.stillGlow); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, buffers.stills); gl.bindVertexArray(shapes.signalsGlow); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, u.signals);
+    gl.bindVertexArray(shapes.carsGlow); for (let w = 1; w <= 4; w++) { use("glow", { ...set, uWhat: w }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, u.count); } gl.depthMask(true); gl.disable(gl.BLEND);
+  };
+  // 2. The city upside down, for the river and the wet streets
+  const mi = view.mirror; gl.bindFramebuffer(gl.FRAMEBUFFER, mi.f); gl.viewport(0, 0, mi.w, mi.h); gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.bindVertexArray(shapes.solid); use("solid", { ...all, uFlip: -1, uWhat: 0, uSize: [mi.w, mi.h] }); gl.drawArrays(gl.TRIANGLES, ...parts.houses);
+  if (u.sheets) { gl.bindVertexArray(shapes.sheets); use("solid", { ...all, uFlip: -1, uWhat: 2, uSize: [mi.w, mi.h] }); gl.drawArraysInstanced(gl.TRIANGLES, ...parts.sheet, u.sheets); }
+  glows(-1, mi.h);
+  // 3. The city itself
+  gl.bindFramebuffer(gl.FRAMEBUFFER, view.ms.f); gl.viewport(0, 0, view.w, view.h); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(shapes.empty); use("sky", { ...all, uTan: cam.tan, uShift: cam.shift, uSize: [view.w, view.h] }); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.enable(gl.DEPTH_TEST); const city = { ...all, uFlip: 1, uMirror: mi.t, uSize: [view.w, view.h] };
+  gl.bindVertexArray(shapes.solid); use("solid", { ...city, uWhat: 0 }); gl.drawArrays(gl.TRIANGLES, ...parts.houses); gl.drawArrays(gl.TRIANGLES, ...parts.ground);
+  gl.bindVertexArray(shapes.cars); use("solid", { ...city, uWhat: 1 }); gl.drawArraysInstanced(gl.TRIANGLES, ...parts.car, u.count);
+  glows(1, view.h);
+  if (u.sheets) {             // the stacks shine a little through the buildings in front of them
+    gl.bindVertexArray(shapes.sheets); use("solid", { ...city, uWhat: 2 }); gl.drawArraysInstanced(gl.TRIANGLES, ...parts.sheet, u.sheets);
+    gl.depthFunc(gl.GREATER); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendColor(0, 0, 0, .10); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE); gl.drawArraysInstanced(gl.TRIANGLES, ...parts.sheet, u.sheets); gl.disable(gl.BLEND); gl.depthMask(true); gl.depthFunc(gl.LESS);
+  }
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER, view.ms.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, view.scene.f); gl.blitFramebuffer(0, 0, view.w, view.h, 0, 0, view.w, view.h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+  // 4. The glow around bright things
+  gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(shapes.empty); let src = view.scene; view.rungs.forEach((r, i) => { gl.bindFramebuffer(gl.FRAMEBUFFER, r.f); gl.viewport(0, 0, r.w, r.h); use("copy", { uA: src.t, uSize: [r.w, r.h], uMode: 1, uGain: i ? 0 : 1 }); gl.drawArrays(gl.TRIANGLES, 0, 3); src = r; });
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); for (let i = view.rungs.length - 2; i >= 0; i--) { const r = view.rungs[i]; gl.bindFramebuffer(gl.FRAMEBUFFER, r.f); gl.viewport(0, 0, r.w, r.h); use("copy", { uA: view.rungs[i + 1].t, uSize: [r.w, r.h], uMode: 2, uGain: .72 }); gl.drawArrays(gl.TRIANGLES, 0, 3); } gl.disable(gl.BLEND);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, view.w, view.h); use("last", { uA: view.scene.t, uG: view.rungs[0].t, uSize: [view.w, view.h] }); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.activeTexture(gl.TEXTURE0); label();
+}
+/** Names and numbers on top of the picture */
+function label() {
+  pen.clearRect(0, 0, W, H); if (!u.last) return; pen.textAlign = "center"; pen.lineJoin = "round"; const box = document.querySelector(".right").getBoundingClientRect(), foot = document.querySelector("footer").getBoundingClientRect().top, taken = [];
+  const put = (p, text, color, big) => { if (!p || p[1] > foot - 6 || (p[0] > box.left - 20 && p[1] < box.bottom + 14) || p[0] < 0 || p[0] > W) return; pen.font = `600 ${big ? 15 : 14}px Sora,"Segoe UI",sans-serif`; const w = pen.measureText(text).width / 2 + 4; if (taken.some((t) => Math.abs(t[0] - p[0]) < t[2] + w && Math.abs(t[1] - p[1]) < 17)) return; taken.push([p[0], p[1], w]); pen.strokeStyle = "rgb(5 8 18/.85)"; pen.lineWidth = 4.5; pen.strokeText(text, p[0], p[1]); pen.fillStyle = color; pen.fillText(text, p[0], p[1]); };
+  const ring = (n, color) => { const [x, z] = POINTS[n]; pen.beginPath(); for (let i = 0; i <= 40; i++) { const q = project([x + Math.cos(i / 40 * 6.2832) * 15, .4, z + Math.sin(i / 40 * 6.2832) * 15]); if (q) pen.lineTo(q[0], q[1]); } pen.strokeStyle = color; pen.lineWidth = 2.5; pen.stroke(); };
+  for (let n = 0; n < NODES; n++) if (u.down.has(LIGHT + n)) { ring(n, "#ff6257"); put(project([POINTS[n][0], 17, POINTS[n][1]]), `${nameOf(n)}: dead`, "#ff8a80", true); } else if (u.cold.has(LIGHT + n)) ring(n, "#9fd4ff");
+  if (u.picked >= LIGHT && u.picked < HOUSE && !u.down.has(u.picked)) ring(u.picked - LIGHT, "#fff");
+  if (u.picked && u.picked < LIGHT && cam.mode !== "ride") { const i = u.index.get(u.picked); if (i !== undefined) { const q = project([u.cars[i * 8], 1, u.cars[i * 8 + 1]]); if (q) { pen.beginPath(); pen.arc(q[0], q[1], Math.max(9, 700 / q[2] * 5), 0, 6.2832); pen.strokeStyle = "#fff"; pen.lineWidth = 2; pen.stroke(); } } }
+  if (u.picked >= HOUSE) { const h = HOUSES[u.picked - HOUSE], q = project([h.x, h.high + 4, h.z]); put(q, h.name, "#fff"); }
+  if ($("stacks").checked) [...Array(NODES).keys()].filter((n) => u.lights[n * 4] !== 9 && u.lights[n * 4 + 1] >= FULL).sort((a, b) => u.lights[b * 4 + 1] - u.lights[a * 4 + 1]).forEach((n) => { const k = u.lights[n * 4 + 1], cold = u.cold.has(LIGHT + n); put(project([POINTS[n][0], BASE + Math.min(60, u.stack[n]) * STEP + 5, POINTS[n][1]]), cold ? `${nameOf(n)}: frozen, ${k}` : String(k), cold ? "#bfe3ff" : k >= 20 ? "#ffa79f" : "#ffd693"); });
+}
+
+// ---- Your pointer: turn, move, zoom, and pick an actor ----
+const hands = new Map(); let moved = 0, apart = 0, middle = null;
+const free = () => { if (cam.mode !== "over") { cam.mode = "over"; } cam.wtip = cam.wyaw = null; };
+function slide(dx, dy) { free(); const k = cam.dist * cam.tan[1] * 2 / H, s = Math.max(.3, Math.sin(cam.tip)); cam.want = [clamp(cam.want[0] - (Math.cos(cam.yaw) * dx + Math.sin(cam.yaw) * dy / s) * k, -650, 650), 0, clamp(cam.want[2] - (-Math.sin(cam.yaw) * dx + Math.cos(cam.yaw) * dy / s) * k, -500, 500)]; cam.at = [...cam.want]; }
+const zoom = (k) => { if (cam.mode === "ride") { cam.far = clamp(cam.far * k, 14, 160); return; } cam.far = clamp(cam.far * k, 45, 2300); };
+canvas.addEventListener("pointerdown", (e) => { canvas.setPointerCapture(e.pointerId); hands.set(e.pointerId, [e.clientX, e.clientY]); if (hands.size === 1) moved = 0; apart = 0; middle = null; });
+canvas.addEventListener("pointermove", (e) => {
+  const was = hands.get(e.pointerId); if (!was) return; const dx = e.clientX - was[0], dy = e.clientY - was[1]; hands.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy);
+  if (hands.size === 2) { const [a, b] = [...hands.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (apart) { zoom(apart / d); slide(m[0] - middle[0], m[1] - middle[1]); } apart = d; middle = m; return; }
+  if (moved < 5) return; if (e.buttons & 6 || e.shiftKey) slide(dx, dy); else { cam.wyaw = cam.wtip = null; if (cam.mode === "down") cam.mode = "over"; cam.yaw -= dx * .005; cam.tip = clamp(cam.tip + dy * .004, .05, 1.53); }
+});
+for (const type of ["pointerup", "pointercancel"]) canvas.addEventListener(type, (e) => { if (hands.delete(e.pointerId) && type === "pointerup" && moved < 7 && !hands.size) pick(e.clientX, e.clientY); });
+canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+canvas.addEventListener("wheel", (e) => { e.preventDefault(); zoom(Math.exp(e.deltaY * .0011)); }, { passive: false });
+document.addEventListener("keydown", (e) => { if (e.target.closest("button,select,input,dialog,a")) return; const s = { ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] }[e.key]; if (s) slide(...s); if (e.key === "+" || e.key === "=") zoom(.85); if (e.key === "-") zoom(1.18); if (e.key === " ") { e.preventDefault(); setSpeed(speed ? 0 : 8); } });
+function pick(x, y) {
+  if (!u.last) return; let found = 0, best = 1e9; const near = (id, p, reach) => { if (!p) return; const d = Math.hypot(p[0] - x, p[1] - y); if (d < reach && d < best) { best = d; found = id; } };
+  if (cam.dist < 430) for (let i = 0; i < u.count; i++) near(u.cars[i * 8 + 4], project([u.cars[i * 8], 1, u.cars[i * 8 + 1]]), Math.max(12, 3500 / cam.dist));
+  if (!found) for (let n = 0; n < NODES; n++) { const [px, pz] = POINTS[n]; near(LIGHT + n, project([px, 1, pz]), 20); const m = $("stacks").checked ? u.stack[n] : 0; if (m >= 1) for (let i = 0; i < m; i += 3) near(LIGHT + n, project([px, BASE + i * STEP, pz]), 15); }
+  if (!found) {               // a building: which box does the line from the eye go through first?
+    const d = unit(add(add(cam.x.map((k) => k * (x / W * 2 - 1) * cam.tan[0]), cam.y, (1 - y / H * 2 - cam.shift) * cam.tan[1]), cam.z, -1)); let first = 1e9;
+    for (const h of HOUSES) { const p = [cam.eye[0] - h.x, cam.eye[1], cam.eye[2] - h.z], a = [[p[0] * h.ux + p[2] * h.uz, d[0] * h.ux + d[2] * h.uz, -h.wide / 2, h.wide / 2], [-p[0] * h.uz + p[2] * h.ux, -d[0] * h.uz + d[2] * h.ux, -h.deep / 2, h.deep / 2], [p[1], d[1], 0, h.high]]; let in_ = 0, out = 1e9; for (const [q, v, lo, hi] of a) { const s = (lo - q) / v, t = (hi - q) / v; in_ = Math.max(in_, Math.min(s, t)); out = Math.min(out, Math.max(s, t)); } if (in_ < out && in_ < first) { first = in_; found = HOUSE + h.id; } }
+  }
+  pickActor(found);
+}
+canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); u?.worker?.terminate(); u = null; say("The graphics chip stopped", "Reload the page to start again."); });
+addEventListener("resize", () => { if (view) { stage(); room(); } });
+
+// ---- Start ----
+if (location.protocol.startsWith("http") && !/\.github\.io$|^localhost$|^127\./.test(location.hostname)) $("home").hidden = true;
+if (!gl) say("This needs WebGL 2", "Your browser can't draw the city. Try a current version of Chrome, Edge, Firefox or Safari.");
+else {
+  if (asked.get("quality")) fine = +asked.get("quality") || 1; if (["2", "3", "4.2"].includes(asked.get("traffic"))) $("traffic").value = asked.get("traffic"); if (calm) $("drift").checked = false;
+  prepare(); stage(); room(); cam.dist = cam.far = 860 * slim(); cam.dist *= calm ? 1 : 1.35;
+  if (SPEEDS.some((s) => s[0] === +asked.get("speed")) && asked.has("speed")) setSpeed(+asked.get("speed")); const key = asked.get("scene"); if (SCENES.some((s) => s[0] === key)) scene(key); else begin(); requestAnimationFrame(draw); document.fonts?.ready.then(room);
+  if (asked.has("test")) window.test = { cam, look, get u() { return u; }, paint };
+}
+}
+</script>
+</body>
+</html>
