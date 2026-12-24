@@ -43,6 +43,15 @@ A profile changes only a few settings. Low iron, for example, means that each ne
 
 `#patient` at the end of the address opens a view with plain words instead of numbers.
 
+## The doctor and the nurse
+
+Two actors stand outside the body.
+
+- **The doctor** gets `DOWN` when an organ crashes, and does nothing until you call. For the heart, the doctor sends himself a `press` for every push on the chest, and each one moves the blood a little. Then comes one shock, and the heart starts again with its old state.
+- **The nurse** gets `fetch` from the bone marrow when blood is missing and you ask for a transfusion. The donor cells start to flow when she tells the marrow `connected`.
+
+The page only draws what these actors report. The scene is much shorter than in real life.
+
 ## Links to a view
 
 The page opens with only the skin. A link can open something else:

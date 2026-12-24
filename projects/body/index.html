@@ -191,6 +191,7 @@ dialog code{font:.92em ui-monospace,Consolas,monospace;color:#ffd9a0}dialog pre 
       <span>Stop</span>
       <button type="button" data-stop="heart">Heart</button><button type="button" data-stop="lungs">Lungs</button><button type="button" data-stop="kidneys">Kidneys</button><button type="button" data-stop="brain">Brain</button>
       <button type="button" id="doctor" disabled>Call the doctor</button>
+      <button type="button" id="sound" aria-pressed="true">Sound: on</button>
     </div>
     <div id="set" hidden>
       <label for="many">Blood cells<select id="many"><option value="2000">2,000</option><option value="6000">6,000</option><option value="20000">20,000</option><option value="60000">60,000</option></select></label>
@@ -286,6 +287,7 @@ legs to cell 1204:  take  { amount: 0.23 }</code></pre>
   <h3>Who watches whom?</h3>
   <p>In Erlang, supervisors stand in a tree, with one at the top. The body has no such boss. It has many small supervisors: the bone marrow for blood cells, the tissue for body cells, and the kidneys, which send the marrow <code>epo</code> when the blood carries too little oxygen.</p>
   <p>For whole organs there is none. <b>Stop an organ</b> makes that actor crash, and it is gone. Others may get the message <code>DOWN</code>, but none of them can start it again. Only the <b>doctor</b> can, an actor that stands outside the body and does nothing until you call. A shock restarts the heart with its old state. The lungs and the kidneys are replaced by machines. For the brain there is no replacement.</p>
+  <p>When the heart stops and you call for help, the scene is much shorter than in real life. The doctor works alone here. In real life a whole team helps. They press on the chest 100 to 120 times a minute, and for about two minutes between two shocks. It often takes more than one shock. A shock only helps if the heart still quivers. Many people don't survive, but fast help makes it much more likely. See the <a href="https://cpr.heart.org/en/resources/what-is-cpr" target="_blank" rel="noopener">American Heart Association on CPR</a>. In real life, call the emergency number at once.</p>
   <p>Watch the order in which things fail. When the heart stops, the brain faints first, then breathing stops. When the brain stops, the heart goes on for a while, because it makes its own beat.</p>
 
   <h3>The messages</h3>
@@ -304,6 +306,7 @@ legs to cell 1204:  take  { amount: 0.23 }</code></pre>
     <tr><td><code>bladder_full</code></td><td>Bladder to brain</td><td>Time to go.</td></tr>
     <tr><td><code>epo</code></td><td>Kidneys to the bone marrow</td><td>The blood carries too little oxygen. Make more cells.</td></tr>
     <tr><td><code>transfusion</code></td><td>You to the bone marrow</td><td>Fill the empty places with donor cells.</td></tr>
+    <tr><td><code>fetch</code></td><td>Bone marrow to the nurse</td><td>Bring a bag of donor blood. The nurse is an actor outside the body, like the doctor.</td></tr>
     <tr><td><code>DOWN</code></td><td>The system to the bone marrow or the tissue</td><td>This cell crashed, and why.</td></tr>
   </tbody></table></div>
   <p>The messages are real. The yellow and red lines are drawings of them, slowed down so that you can follow them. Only messages between organs are drawn, because the cells send hundreds every second.</p>
@@ -829,11 +832,21 @@ function bowel(s, msg, self) {
 function doctor(s, msg, self) {
   switch (msg.tag) {
     case "DOWN": s.down[msg.from] = msg.state; return;
-    case "help":
-      for (const name in s.down) sendAfter(name === "heart" ? 1.8 : 1, self, { tag: "treat", name });
-      if (s.down.heart || s.down.brain) sendAfter(1, "lungs", { tag: "machine" });   // breathes for the person until the brain can do it again
-      tell({ is: "doctor", names: Object.keys(s.down) });
+    case "help": {
+      if (now() < (s.busy ?? 0) || !Object.keys(s.down).length) return;
+      const at = now(), cpr = [0, 1, 2, 3, 4, 5].map((i) => 2.4 + i * .55);   // the doctor presses on the chest first
+      const plan = s.down.heart ? { press: cpr, shocks: [8.6], treat: 9.6 } : { press: [], shocks: [], treat: 4.6 }; s.busy = at + plan.treat + .2;
+      for (const name in s.down) sendAfter(name === "heart" ? 9.6 : 4.6, self, { tag: "treat", name });
+      for (const p of plan.press) sendAfter(p - .25, self, { tag: "press", at: at + p });
+      if (s.down.heart || s.down.brain) sendAfter(3, "lungs", { tag: "machine" });   // breathes for the person until the brain can do it again
+      tell({ is: "doctor", names: Object.keys(s.down), at, plan });
       return;
+    }
+    case "press": {   // hands on the chest push a little blood along, about a third of a real beat
+      const old = s.down.heart; if (!old) return; const beat = { tag: "beat", at: msg.at, period: .52, push: .032, flow: old.flow, shares: { ...shares } };
+      for (let i = 1; i <= lanes; i++) send("vessels-" + i, beat);
+      tell({ is: "beat", at: beat.at, period: beat.period, push: beat.push, flow: old.flow, rate: 0, press: true }); old.flow += beat.push; return;
+    }
     case "treat": {
       const old = s.down[msg.name]; if (!old) return;
       if (msg.name === "brain") { tell({ is: "treated", name: "brain", how: "none" }); return; }
@@ -846,6 +859,12 @@ function doctor(s, msg, self) {
       tell({ is: "treated", name: msg.name, how: msg.name === "heart" ? "shock" : "machine" });
     }
   }
+}
+
+/** The nurse brings a bag of donor blood on a stand, connects it, and takes it away when it is empty. */
+function nurse(s, msg) {
+  if (msg.tag === "fetch" && !s.busy) { s.busy = true; tell({ is: "nurse", at: now() }); sendAfter(2.5, "marrow", { tag: "connected" }); }
+  if (msg.tag === "done") s.busy = false;
 }
 
 /** The bone marrow is the supervisor of all blood cells. When one crashes, it starts a fresh one under the same ID.
@@ -867,7 +886,7 @@ function marrow(s, msg, self) {
         const n = Math.min(s.missing.length, Math.ceil(cells * .12 / 16), s.bag); s.bag = n ? s.bag - n : 0; s.donated += n;
         for (let i = 0; i < n; i++) start(s.missing.shift(), true);
         send("arteries", { tag: "water", amount: n / cells });
-        if (!s.bag || !s.missing.length) { s.bag = 0; tell({ is: "drip", on: false, given: s.donated }); }
+        if (!s.bag || !s.missing.length) { s.bag = 0; tell({ is: "drip", on: false, given: s.donated }); send("nurse", { tag: "done" }); }
       }
       send("arteries", { tag: "count", missing: s.missing.length / cells });
       tell({ is: "marrow", made: s.made, missing: s.missing.length });
@@ -877,6 +896,8 @@ function marrow(s, msg, self) {
     case "iron": s.quality = 1; s.speed = 1.5; for (let i = 1; i <= lanes; i++) send("vessels-" + i, { tag: "iron" }); return;
     case "transfusion":
       if (s.missing.length < cells * .005) { tell({ is: "drip", on: false, full: true }); return; }
+      if (!s.bag) { send("nurse", { tag: "fetch" }); return; }   // falls through when a bag already hangs there
+    case "connected":
       s.bag += Math.round(cells * .12); tell({ is: "drip", on: true });
   }
 }
@@ -977,7 +998,7 @@ onmessage = ({ data }) => {
     spawn("arteries", arteries, { width: {}, hard: 0, holding: false, narrow: {}, told: -9, dry: -9, missing: body.missing, counts: {}, volume: body.volume, sweat: 0, strong: 1, rate: body.rest, felt: now(), tight: body.tight, mean: 92 * body.tight, wide: 40, hurry: false, cleaned: now() });
     spawn("marrow", marrow, { lost: 0, made: 0, donated: 0, missing: Array.from({ length: cells }, (_, i) => i + 1).filter(absent), ready: 0, bag: 0, quality: body.carry, speed: body.marrow, epo: 0 });
     spawn("bladder", bladder, { fill: .15, told: .15, emptied: 0, full: false }); spawn("bowel", bowel, { meals: 0, drinks: 0, left: 0 }); send("arteries", { tag: "tick" });
-    spawn("doctor", doctor, { down: {}, treated: 0 });
+    spawn("doctor", doctor, { down: {}, treated: 0 }); spawn("nurse", nurse, { busy: false });
     spawn("spine", spine, { passed: 0, reflexes: 0 });
     spawn("tissue", tissue, { wounds: 0, gaps: [], closed: {}, busy: false });
     for (const k of ["lungs", ...Object.keys(ORGANS)]) if (k !== "brain") spawn("nerve-" + k, nerve, { carried: 0 });
@@ -1235,11 +1256,15 @@ function bits_of(meal, t, out) {
 }
 
 // ==== Shaders ====
-const VIEW = `uniform vec3 focus;uniform vec2 turn;uniform vec2 scale;uniform vec2 shift;
-vec3 spun(vec3 p){float c=cos(turn.x),s=sin(turn.x);p=vec3(c*p.x+s*p.z,p.y,c*p.z-s*p.x);c=cos(turn.y);s=sin(turn.y);return vec3(p.x,c*p.y-s*p.z,c*p.z+s*p.y);}
+const VIEW = `uniform vec3 focus;uniform vec2 turn;uniform vec2 scale;uniform vec2 shift;uniform mat3 lay;uniform vec3 jolt;
+vec3 spun(vec3 p){p=lay*p;float c=cos(turn.x),s=sin(turn.x);p=vec3(c*p.x+s*p.z,p.y,c*p.z-s*p.x);c=cos(turn.y);s=sin(turn.y);return vec3(p.x,c*p.y-s*p.z,c*p.z+s*p.y);}
 uniform mat3 armU[2];uniform mat3 armF[2];uniform vec3 armE[2];uniform float armOn[2];
 vec2 armW(vec3 q){float e=.185+max(0.,1.25-q.y)*.22,low=smoothstep(1.33,1.25,q.y);return vec2(mix(smoothstep(.13,.215,q.x),smoothstep(e-.007,e+.007,q.x),low),smoothstep(-.03,.03,dot(q-vec3(.285,1.13,-.022),vec3(.253,-.953,.163))));}
-vec3 bent(vec3 p){int i=p.x<0.?1:0;if(armOn[i]<.5||abs(p.x)<.12)return p;vec3 q=vec3(abs(p.x),p.yz);vec2 w=armW(q);const vec3 S=vec3(.19,1.385,-.012);
+vec3 bent(vec3 p){
+if(jolt.x!=0.&&p.y<.95&&abs(p.x)<.27){float s=p.x<0.?-jolt.x:jolt.x,b=smoothstep(.54,.44,p.y)*(.3+.9*max(0.,-s)),a=s*.62*smoothstep(.95,.8,p.y);vec2 r=vec2(p.y-.49,p.z);p.yz=vec2(.49+r.x*cos(b)-r.y*sin(b),r.y*cos(b)+r.x*sin(b));r=vec2(p.y-.92,p.z);p.yz=vec2(.92+r.x*cos(a)+r.y*sin(a),r.y*cos(a)-r.x*sin(a));}
+if(jolt.y!=0.){vec2 d=(p.xy-vec2(0.,1.29))/vec2(.1,.12);p.z-=jolt.y*exp(-dot(d,d))*smoothstep(-.06,.09,p.z);}
+if(jolt.z!=0.){float q=(p.y-1.05)/.62;p.z+=jolt.z*max(0.,1.-q*q);}
+int i=p.x<0.?1:0;if(armOn[i]<.5||abs(p.x)<.12)return p;vec3 q=vec3(abs(p.x),p.yz);vec2 w=armW(q);const vec3 S=vec3(.19,1.385,-.012);
 vec3 a=S+armU[i]*(q-S),b=armE[i]+armF[i]*(q-vec3(.285,1.13,-.022));q=mix(q,mix(a,b,w.y),w.x);return vec3(i==1?-q.x:q.x,q.yz);}
 vec3 turned(vec3 p,vec3 n){int i=p.x<0.?1:0;if(armOn[i]<.5||abs(p.x)<.12)return n;float s=i==1?-1.:1.;vec2 w=armW(vec3(abs(p.x),p.yz));n.x*=s;n=mix(n,mix(armU[i]*n,armF[i]*n,w.y),w.x);n.x*=s;return n;}
 vec4 see(vec3 p){p=spun(bent(p)-focus);float w=max(.08,1.-p.z*.2);return vec4(p.xy*scale+shift*w,0.,w);}`;
@@ -1254,8 +1279,8 @@ function make(vs, fs) {
 const COUNT = NAMES.length, QUAD = "out vec2 q;void main(){q=vec2((gl_VertexID&1)*2,(gl_VertexID&2));gl_Position=vec4(q*2.-1.,0.,1.);}";
 const programs = () => ({
   body: make(VIEW + "layout(location=0)in vec3 p;layout(location=1)in vec3 n;out vec3 v;out float y;void main(){v=spun(turned(p,n));y=p.y;gl_Position=see(p);}",
-    `in vec3 v;in float y;uniform float dry;out vec4 o;void main(){float r=1.-abs(normalize(v).z);float lit=.028+.5*pow(r,2.6)+.5*pow(r,9.);
-o=vec4(mix(mix(vec3(.16,.36,.95),vec3(.45,.8,1.),r*r),mix(vec3(.62,.36,.16),vec3(.95,.72,.42),r*r),dry)*lit*(1.-.25*dry)*(.72+.28*smoothstep(0.,1.5,y)),0.);}`),
+    `in vec3 v;in float y;uniform float dry;uniform vec4 coat;uniform float zap;out vec4 o;void main(){float r=1.-abs(normalize(v).z);float lit=.028+.5*pow(r,2.6)+.5*pow(r,9.)+zap*(.1+.5*r);
+o=vec4(mix(mix(mix(vec3(.16,.36,.95),vec3(.45,.8,1.),r*r),mix(vec3(.62,.36,.16),vec3(.95,.72,.42),r*r),dry),mix(coat.rgb*.6,mix(coat.rgb,vec3(1.),.45),r*r),coat.a)*lit*(1.-.25*dry)*(.72+.28*smoothstep(0.,1.5,y)),0.);}`),
   organs: make(VIEW + `uniform vec3 mid[${COUNT}];uniform float grow[${COUNT}];uniform vec4 tint[${COUNT}];layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in float of;out vec3 v;out vec4 c;
 void main(){int i=int(of+.5);v=spun(turned(p,n));c=tint[i];gl_Position=see(mid[i]+(p-mid[i])*grow[i]);}`,
     `in vec3 v;in vec4 c;out vec4 o;void main(){vec3 n=normalize(v);float r=1.-abs(n.z);float lit=.07+.12*max(0.,n.y*.6+abs(n.z)*.4)+.75*pow(r,2.2);o=vec4(c.rgb*lit*c.a,.05*c.a);}`),
@@ -1375,7 +1400,7 @@ function build() {
     if (part.beads) list.shape = (x, y, z) => .0022 * Math.sin(190 * (x + y));
     skin(list, !part.one, part.h, inner, NAMES.indexOf(part.of));
   }
-  shapes = { body: mesh(body.p, body.i, [3, 3, 1]), inner: mesh(inner.p, inner.i, [3, 3, 1]), tubes: tubes(), nerves: nerve_net() };
+  shapes = { bed: stretcher(), body: mesh(body.p, body.i, [3, 3, 1]), inner: mesh(inner.p, inner.i, [3, 3, 1]), tubes: tubes(), nerves: nerve_net() };
   const c = cover(body, inner); shapes.flesh = c; shapes.fleshVao = gl.createVertexArray(); gl.bindVertexArray(shapes.fleshVao);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, c.look, gl.STATIC_DRAW); for (let i = 0; i < 3; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 36, i * 12); }
   shapes.fates = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, shapes.fates); gl.bufferData(gl.ARRAY_BUFFER, c.count * 12, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 3, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
@@ -1438,7 +1463,7 @@ function start(cells) {
   gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, buffers[0]); gl.bufferData(gl.ARRAY_BUFFER, now.rows, gl.DYNAMIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 28, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, 16);
   gl.bindBuffer(gl.ARRAY_BUFFER, buffers[1]); gl.bufferData(gl.ARRAY_BUFFER, drift, gl.STATIC_DRAW); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
-  Object.assign(state, { mode: "rest", since: 0, forced: -99, held: false, made: 0, goal: 66, rate: 66, asked: {}, blood: 1, wound: null, drip: null, enough: undefined, stopped: {}, machines: {}, waste: 0, bladder: .15, bp: null, tank: false, choke: false, cleared: undefined, tanked: undefined, chase: undefined, meal: undefined, drink: undefined, sweat: undefined, stool: undefined, emptied: undefined, faint: false, help: undefined, treated: undefined, vent: false, narrow: { organ: $("which").value, open: 1 }, level: Object.fromEntries(ORDER.map((k) => [k, .98])) }); $("open").value = 100; aim(false); show_narrow(); stops(); airs(); state.thrust = undefined; tale = ""; packets.length = signals.length = 0; state.iron = state.signal = state.sore = state.felt = state.pulled = undefined; $("log").textContent = ""; pick(null); press("rest");
+  Object.assign(state, { mode: "rest", since: 0, forced: -99, held: false, made: 0, goal: 66, rate: 66, asked: {}, blood: 1, wound: null, drip: null, enough: undefined, stopped: {}, machines: {}, waste: 0, bladder: .15, bp: null, tank: false, choke: false, cleared: undefined, tanked: undefined, chase: undefined, meal: undefined, drink: undefined, sweat: undefined, stool: undefined, emptied: undefined, faint: false, help: undefined, treated: undefined, scene: undefined, nurse: undefined, vent: false, narrow: { organ: $("which").value, open: 1 }, level: Object.fromEntries(ORDER.map((k) => [k, .98])) }); $("open").value = 100; aim(false); show_narrow(); stops(); airs(); state.thrust = undefined; clear_scene(); tale = ""; packets.length = signals.length = 0; state.iron = state.signal = state.sore = state.felt = state.pulled = undefined; $("log").textContent = ""; pick(null); press("rest");
   const retry = () => { if (u !== now || now.ran || ways.length < 2) return false; ways.shift(); start(cells); return true; };
   state.blood = 1 - (PROFILES[who].body?.missing ?? 0);
   for (let me = 0; me < (solo ? 1 : lanes + 1); me++) {
@@ -1489,7 +1514,7 @@ function event(e) {
     if (e.name === "heart") state.rate = 0;
     note(`${ORGANS[e.name].name} crashed: <b>${e.reason}</b>. The doctor got <b>DOWN</b>`, true); if ($("halt").hidden) toggle($("halt")); stops(); return;
   }
-  if (e.is === "doctor") { state.help = { when: clock(), names: e.names }; note("You called the <b>doctor</b>"); return; }
+  if (e.is === "doctor") { state.help = { when: e.at, names: e.names }; open_scene(e); note("You called the <b>doctor</b>"); return; }
   if (e.is === "treated") {
     if (e.how !== "none") delete state.stopped[e.name]; if (e.how === "machine") state.machines[e.name] = true;
     state.treated = { ...e, when: clock() }; state.pulled = { organ: e.name, when: clock() };
@@ -1521,7 +1546,8 @@ function event(e) {
     if (e.leg === "felt") { state.felt = t; note("Brain: <b>pain</b> felt", true); }
     return;
   }
-  if (e.is === "drip") { state.drip = { on: e.on, full: e.full, when: clock() }; note(e.on ? "Marrow: <b>transfusion</b>. Donor cells are coming in" : e.full ? "Marrow: no blood is missing" : `Marrow: ${num.format(e.given)} donor cells came in`); return; }
+  if (e.is === "nurse") { state.nurse = { at: e.at }; note("Marrow to nurse: <b>transfusion</b>, please"); return; }
+  if (e.is === "drip") { if (!e.on && state.nurse) state.nurse.empty = clock(); state.drip = { on: e.on, full: e.full, when: clock() }; note(e.on ? "Marrow: <b>transfusion</b>. Donor cells are coming in" : e.full ? "Marrow: no blood is missing" : `Marrow: ${num.format(e.given)} donor cells came in`); return; }
   if (e.is !== "mail") return;
   const key = e.tag + e.from, t = performance.now();
   if (e.tag === "need_oxygen") state.asked[e.from] = clock();
@@ -1572,12 +1598,12 @@ document.querySelectorAll("[data-do]").forEach((b) => { b.onclick = () => {
   if (what === "empty") layer("kidneys", true); if (what === "empty") mail(["bladder", { tag: "empty" }]);
 }; });
 document.querySelectorAll("[data-stop]").forEach((b) => { b.onclick = () => { if (u?.beats.length) { layer(LAYER[b.dataset.stop] ?? b.dataset.stop, true); mail([b.dataset.stop, { tag: "stop" }]); } }; });
-$("doctor").onclick = () => mail(["doctor", { tag: "help" }]);
+$("doctor").onclick = () => { wake_sound(); $("doctor").disabled = true; mail(["doctor", { tag: "help" }]); };
 /** Which organs can still be stopped, and whether the doctor has something to do. */
 function stops() {
   const down = Object.keys(state.stopped);
   document.querySelectorAll("[data-stop]").forEach((b) => { b.disabled = Boolean(state.stopped[b.dataset.stop] || state.machines[b.dataset.stop]); b.textContent = `${ORGANS[b.dataset.stop].short ?? ORGANS[b.dataset.stop].name}${state.stopped[b.dataset.stop] ? ": stopped" : state.machines[b.dataset.stop] ? ": by machine" : ""}`; });
-  $("doctor").disabled = !down.length; $("stop").classList.toggle("lit", down.length > 0);
+  $("doctor").disabled = !down.length || Boolean(state.scene && clock() < state.scene.at + state.scene.plan.treat - .3); $("stop").classList.toggle("lit", down.length > 0);
 }
 /** The slider: how wide the artery still is, compared with a healthy one. */
 function show_narrow() { const v = Number($("open").value); $("open-is").textContent = v === 100 ? "fully open" : `${v}% of its normal width`; $("open").setAttribute("aria-valuetext", $("open-is").textContent); $("narrow").classList.toggle("lit", v < 100); }
@@ -1753,6 +1779,7 @@ const TALES = {
   scar: ["A scar stays", "Most tissue can grow new cells. The brain and the heart muscle hardly can, so the gray spots stay."],
   low: ["Blood is missing", "Fewer cells carry oxygen, so the heart beats faster to make up for it. The pressure can still be normal, because the vessels squeeze tighter."],
   iron: ["Iron is helping", "The bone marrow now makes full, red cells, and the pale ones are replaced bit by bit. In real life this takes months. Here it takes about a minute."],
+  nurse: ["The nurse brings blood", "The bag hangs on a stand with wheels. She connects it to an arm vein with a thin tube."],
   drip: ["Blood transfusion", "Blood from a donor flows into an arm vein. It fills up the missing cells much faster than the bone marrow can."],
   given: ["The donor blood is in", "More cells carry oxygen again, so the heart can slow down."],
   full: ["No blood is missing", "This body has all the blood it needs, so a transfusion would not help."],
@@ -1787,6 +1814,11 @@ const HALTS = {
   "stop brain": ["The brain has stopped", "Breathing stops as well, because every breath is an order from the brain. The heart makes its own beat and goes on until its oxygen runs out."],
   "stop kidneys": ["The kidneys have stopped", "Nobody cleans the blood now. Watch the yellow-green dots of waste pile up. At first nothing seems wrong. In real life this takes days."],
   "stop waste": ["Waste makes the heart weak", "Each beat pushes less blood, so the organs slowly get less oxygen. The kidneys also no longer ask the marrow for new blood cells."],
+  "call run": ["Help is coming", "The doctor rushes in. The heart only quivers, and no blood moves. Every second counts now, most of all for the brain."],
+  "call press": ["Pressing on the chest", "Each push squeezes a little blood out of the heart. Watch the cells move. That keeps some oxygen going to the brain."],
+  "call clear": ["Stand clear!", "The machine is charged. Nobody may touch the body now, because the shock could hit them too."],
+  "call shock": ["Shock!", "For a moment, electricity stops everything the heart is doing. The hope is that its own beat takes over again."],
+  "call pads": ["Getting the shock ready", "Two sticky pads go on the chest, one on each side of the heart. The machine charges up."],
   "call heart": ["The doctor is here", "Helpers press on the chest and breathe for the person. Then comes an electric shock."],
   "call lungs": ["The doctor is here", "A tube goes into the windpipe, and a machine will push air into the lungs."],
   "call kidneys": ["The doctor is here", "The blood will be led through a machine that cleans it. This is called dialysis."],
@@ -1808,7 +1840,8 @@ const NARROW = {
 function special(t) {
   const w = state.wound, d = state.drip, n = state.narrow;
   const down = state.stopped, cure = state.treated, call = state.help;
-  if (call && t - call.when < 2 && Object.keys(down).length) return `call ${down.heart ? "heart" : down.lungs ? "lungs" : down.kidneys ? "kidneys" : "brain"}`;
+  if (state.scene?.heart && down.heart && t - state.scene.at < 10.2) return scene_says(t - state.scene.at);
+  if (call && t - call.when < 4.8 && Object.keys(down).length) return `call ${down.heart ? "heart" : down.lungs ? "lungs" : down.kidneys ? "kidneys" : "brain"}`;
   if (cure && t - cure.when < 14 && !down.heart) return `cure ${cure.name}`;
   if (state.choke && !down.heart) return state.faint ? "air faint" : t - (state.thrust ?? -99) < 3 ? "air help" : "air choke";
   if (t - (state.cleared ?? -99) < 9 && !down.heart) return "air clear";
@@ -1817,6 +1850,7 @@ function special(t) {
   const g = state.signal; if (g && t - g.when < (g.leg === "felt" ? 6 : 4) && w?.phase !== "bleeding") return g.leg === "felt" ? "felt" : (g.leg === "in" ? "fire" : g.limb ? "reflex" : "fire");
   if (aiming) return aiming === "pain" ? "aimpain" : "aim";
   if (t - (state.enough ?? -99) < 7) return "enough";
+  if (state.nurse && !d?.on && t - state.nurse.at < 3) return "nurse";
   if (d?.on) return "drip"; if (d && t - d.when < 8) return d.full ? "full" : "given";
   if (w?.phase === "bleeding") return "bleed"; if (w?.phase === "healing") return w.scars ? "scar" : "mend";
   if (w?.phase === "healed" && t - w.when < 9) return w.scars ? "scar" : "healed";
@@ -1921,7 +1955,7 @@ function card() {
 }
 
 // ==== Camera ====
-const cam = { yaw: -.32, pitch: .06, want: 1, zoom: 1, focus: [0, .9, 0], swing: 0 };
+const cam = { tilt: .06, yaw: -.32, pitch: .06, want: 1, zoom: 1, focus: [0, .9, 0], swing: 0 };
 let view = { cx: innerWidth / 2, cy: innerHeight / 2, k: 400 };
 /** The free space between the panels, where the body goes. */
 function room() {
@@ -1931,7 +1965,8 @@ function room() {
   else { l = document.querySelector(".left").getBoundingClientRect().right; r = document.querySelector(".right").getBoundingClientRect().left; const c = (l + r) / 2, half = (r - l) / 2 + 40; l = c - half; r = c + half; }
   return { cx: (l + r) / 2, cy: (t + b) / 2, k: Math.max(60, Math.min((b - t) / 1.86, (r - l) / .9)) };
 }
-function spin(p) { let [x, y, z] = p, c = Math.cos(cam.turn), s = Math.sin(cam.turn); [x, z] = [c * x + s * z, c * z - s * x]; c = Math.cos(cam.pitch); s = Math.sin(cam.pitch); return [x, c * y - s * z, c * z + s * y]; }
+function spin(p) { return look(by3(stage.L, p)); }
+function look(p) { let [x, y, z] = p, c = Math.cos(cam.turn), s = Math.sin(cam.turn); [x, z] = [c * x + s * z, c * z - s * x]; c = Math.cos(cam.tilt); s = Math.sin(cam.tilt); return [x, c * y - s * z, c * z + s * y]; }
 function project(p) { const [x, y, z] = spin(p.map((v, i) => v - cam.focus[i])), w = Math.max(.08, 1 - z * .2), k = view.k * cam.zoom / w; return [view.cx + x * k, view.cy - y * k, w]; }
 /** Where a cell is, worked out just like the graphics chip does it. */
 function spot_of(id, t, reached) {
@@ -1983,7 +2018,8 @@ function frames(W, H) {
 }
 function use(prog, set) {
   gl.useProgram(prog.p); const at = prog.at;
-  if (at.focus) { gl.uniform3fv(at.focus, cam.focus); gl.uniform2f(at.turn, cam.turn, cam.pitch); gl.uniform2f(at.scale, 2 * view.k * cam.zoom / innerWidth, 2 * view.k * cam.zoom / innerHeight); }
+  const who = figure ?? stage.patient; if (at.lay) gl.uniformMatrix3fv(at.lay, false, who.L); if (at.jolt) gl.uniform3fv(at.jolt, who.jolt); if (at.coat) { gl.uniform4fv(at.coat, who.coat); gl.uniform1f(at.zap, who.zap); }
+  const arms = who.arms; if (at.focus) { gl.uniform3fv(at.focus, who.focus ?? cam.focus); gl.uniform2f(at.turn, cam.turn, cam.tilt); gl.uniform2f(at.scale, 2 * view.k * cam.zoom / innerWidth, 2 * view.k * cam.zoom / innerHeight); }
   if (at.armOn) { gl.uniform1fv(at.armOn, arms.map((a) => a.on ? 1 : 0)); gl.uniformMatrix3fv(at.armU, false, arms.flatMap((a) => a.U)); gl.uniformMatrix3fv(at.armF, false, arms.flatMap((a) => a.F)); gl.uniform3fv(at.armE, arms.flatMap((a) => a.E)); }
   if (at.shift) gl.uniform2f(at.shift, 2 * view.cx / innerWidth - 1, 1 - 2 * view.cy / innerHeight);
   for (const k in set) if (at[k]) { const v = set[k]; if (typeof v === "number") gl.uniform1f(at[k], v); else if (v.length === 2) gl.uniform2fv(at[k], v); else gl["uniform" + v.n + "fv"](at[k], v.v); }
@@ -2031,7 +2067,7 @@ function turn(a, b) {
 function reach(arm, goal, dt) {
   const to = goal ?? HAND, ease = calm ? 1 : 1 - Math.exp(-dt * (goal ? 11 : 5)); arm.hand = arm.hand.map((v, i) => mix(v, to[i], ease));
   const off = size_of(less(arm.hand, HAND)); arm.on = off > .004; if (!arm.on) return;
-  const f = clamp(off / .75), aim = [arm.hand[0] + .05 * f * (1 - f), arm.hand[1], arm.hand[2] + .45 * f * (1 - f)];   // the hand swings forward on its way up
+  const f = arm.straight ? 1 : clamp(off / .75), aim = [arm.hand[0] + .05 * f * (1 - f), arm.hand[1], arm.hand[2] + .45 * f * (1 - f)];   // the hand swings forward on its way up
   const a = size_of(less(ELBOW, SHOULDER)), b = size_of(less(HAND, ELBOW)); let d = less(aim, SHOULDER), n = clamp(size_of(d), Math.abs(a - b) + .02, a + b - .0005); d = unit(d);
   const along = (a * a + n * n - b * b) / (2 * n), out = Math.sqrt(Math.max(0, a * a - along * along)); let pole = [.75, -.6, -.28]; const dot = pole[0] * d[0] + pole[1] * d[1] + pole[2] * d[2]; pole = unit(pole.map((v, i) => v - dot * d[i]));
   const rest = unit(less(less(ELBOW, SHOULDER), [0, 0, 0])); arm.E = SHOULDER.map((v, i) => v + d[i] * along + pole[i] * out);
@@ -2047,12 +2083,171 @@ function bent(p) {
 const PLATE = [.43, 1.2, .2], BITE = 1.1, bite_from = (i) => [PLATE[0] + (i - 2) * .022, PLATE[1] + .025, PLATE[2]], NEAR_MOUTH = [.035, 1.6, .135];
 /** What the hands are doing right now: eating, drinking, or grabbing the throat. */
 function hands_want(t) {
+  { const z = stage.patient.zap; if (z > .15) return [[.46, .86, .06 + .16 * z], [.46, .86, .06 + .16 * z]]; }
   if (state.choke && !state.faint) { const w = Math.sin(t * 17) * .006; return [[.045 + w, 1.485, .085], [.045 - w, 1.475, .09]]; }
   for (const m of u.meals) { const x = t - m.at;
     if (m.water && x < 4.3) return [[.105, 1.585, .15], null];
     if (!m.water && x < .5 + 5 * BITE - .3) { const i = clamp(Math.floor((x + .15 - .5) / BITE + 0), 0, 4), k = (x + .15 - .5) / BITE - i; return [k > .28 && k < .8 ? NEAR_MOUTH : bite_from(k >= .8 ? Math.min(4, i + 1) : i), null]; } }
   return [null, null];
 }
+// ==== The emergency: the person lies down, a team runs in, and the heart gets a shock ====
+const by3 = (m, x) => [0, 1, 2].map((j) => m[j] * x[0] + m[3 + j] * x[1] + m[6 + j] * x[2]), back3 = (m, x) => [0, 1, 2].map((j) => m[3 * j] * x[0] + m[3 * j + 1] * x[1] + m[3 * j + 2] * x[2]);
+const plus = (a, b) => a.map((v, i) => v + b[i]), new_arms = () => [0, 1].map(() => ({ hand: [...HAND], on: false, U: ONE, F: ONE, E: ELBOW, straight: true }));
+const MIDDLE = [0, .9, 0], NONE = [0, 0, 0, 0], AWAY = 3.6;
+const stage = { k: 0, bed: 0, lift: 0, near: 1, aim: null, L: ONE, mid: MIDDLE, last: 0, was: -1, shook: 0,
+  patient: { L: ONE, arms, jolt: [0, 0, 0], coat: NONE, zap: 0 },
+  crew: [{ name: "doctor", side: 1, coat: [.35, 1, .78, 1] }].map((c) => ({ ...c, x: c.side * AWAY, z: -.5, yaw: 0, step: 0, lean: 0, L: ONE, pos: [0, 0, 0], arms: new_arms(), jolt: [0, 0, 0], zap: 0 })) };
+let figure = null;
+const carer = { name: "nurse", coat: [1, .72, .38, 1], off: -3.2, here: false, yaw: 1.4, step: 0, L: ONE, pos: [0, 0, 0], arms: new_arms(), jolt: [0, 0, 0], zap: 0 }, STAND = [-.4, 0, .1];
+/** The nurse rolls the blood in, connects it, waits, and rolls the empty bag out again. */
+function carry(t, go) {
+  const n = state.nurse, c = carer, stay = n && !(n.empty && t > n.empty + 1.6), left = (stay ? 0 : -3.2) - c.off, move = clamp(left, -go * 2.3, go * 2.3), walks = go > 0 && Math.abs(move) > go * .5;
+  c.off += move; c.step += Math.abs(move) * 6.2; c.here = Boolean(n) && c.off > -3.1 && stage.k < .05; if (n && !stay && c.off < -3.1) state.nurse = undefined; if (!c.here) return;
+  c.yaw = mix(c.yaw, walks ? Math.sign(left) * 1.4 : .8, 1 - Math.exp(-go * 9)); const cy = Math.cos(c.yaw), sy = Math.sin(c.yaw); c.L = [cy, 0, -sy, 0, 1, 0, sy, 0, cy];
+  c.pos = [-.75 + c.off, walks ? .025 * Math.abs(Math.sin(c.step)) : 0, -.02]; c.jolt = [walks ? Math.sin(c.step) * .75 : 0, 0, 0]; c.focus = back3(c.L, less(in_room(cam.focus), c.pos));
+  const to = (p) => back3(c.L, less(p, c.pos)), pole = to([STAND[0] - .07 + c.off, 1.2, STAND[2]]), busy = !walks && stay && !state.drip?.on && !n.empty, arm = to(in_room([-.31, 1.12, .05]));
+  const near = pole[0] > 0 ? 0 : 1, want = [null, null]; want[near] = [Math.abs(pole[0]), pole[1], pole[2]]; if (busy) want[1 - near] = [(near ? 1 : -1) * arm[0], arm[1], arm[2]]; else if (walks) want[1 - near] = [.27, 1.05, .12 + Math.sin(c.step) * .16];
+  c.arms.forEach((a, i) => reach(a, want[i], go));
+}
+/** The stand with wheels that the bag hangs on. */
+function stand(x, top, k) {
+  const at = (dx, y, dz = 0) => place([STAND[0] - .07 + carer.off + dx, y, STAND[2] + dz]), foot = at(0, .05), head = at(0, 1.76); pen.strokeStyle = "#cfdcffa0"; pen.lineCap = "round"; pen.lineWidth = Math.max(2, 9 * k);
+  pen.beginPath(); pen.moveTo(foot[0], foot[1]); pen.lineTo(head[0], head[1]); pen.lineTo(x, head[1]); pen.lineTo(x, top); pen.stroke(); pen.lineWidth = Math.max(1.5, 7 * k); for (const [a, b] of [[.13, .06], [-.13, .06], [0, -.14]]) { const e = at(a, .02, b); pen.beginPath(); pen.moveTo(foot[0], foot[1]); pen.lineTo(e[0], e[1]); pen.stroke(); pen.beginPath(); pen.arc(e[0], e[1], Math.max(2, 9 * k), 0, 7); pen.stroke(); }
+}
+function clear_scene() { state.scene = undefined; carer.off = -3.2; carer.here = false; Object.assign(stage, { k: 0, bed: 0, lift: 0, near: 1, aim: null, L: ONE, mid: MIDDLE, was: -1, last: 0 }); Object.assign(stage.patient, { L: ONE, jolt: [0, 0, 0], zap: 0 }); for (const c of stage.crew) { c.x = c.side * AWAY; c.z = -.5; c.lean = 0; } }
+function open_scene(e) {
+  state.scene = { at: e.at, plan: e.plan, names: e.names, heart: e.names.includes("heart") }; stage.was = -1;
+  layer("skin", true); if (state.scene.heart) for (const k of ["heart", "blood"]) layer(k, true); pick(null); follow = false; cam.want = 1; stops();
+}
+/** What the caption says while the team works on the heart. */
+function scene_says(x) { return x < 2.3 ? "call run" : x < 5.7 ? "call press" : x < 7.5 ? "call pads" : x < 8.6 ? "call clear" : "call shock"; }
+/** The turn from standing (0) to lying on the back with the head to the left (1). */
+function lying(k) { const a = k * Math.PI * 2 / 3, c = Math.cos(a), s = Math.sin(a) / Math.sqrt(3), d = (1 - c) / 3, x = -1, y = 1, z = 1; return [c + d, d * x * y + s * z, d * x * z - s * y, d * x * y - s * z, c + d, d * y * z + s * x, d * x * z + s * y, d * y * z - s * x, c + d]; }
+/** From a point of the body to a point of the room, and from the room to the screen. */
+const in_room = (p) => plus(by3(stage.L, less(p, MIDDLE)), stage.mid);
+function place(p) { const [x, y, z] = look(less(p, in_room(cam.focus))), w = Math.max(.08, 1 - z * .2), k = view.k * cam.zoom / w; return [view.cx + x * k, view.cy - y * k, w]; }
+const glide = (v, to, most) => v + clamp(to - v, -most, most);
+/** Runs once for every picture: who stands where, and what the camera looks at. */
+function direct(t, dt) {
+  const s = state.scene, down = state.stopped, x = s ? t - s.at : -1, go = clamp(t - stage.last, 0, .1), plan = s?.plan; stage.last = t; carry(t, go);
+  const done = s && x > plan.treat + (s.heart ? 8 : 9), gone = done && !(s.heart && down.heart), up = gone && !state.vent && !down.lungs && !down.brain, fell = state.faint && (down.heart || down.lungs || down.brain);
+  const lie = (s && x > .3 && !up) || fell;
+  if (lie && !stage.k) stage.from = [cam.yaw, cam.pitch];
+  stage.k = clamp(stage.k + (lie ? 1 : -1) * go / 1.25); stage.bed = glide(stage.bed, s && !up ? 1 : 0, go / 1.1); stage.lift = glide(stage.lift, stage.bed > .55 ? 1 : 0, go / .7);
+  const e = smooth(0, 1, stage.k); stage.L = lying(e); stage.mid = [0, mix(.9, mix(.13, .73, smooth(0, 1, stage.lift)), e), 0];
+  // The camera
+  if (stage.k) { const [yaw, pitch] = stage.from ?? [cam.yaw, cam.pitch]; cam.turn = mix(cam.turn, .12 + Math.sin(cam.swing) * .13 + cam.yaw - yaw, e); cam.tilt = mix(cam.tilt, clamp(.36 + cam.pitch - pitch, -.2, 1.2), e); }
+  const since = (list, y = x) => { let d = 99; for (const p of list) if (y >= p) d = y - p; return d; };
+  const shock = s ? since(plan.shocks) : 99, soon = s ? Math.min(...plan.shocks.map((p) => p - x).filter((v) => v > 0), 99) : 99, clear = soon < 1.05 || shock < .5, tense = soon < 1.9 || shock < 1;
+  stage.near = stage.k < .5 ? 1 : tense ? 1.12 : .92; stage.aim = e > .02 ? [0, tense ? .98 : .9, stage.lift * (tense ? .32 : .26)] : null;
+  // The person
+  const pushed = s ? since(plan.press) : 99, deep = pushed < .5 ? Math.sin(pushed / .5 * Math.PI) ** 1.5 : 0, me = stage.patient;
+  me.L = stage.L; me.zap = shock < 1.2 ? Math.exp(-shock * 3.2) * (calm ? .4 : 1) : 0;
+  me.jolt = [0, .062 * deep, calm ? 0 : shock < .55 ? .15 * Math.sin(shock / .55 * Math.PI) : shock < .85 ? .025 * Math.sin((shock - .55) / .3 * Math.PI) : 0];
+  stage.shook = calm || shock > .7 ? 0 : Math.exp(-shock * 6) * 11; view.cx += stage.shook * Math.sin(t * 71); view.cy += stage.shook * .7 * Math.sin(t * 57);
+  // The team
+  const pads = s?.heart, mouth = s && !pads && !(s.names.length === 1 && s.names[0] === "kidneys");
+  for (const c of stage.crew) {
+    const doc = c.name === "doctor", here = s && !gone && x > (doc ? .55 : .3), spot = pads ? -.4 : mouth ? -.62 : -.02;
+    const goal = here ? spot : c.side * AWAY, left = goal - c.x, move = clamp(left, -go * 2.5, go * 2.5), fast = go ? Math.abs(move) / (go * 2.5) : 0; c.x += move; c.step += Math.abs(move) * 6.2;
+    const face = Math.abs(left) > .05 ? Math.sign(left) * 1.45 : 0; c.yaw = mix(c.yaw, face, 1 - Math.exp(-go * 11)); c.z = mix(c.z, here && Math.abs(left) < .6 && !clear ? -.43 : -.72, 1 - Math.exp(-go * 9));
+    const press = pads && here && Math.abs(left) < .05 && plan.press.some((p) => x > p - .45 && x < p + .6) && !clear, still = here && Math.abs(left) < .05;
+    c.lean = mix(c.lean, press ? .36 + .07 * deep : fast > .5 ? .2 : still && !clear && x < plan.treat + 1 ? .14 : 0, 1 - Math.exp(-go * 10));
+    const cy = Math.cos(c.yaw), sy = Math.sin(c.yaw), cl = Math.cos(c.lean), sl = Math.sin(c.lean); c.L = [cy, 0, -sy, sy * sl, cl, cy * sl, sy * cl, -sl, cy * cl];
+    c.up = mix(c.up ?? 0, pads && here && Math.abs(left) < .3 && !clear && x < plan.treat ? .15 : 0, 1 - Math.exp(-go * 9)); c.pos = [c.x, c.up + (fast > .5 ? .035 * Math.abs(Math.sin(c.step)) : 0), c.z]; c.jolt = [fast > .3 ? Math.sin(c.step) * 1.05 : 0, 0, 0]; c.focus = back3(c.L, less(in_room(cam.focus), c.pos)); c.here = Math.abs(c.x) < 2.4;
+    const to = (body) => back3(c.L, less(in_room(body), c.pos)); let want = [null, null];
+    if (fast > .3) { const w = Math.sin(c.step) * .2; want = [[.27, 1.12, .2 - w], [.27, 1.12, .2 + w]]; }
+    else if (still && clear) want = [[.36, 1.5, .2], [.36, 1.5, .2]];
+    else if (press) want = [to([.02, 1.29, .135 - .05 * deep]), to([-.01, 1.31, .15 - .05 * deep])];
+    else if (still && pads && x < plan.shocks[0]) want = [to([.13, 1.17, .1]), to([-.07, 1.38, .12])];
+    else if (still && mouth && doc && x < plan.treat + 2) want = [to([.05, 1.61, .13]), to([-.05, 1.6, .13])];
+    else if (still && !pads && !mouth && doc && x < plan.treat + 2) want = [to([.35, .92, .07]), to([.33, .98, .07])];
+    c.arms.forEach((a, i) => { let g = want[i]; if (g && i && !(Math.abs(g[0]) > .14 && (clear || fast > .3 || g[0] === .2))) g = [-g[0], g[1], g[2]]; reach(a, g, go); });
+  }
+  if (s) sounds(x, stage.was, plan, soon); if (s) stage.was = x;
+}
+/** A box with round edges. */
+function crate(out, c, h, r) {
+  const base = out.p.length / 7, m = 24, n = 14;
+  for (let j = 0; j < n; j++) for (let i = 0; i < m; i++) { const a = (i + .5) / m * Math.PI * 2, b = (j + .02 + .96 * j / (n - 1) * 0 + .48) / n * Math.PI - Math.PI / 2, v = [Math.cos(a) * Math.cos(b), Math.sin(b), Math.sin(a) * Math.cos(b)]; out.p.push(...c.map((o, q) => o + Math.sign(v[q]) * (h[q] - r) + v[q] * r), ...v, 0); }
+  for (let j = 0; j < n - 1; j++) for (let i = 0; i < m; i++) { const a = base + j * m + i, b = base + j * m + (i + 1) % m; out.i.push(a, b, a + m, b, b + m, a + m); }
+}
+function stretcher() {
+  const o = { p: [], i: [] }; crate(o, [0, .725, 0], [1.02, .07, .34], .045); crate(o, [-.87, .81, 0], [.13, .035, .2], .034); crate(o, [0, .59, 0], [.98, .018, .3], .016); crate(o, [0, .36, 0], [.8, .016, .24], .015);
+  for (const x of [-.78, .78]) for (const z of [-.24, .24]) { crate(o, [x, .4, z], [.018, .19, .018], .016); crate(o, [x, .215, z], [.045, .045, .02], .019); }
+  for (const z of [-.36, .36]) { crate(o, [.1, .9, z], [.42, .012, .012], .011); for (const x of [-.3, .5]) crate(o, [x, .84, z], [.01, .07, .01], .009); }
+  crate(o, [-.4, .245, -.5], [.2, .07, .13], .02);   // a step for the one who presses
+  return mesh(o.p, o.i, [3, 3, 1]);
+}
+const bed_at = () => (1 - smooth(0, 1, stage.bed)) * 3.4;
+function team_picture(show) {
+  if (stage.bed > .01) { figure = { L: ONE, arms: arms.map(() => ({ on: false, U: ONE, F: ONE, E: ELBOW })), jolt: [0, 0, 0], coat: [.34, .44, .7, .85], zap: 0, focus: less(in_room(cam.focus), [bed_at(), -.17, 0]) }; use(P.body, { dry: 0 }); show(shapes.bed); }
+  for (const c of [...stage.crew, carer]) if (c.here) { figure = c; use(P.body, { dry: 0 }); show(shapes.body); }
+  figure = null;
+}
+/** Who is who, above the heads. */
+function names() {
+  for (const c of [...stage.crew, carer]) if (c.here) { const [a, b] = place(plus(by3(c.L, [0, 1.9, 0]), c.pos)); pen.font = "600 13px Sora,system-ui,sans-serif"; pen.fillStyle = `rgb(${c.coat.slice(0, 3).map((v) => Math.round(150 + 105 * v)).join()})`; pen.fillText(c.name, a - pen.measureText(c.name).width / 2, Math.max(16, b)); }
+}
+const PADS = [[-.075, 1.375, .1], [.135, 1.17, .075]];
+/** What the heart's electricity looks like on the machine, at some moment. */
+function ecg(t) {
+  const s = state.scene; if (!s) return 0; const x = t - s.at;
+  if (s.heart && x < s.plan.treat) { for (const p of s.plan.shocks) { const d = x - p; if (d >= 0 && d < .16) return d < .08 ? 1.5 : -1.1; if (d >= 0 && d < 9) return 0; } return .42 * Math.sin(t * 29 + 2.2 * Math.sin(t * 3.3)) * (.65 + .35 * Math.sin(t * 5.1)) + .2 * Math.sin(t * 43 + 1); }
+  let y = 0; for (const b of waves) { const d = t - b; if (pressed.has(b) || d < -.2 || d > .7) continue; y += .13 * Math.exp(-(((d + .1) / .03) ** 2)) + 1.15 * Math.exp(-(((d - .02) / .014) ** 2)) - .28 * Math.exp(-(((d - .055) / .014) ** 2)) + .24 * Math.exp(-(((d - .27) / .05) ** 2)); } return y;
+}
+/** Everything flat around the scene: floor, machine, wires, lightning and big words. */
+function scenery(t) {
+  const s = state.scene, x = s ? t - s.at : -1, W = innerWidth, H = innerHeight, line = (pts, color, w) => { pen.strokeStyle = color; pen.lineWidth = w; pen.lineCap = pen.lineJoin = "round"; pen.beginPath(); for (const p of pts) pen.lineTo(p[0], p[1]); pen.stroke(); };
+  if (state.stopped.heart) { const g = pen.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .42, W / 2, H / 2, Math.max(W, H) * .62); g.addColorStop(0, "transparent"); g.addColorStop(1, `rgba(255,40,40,${calm ? .14 : .11 + .1 * Math.sin(t * 4.2)})`); pen.fillStyle = g; pen.fillRect(0, 0, W, H); }
+  if (stage.k > .01) { pen.globalAlpha = smooth(.3, 1, stage.k); for (const [r, c] of [[1.25, "#7fa0ff2e"], [1.6, "#7fa0ff18"]]) { const ring = []; for (let i = 0; i <= 60; i++) { const a = i / 60 * Math.PI * 2; ring.push(place([Math.cos(a) * r, 0, Math.sin(a) * r * .62])); } line(ring, c, 1.5); } pen.globalAlpha = 1; }
+  names(); if (!s || stage.bed < .02) return;
+  const heart = s.heart, off = bed_at(), k = view.k * cam.zoom * .001, spot = place([1.02 + off, 1.3, -.34]), foot = place([1.02 + off, 0, -.34]), w = Math.max(118, 440 * k), h = w * .68, my = spot[1], mx = off > .5 || W <= 760 ? spot[0] : Math.min(spot[0], document.querySelector(".right").getBoundingClientRect().left - w / 2 - 14), kidney = s.names.length === 1 && s.names[0] === "kidneys", treat = s.plan.treat;
+  line([[mx, my + h / 2], foot], "#8fa6e066", 4); pen.fillStyle = "#070a16f2"; pen.strokeStyle = "#a9bcf5b0"; pen.lineWidth = 1.5; pen.beginPath(); pen.roundRect(mx - w / 2, my - h / 2, w, h, 9); pen.fill(); pen.stroke();
+  const say = (text, y, color, size = 12) => { pen.fillStyle = color; pen.font = `600 ${size}px Sora,system-ui,sans-serif`; pen.fillText(text, mx - w / 2 + 9, y); };
+  // its screen
+  const on = heart && x > 5.9, wave = [], lo = my - h * .02; if (on || !heart && x > treat) for (let i = 0; i <= 90; i++) { const at = t - (1 - i / 90) * 2.6; wave.push([mx - w / 2 + 7 + i / 90 * (w - 14), lo - (heart ? ecg(at) * h * .17 : kidney ? Math.sin(at * 5) * h * .06 : Math.max(0, Math.sin(at * 1.7)) ** .5 * h * .22)]); }
+  if (wave.length) line(wave, heart && state.stopped.heart ? "#ff6a58" : "#6ff0b4", 2);
+  if (heart) {
+    const next = s.plan.shocks.find((p) => p > x), since = Math.min(...s.plan.shocks.map((p) => x - p).filter((d) => d >= 0), 99), full = next === undefined ? 0 : clamp((x - next + 2.5) / 1.35);
+    say(!on ? "Defibrillator" : !state.stopped.heart ? "Heartbeat is back" : since < .9 ? "Shock given" : "No heartbeat", my - h / 2 + 18, state.stopped.heart ? "#ffb4a8" : "#8ff5c6");
+    if (state.stopped.heart && full > 0) { pen.fillStyle = "#ffffff1c"; pen.fillRect(mx - w / 2 + 9, my + h / 2 - 13, w - 18, 5); pen.fillStyle = "#ffd98a"; pen.fillRect(mx - w / 2 + 9, my + h / 2 - 13, (w - 18) * full, 5); say(full < 1 ? `Charging: ${Math.round(200 * full)} J` : "Ready: 200 J", my + h / 2 - 19, "#ffd98a"); }
+    else if (!state.stopped.heart && state.rate) say(`${Math.round(state.rate)} beats a minute`, my + h / 2 - 11, "#8ff5c6");
+  } else say(kidney ? "Dialysis" : "Ventilator", my - h / 2 + 18, "#dfe6ff");
+  // its wires or tubes
+  const hang = (a, b, color, wide, drop) => { pen.strokeStyle = color; pen.lineWidth = wide; pen.beginPath(); pen.moveTo(...a); pen.bezierCurveTo(a[0], a[1] + drop, b[0] + (a[0] - b[0]) * .3, b[1] - drop * .4, b[0], b[1]); pen.stroke(); }, port = [mx - w * .3, my + h / 2];
+  if (heart && x > 5.8) PADS.forEach((p, i) => { const q = p.slice(); q[2] += stage.patient.jolt[2] * .9; const [a, b] = project(q), grow = clamp((x - 5.8 - i * .35) / .25); if (!grow || (x > treat + 9)) return; hang(port, [a, b], "#ffd98a90", 1.6, 46 * k * 3); pen.save(); pen.translate(a, b); pen.scale(grow, grow * .62); pen.fillStyle = "#fff4d6e6"; pen.beginPath(); pen.roundRect(-34 * k * 1.5, -26 * k * 1.5, 68 * k * 1.5, 52 * k * 1.5, 12 * k); pen.fill(); pen.restore(); });
+  if (!heart && x > 3.4) { const grow = clamp((x - 3.4) / .8); pen.globalAlpha = grow; if (kidney) { hang(port, project([.35, .93, .06]).slice(0, 2), "#e4434a", 3.5, 60); hang([port[0] + 16, port[1]], project([.335, .985, .05]).slice(0, 2), "#ff8d7a", 3.5, 74); } else hang(port, project(MOUTH).slice(0, 2), "#a8d8ff", 5, 30); pen.globalAlpha = 1; }
+  if (!heart) return;
+  // lightning
+  const d = Math.min(...s.plan.shocks.map((p) => x - p).filter((v) => v >= 0), 99);
+  if (d < .75) {
+    const [a, b] = PADS.map((p) => project([p[0], p[1], p[2] + stage.patient.jolt[2] * .9])), mid = project([.02, 1.25, .05 + stage.patient.jolt[2] * .9]), fade = 1 - d / .75, tick = calm ? 1 : Math.floor(d * 14); let seed = tick * 97 + 13; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647 - .5;
+    pen.save(); pen.globalCompositeOperation = "lighter"; pen.shadowColor = "#7cc8ff"; pen.shadowBlur = 22;
+    for (let n = 0; n < 6; n++) { const pts = [], wide = (n < 3 ? 46 : 100) * k * 2; for (let i = 0; i <= 14; i++) { const q = i / 14, u1 = (1 - q) ** 2, u2 = 2 * q * (1 - q), u3 = q * q, r = Math.sin(q * Math.PI) * wide; pts.push([u1 * a[0] + u2 * mid[0] + u3 * b[0] + rnd() * r, u1 * a[1] + u2 * mid[1] + u3 * b[1] + rnd() * r]); } pen.globalAlpha = fade * (n < 3 ? 1 : .5); line(pts, n < 3 ? "#eaf7ff" : "#8fd0ff", n < 3 ? 2.6 : 1.3); }
+    pen.restore(); pen.globalAlpha = 1;
+    const g = pen.createRadialGradient(mid[0], mid[1], 0, mid[0], mid[1], 620 * k * (1 + d)); g.addColorStop(0, `rgba(190,228,255,${.75 * fade ** 2})`); g.addColorStop(1, "transparent"); pen.fillStyle = g; pen.fillRect(0, 0, W, H);
+    if (!calm) { pen.fillStyle = `rgba(214,236,255,${.42 * Math.exp(-d * 8)})`; pen.fillRect(0, 0, W, H); }
+    pen.strokeStyle = `rgba(170,220,255,${fade})`; pen.lineWidth = 5 * fade; pen.beginPath(); pen.ellipse(mid[0], mid[1], 1500 * k * d, 700 * k * d, 0, 0, 7); pen.stroke();
+  }
+  const soon = Math.min(...s.plan.shocks.map((p) => p - x).filter((v) => v > 0), 99), back = x - treat, word = soon < 1.05 ? ["Stand clear!", "#ffd98a", 1] : d < .7 ? ["Shock", "#eaf7ff", 1 - d / .8] : back > .1 && back < 2.6 ? ["The heart beats again", "#8ff5c6", Math.min(1, (2.6 - back) * 2)] : null;
+  if (word) { const size = Math.min(54, W * .042); pen.globalAlpha = word[2]; pen.font = `700 ${size}px Sora,system-ui,sans-serif`; pen.fillStyle = word[1]; pen.shadowColor = "#000"; pen.shadowBlur = 18; pen.fillText(word[0], view.cx - pen.measureText(word[0]).width / 2, 26 + size); pen.shadowBlur = 0; pen.globalAlpha = 1; }
+}
+// The sounds are made here, there are no files.
+let speaker = null;
+function wake_sound() { try { speaker ??= new (window.AudioContext ?? window.webkitAudioContext)(); speaker.resume(); } catch { /* no sound here */ } }
+const loud = () => speaker && $("sound").getAttribute("aria-pressed") === "true";
+function beep(from, long, vol, shape = "sine", to = from) {
+  if (!loud()) return; const o = speaker.createOscillator(), g = speaker.createGain(), n = speaker.currentTime; o.type = shape; o.frequency.setValueAtTime(from, n); o.frequency.exponentialRampToValueAtTime(to, n + long);
+  g.gain.setValueAtTime(.0001, n); g.gain.exponentialRampToValueAtTime(vol, n + .012); g.gain.setValueAtTime(vol, n + long * .7); g.gain.exponentialRampToValueAtTime(.0001, n + long + .03); o.connect(g).connect(speaker.destination); o.start(n); o.stop(n + long + .06);
+}
+function sounds(x, was, plan, soon) {
+  const hit = (p) => was < p && x >= p, slow = u.pace.rate;
+  for (const p of plan.press) if (hit(p)) beep(120, .1, .16, "sine", 60);
+  for (const p of plan.shocks) { if (hit(p - 2.5)) beep(320, 1.35 / slow, .035, "triangle", 1500); if (hit(p - 1.05)) { beep(1500, .9 / slow, .03, "square"); } if (hit(p)) { beep(170, .4, .5, "sine", 34); beep(2400, .09, .09, "sawtooth", 200); } }
+  if (state.stopped.heart && soon > 2.5 && Math.floor(x / .8) !== Math.floor(was / .8)) beep(Math.floor(x / .8) % 2 ? 620 : 780, .16, .05, "square");
+}
+$("sound").onclick = () => { const on = $("sound").getAttribute("aria-pressed") !== "true"; $("sound").setAttribute("aria-pressed", String(on)); $("sound").textContent = on ? "Sound: on" : "Sound: off"; if (on) wake_sound(); };
 const COLD = [.34, .33, .62];
 function draw(ms) {
   requestAnimationFrame(draw);
@@ -2070,11 +2265,11 @@ function draw(ms) {
   // Camera
   const goal = room(), ease = calm ? 1 : 1 - Math.exp(-dt * 5); if (!view.set) view = { ...goal, set: true }; for (const k of ["cx", "cy", "k"]) view[k] = mix(view[k], goal[k], ease);
   if ($("sway").checked && !calm && !hands.size && !aiming && !(follow && is_wound(picked))) cam.swing += dt * .22;
-  cam.turn = cam.yaw + Math.sin(cam.swing) * .55;
+  cam.turn = cam.yaw + Math.sin(cam.swing) * .55; cam.tilt = cam.pitch; direct(t, dt);
   const target = !follow || picked === null ? null : typeof picked === "number" ? spot_of(picked, t, reached) : is_flesh(picked) ? [...shapes.flesh.look.subarray(flesh_no(picked) * 9, flesh_no(picked) * 9 + 3)] : is_wound(picked) ? (state.wound?.name === picked ? state.wound.at : cam.focus) : mouthful(t) ? [.2, 1.44, .05] : ORGANS[picked].at, k2 = calm ? 1 : 1 - Math.exp(-dt * 3);
-  const exact = typeof picked === "number" || is_flesh(picked) || is_wound(picked), aim = target ? (exact ? target : [target[0] * .6, target[1], 0]) : [0, .9, 0]; cam.focus = cam.focus.map((v, i) => mix(v, aim[i], k2)); { const j = t - (state.thrust ?? -99); if (j > 0 && j < 2.1 && !calm) cam.focus[2] -= .0, cam.focus[1] -= .012 * Math.max(0, Math.sin(j * 15)) * k2 * 6; }
-  cam.zoom = mix(cam.zoom, cam.want * (target ? (is_wound(picked) ? 4.5 : exact ? 4 : 2.6) : 1), k2);
-  if (!target && cam.want > 1.05) cam.focus[1] = mix(cam.focus[1], 1.2, k2);
+  const exact = typeof picked === "number" || is_flesh(picked) || is_wound(picked), aim = target ? (exact ? target : [target[0] * .6, target[1], 0]) : stage.aim ?? [0, .9, 0]; cam.focus = cam.focus.map((v, i) => mix(v, aim[i], k2)); { const j = t - (state.thrust ?? -99); if (j > 0 && j < 2.1 && !calm) cam.focus[2] -= .0, cam.focus[1] -= .012 * Math.max(0, Math.sin(j * 15)) * k2 * 6; }
+  cam.zoom = mix(cam.zoom, cam.want * (target ? (is_wound(picked) ? 4.5 : exact ? 4 : 2.6) : stage.near), k2);
+  if (!target && !stage.aim && cam.want > 1.05) cam.focus[1] = mix(cam.focus[1], 1.2, k2);
   document.querySelector("main").classList.toggle("near", cam.zoom > 1.4);
   // How the parts look right now
   const b = state.breath, inhale = b && !state.held && t - b.at < b.period * 1.2 ? Math.sin(Math.min(1, (t - b.at) / b.period) * Math.PI) ** 2 * (.6 + .9 * b.deep) : state.held ? 1 : 0; swell += (inhale - swell) * (1 - Math.exp(-dt * 9));
@@ -2091,10 +2286,10 @@ function draw(ms) {
   const show = (m) => { gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_INT, 0); };
   const lone = layers.skin ? 1 : layers.blood ? 1.4 : 2.4;   // without the skin around them, the parts may shine more
   const calmer = aiming === "pain" || signals.length ? .45 : 1; hush = mix(hush, calmer, k2);   // so that the nerves stand out
-  NAMES.forEach((n, i) => { if (n !== "brain") tint[i * 4 + 3] *= hush; tint[i * 4 + 3] *= shown(n) ? (n === "bones" && !layers.skin ? lone * 1.8 : lone) : 0; });
+  NAMES.forEach((n, i) => { if (n !== "brain") tint[i * 4 + 3] *= hush; tint[i * 4 + 3] *= shown(n) ? (n === "bones" && !layers.skin ? lone * 1.8 : lone) : 0; if (n === "bones" && stage.patient.zap > .02) tint[i * 4 + 3] = Math.max(tint[i * 4 + 3], stage.patient.zap * 1.1); });
   if (NAMES.some(shown)) { use(P.organs, { mid: { n: 3, v: mid }, grow: { n: 1, v: grow }, tint: { n: 4, v: tint } }); show(shapes.inner); }
   const n = state.narrow, pinch = { n: 4, v: [...SPOTS[n.organ], n.open < 1 ? Math.max(.18, n.open * .9) : 1] };
-  use(P.tubes, { since, dim: hush, pinch, drip: state.drip && !state.drip.full && (state.drip.on || t - state.drip.when < 6) ? 1 : 0 }); if (layers.blood) show(shapes.tubes);
+  use(P.tubes, { since, dim: hush, pinch, drip: state.drip && !state.drip.full && (state.drip.on || t - state.drip.when < 1.5) ? 1 : 0 }); if (layers.blood) show(shapes.tubes);
   if (u.dirty) { u.dirty = false; gl.bindBuffer(gl.ARRAY_BUFFER, u.buffers[0]); gl.bufferSubData(gl.ARRAY_BUFFER, 0, u.rows); }
   if ((layers.blood || layers.waste || layers.food) && u.rows[0] >= 0) {
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, shapes.path);
@@ -2106,11 +2301,11 @@ function draw(ms) {
     sweat_of(t, out); air_of(t, out); if (layers.kidneys && !state.stopped.kidneys && !state.machines.kidneys) urine_of(t, out);
     if (out.length) { use(P.bits, { px: view.k * cam.zoom * sharp }); shapes.bits ??= bits_buffer(); gl.bindVertexArray(shapes.bits.vao); gl.bindBuffer(gl.ARRAY_BUFFER, shapes.bits.buffer); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(out), gl.DYNAMIC_DRAW); gl.drawArrays(gl.POINTS, 0, out.length / 7); }
   }
-  if (layers.nerves) { use(P.nerves, { t, rush: packets.length ? .5 : 0 }); show(shapes.nerves); }
+  if (layers.nerves || stage.patient.zap > .05) { use(P.nerves, { t, rush: stage.patient.zap > .05 ? 1 : packets.length ? .5 : 0 }); show(shapes.nerves); }
   if (u.healed) { u.healed = false; gl.bindBuffer(gl.ARRAY_BUFFER, shapes.fates); gl.bufferSubData(gl.ARRAY_BUFFER, 0, u.fates); }
   if (layers.cells) { use(P.flesh, { t, dim: Math.min(.95, .55 + .14 * cam.zoom) * clamp(view.k * cam.zoom / 340, .35, 1), px: view.k * cam.zoom * sharp, hue: { n: 3, v: [.34, .62, 1, 1, .6, .68, .45, .78, 1, 1, .4, .36, .95, .45, .5, .95, .45, .5, .95, .62, .4, .9, .5, .75] } }); gl.bindVertexArray(shapes.fleshVao); gl.drawArrays(gl.POINTS, 0, shapes.flesh.count); }
   thirst = mix(thirst, clamp((.97 - (state.bp?.volume ?? 1)) / .22), k2);
-  if (layers.skin) { use(P.body, { dry: thirst }); show(shapes.body); } gl.bindVertexArray(null); gl.disable(gl.BLEND);
+  if (layers.skin) { use(P.body, { dry: thirst }); show(shapes.body); } team_picture(show); gl.bindVertexArray(null); gl.disable(gl.BLEND);
   // The glow
   gl.bindFramebuffer(gl.READ_FRAMEBUFFER, f.soft.fb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, f.full.fb); gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST);
   const pass = (to, from, step, cut) => { gl.bindFramebuffer(gl.FRAMEBUFFER, to.fb); gl.viewport(0, 0, to.w, to.h); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, from.tex); use(P.blur, { step, cut }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 3); };
@@ -2126,12 +2321,13 @@ function wire(t, reached) {
   const d = Math.min(2, devicePixelRatio || 1), W = Math.round(innerWidth * d), H = Math.round(innerHeight * d);
   if (wires.width !== W || wires.height !== H) { wires.width = W; wires.height = H; }
   pen.setTransform(d, 0, 0, d, 0, 0); pen.clearRect(0, 0, innerWidth, innerHeight);
-  if (innerWidth > 760) for (const k of ORDER) {   // from each line of the list to its organ
+  scenery(t);
+  if (innerWidth > 760 && stage.k < .05) for (const k of ORDER) {   // from each line of the list to its organ
     const r = lines[k].b.getBoundingClientRect(), [x, y] = project(ORGANS[k].at), y0 = r.top + r.height / 2, x0 = r.left - 2, on = picked === k; if (!on && (cam.zoom > 1.4 || !(shown(k) || (k === "marrow" && layers.blood)))) continue;
     pen.strokeStyle = pen.fillStyle = on ? "#ffffffd0" : "#ffffff40"; pen.lineWidth = 1; pen.beginPath(); pen.moveTo(x0, y0); pen.lineTo(Math.max(x + 12, x0 - 36), y0); pen.lineTo(x, y); pen.stroke(); pen.beginPath(); pen.arc(x, y, on ? 3.5 : 2.2, 0, 7); pen.fill();
   }
   for (let i = packets.length - 1; i >= 0; i--) if (t > packets[i].at + packets[i].lasts) packets.splice(i, 1);
-  if ($("show").checked) for (const m of packets) {
+  if ($("show").checked && !(state.scene && stage.k > .3)) for (const m of packets) {
     if (m.text === "DOWN" && !layers.blood) continue;
     const end = (n) => ORGANS[n]?.at ?? [.02, 1.2, 0], line = layers.nerves && (m.from === "brain" || m.to === "brain") && NERVES[m.from === "brain" ? m.to : m.from];
     const a = project(end(m.from)), b = project(end(m.to)), k0 = calm ? .5 : clamp((t - m.at) / m.lasts), k = k0 * k0 * (3 - 2 * k0), long = Math.hypot(b[0] - a[0], b[1] - a[1]), out = Math.min(innerWidth > 760 ? 130 : 90, 40 + long * .35);
@@ -2143,10 +2339,11 @@ function wire(t, reached) {
   }
   const tag = (text, x, y, color) => { pen.font = "600 13px Sora,system-ui,sans-serif"; const w = pen.measureText(text).width + 14; x = clamp(x, 4, innerWidth - w - 4); pen.fillStyle = "rgba(4,4,10,.85)"; pen.beginPath(); pen.roundRect(x, y - 12, w, 24, 6); pen.fill(); pen.fillStyle = color; pen.fillText(text, x + 7, y + 5); };
   const n = state.narrow; if (n.open < 1) { const at = SPOTS[n.organ]; for (const s of n.organ === "gut" || n.organ === "heart" ? [1] : [1, -1]) { const [x, y] = project([at[0] * s, at[1], at[2]]), r = 9 + 3 * cam.zoom; pen.strokeStyle = "#ffd98a"; pen.lineWidth = 2; pen.beginPath(); pen.arc(x, y, r, 0, 7); pen.stroke(); if (s === 1) tag("narrow", x + r + 6, y, "#ffd98a"); } }
-  const bag = state.drip; if (bag && !bag.full && (bag.on || t - bag.when < 6)) {   // the bag of donor blood
-    const [x, y] = project([-.4, 1.56, .1]), k = view.k * cam.zoom * .001, w = 74 * k, h = 118 * k, left = bag.on ? clamp(1 - (t - bag.when) / 9, .12, 1) : .04;
+  const bag = state.drip?.on || !carer.here ? state.drip : { on: false, fresh: !state.nurse?.empty }; if (carer.here || bag && !bag.full && bag.on) {   // the bag of donor blood, on its stand
+    const upright = stage.k < .05, [x, y] = upright ? place([STAND[0] + carer.off, 1.56, STAND[2]]) : project([-.4, 1.56, .1]), k = view.k * cam.zoom * .001, w = 74 * k, h = 118 * k, left = bag.on ? clamp(1 - (t - bag.when) / 9, .12, 1) : bag.fresh ? 1 : .04;
+    if (upright) stand(x, y - h, k);
     pen.save(); pen.beginPath(); pen.roundRect(x - w / 2, y - h, w, h, 14 * k); pen.fillStyle = "#e8ecff18"; pen.fill(); pen.clip(); pen.fillStyle = "#d3202c"; pen.fillRect(x - w / 2, y - h * (.06 + .8 * left), w, h); pen.restore();
-    pen.strokeStyle = "#dfe6ffb0"; pen.lineWidth = 1.5; pen.beginPath(); pen.roundRect(x - w / 2, y - h, w, h, 14 * k); pen.stroke(); tag("donor blood", x - 48, y - h - 16, "#fff");
+    pen.strokeStyle = "#dfe6ffb0"; pen.lineWidth = 1.5; pen.beginPath(); pen.roundRect(x - w / 2, y - h, w, h, 14 * k); pen.stroke(); if (!upright || carer.off > -.35) tag("donor blood", x - 48, y - h - 16, "#fff");
   }
   if (state.tank) oxygen(t, tag);
   if (state.choke) { const [x, y] = project([0, 1.5, .01]); tag("stuck", x + 16, y, "#ff9a7c"); if (!state.faint) lips(.7 + .3 * Math.sin(t * 9)); }
@@ -2221,12 +2418,13 @@ function glass(age, tag) {
 const strip = $("trace"), ink = strip.getContext("2d");
 /** The last four seconds of the pulse: one wave for every beat that the heart sent. */
 const waves = [];
+const pressed = new Set();
 function trace(t) {
   const d = Math.min(2, devicePixelRatio || 1), w = strip.clientWidth, h = strip.clientHeight; if (!w) return;
   if (strip.width !== Math.round(w * d)) { strip.width = Math.round(w * d); strip.height = Math.round(h * d); }
-  const newest = u.beats.at(-1); if (newest && waves.at(-1) !== newest.at) waves.push(newest.at); while (waves.length > 24 || waves[0] > t + 5) waves.shift();
+  const newest = u.beats.at(-1); if (newest && waves.at(-1) !== newest.at) { waves.push(newest.at); if (newest.press) pressed.add(newest.at); else if (state.scene) beep(880, .09, .12); } while (waves.length > 24 || waves[0] > t + 5) waves.shift();
   ink.setTransform(d, 0, 0, d, 0, 0); ink.clearRect(0, 0, w, h); ink.strokeStyle = "#ff5a48"; ink.lineWidth = 2; ink.lineJoin = "round"; ink.beginPath();
-  for (let x = 0; x <= w; x += 1.5) { const at = t - (1 - x / w) * 4; let y = 0; for (const b of waves) { const s = at - b; if (s > 0 && s < 1.2) y = Math.max(y, Math.min(1, s / .07) * Math.exp(-Math.max(0, s - .07) * 6) + .22 * Math.exp(-((s - .3) ** 2) * 260)); } ink.lineTo(x, h - 3 - y * (h - 7)); }
+  for (let x = 0; x <= w; x += 1.5) { const at = t - (1 - x / w) * 4; let y = 0; for (const b of waves) { const s = at - b; if (s > 0 && s < 1.2) y = Math.max(y, (pressed.has(b) ? .4 : 1) * Math.min(1, s / .07) * Math.exp(-Math.max(0, s - .07) * 6) + .22 * Math.exp(-((s - .3) ** 2) * 260)); } ink.lineTo(x, h - 3 - y * (h - 7)); }
   ink.stroke();
 }
 
