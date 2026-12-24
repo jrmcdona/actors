@@ -52,6 +52,10 @@ Two actors stand outside the body.
 
 The page only draws what these actors report. The scene is much shorter than in real life.
 
+## The control center
+
+**Control center** opens a second window and moves the real buttons into it, so there is only one of each. The body can then fill a big screen while you keep the controls on your laptop. The **Scenes** there start a whole story with one click. When the window closes, the buttons move back.
+
 ## Links to a view
 
 The page opens with only the skin. A link can open something else:
