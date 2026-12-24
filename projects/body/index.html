@@ -1708,6 +1708,7 @@ const HALTS = {
   "eat sweat": ["Sweating", "Water leaves the blood through the skin. The kidneys save water now and make less urine."],
   "eat dry": ["Too little water", "There is less liquid in the vessels. They squeeze tighter and the heart beats faster, so the pressure hardly drops yet. Drink water."],
   "eat pressure": ["The blood pressure is low", "So much liquid is missing that squeezing the vessels no longer helps. In real life this is an emergency."],
+  "eat nothing": ["No food in here yet", "The Food layer stays empty until this body eats. Press Eat and drink, then Eat a meal."],
   "eat waste": ["Waste in the blood", "Each yellow-green dot is something the body's own cells left behind. When it reaches a kidney, it is taken out and goes down to the bladder."],
   "eat full": ["The bladder is full", "It tells the brain. Time to empty it."],
   "eat empty": ["The bladder is empty", "The waste from the blood has left the body as urine."],
@@ -1750,6 +1751,7 @@ function special(t) {
   if (w?.phase === "bleeding") return "bleed"; if (w?.phase === "healing") return w.scars ? "scar" : "mend";
   if (w?.phase === "healed" && t - w.when < 9) return w.scars ? "scar" : "healed";
   const since = (x) => x === undefined ? 1e9 : t - x, bp = state.bp;
+  if (layers.food && !layers.blood && !layers.waste && !u.meals.length) return "eat nothing";
   if (picked === "kidneys" && layers.waste && !layers.blood && !layers.food && !state.stopped.kidneys) return "eat waste";
   if (since(state.sweat) < 9) return "eat sweat"; if (since(state.emptied) < 5) return "eat empty";
   if (since(state.drink) < 22) return since(state.drink) < 8 ? "eat drink" : "eat sip";
