@@ -8,6 +8,7 @@ The code is plain JavaScript in the style of Erlang. There is nothing to install
 
 | Project | What it shows |
 |---|---|
+| [Rocket Launch](projects/rocket/) | A rocket whose fire is made of actors. Only their pushes lift it. Put flames out, freeze them or stop a booster, and it loses power and can crash |
 | [Body Biology](projects/body/) | A see-through human body where blood cells, organs and nerves are actors. Run, eat, drink, choke, stop an organ, or choose a profile such as low iron |
 | [Star Actor Galaxy](projects/galaxy/) | A galaxy where every star is an actor. Stir the stars, burn one by its ID, launch a meteor, and watch the workers in the control center |
 | [Five stars, step by step](projects/five-stars/) | The same idea with five stars, slowed down, so that you can follow one message |
@@ -23,7 +24,8 @@ The code is plain JavaScript in the style of Erlang. There is nothing to install
 3. [From 3.7 GB to 1 GB](docs/memory.md)
 4. [Let it crash](docs/supervision.md)
 5. [How the body works](docs/how-the-body-works.md)
-6. [Scaling up](docs/scaling.md)
+6. [How the rocket works](docs/how-the-rocket-works.md)
+7. [Scaling up](docs/scaling.md)
 
 ## Add a project
 
@@ -44,4 +46,4 @@ star-actor-galaxy.html   sends old links to the galaxy's new place
 
 ## Credits
 
-Made with AI (Claude). The body is a simplified picture for learning, not a medical tool. Its profiles link to their sources. The galaxy was inspired by [Noctiluca](https://github.com/govcraft/acton-reactive/tree/main/demos/noctiluca), a sea of a million actors written in Rust.
+Made with AI (Claude). The body is a simplified picture for learning, not a medical tool. Its profiles link to their sources. The rocket is made up, and not connected to NASA. The galaxy was inspired by [Noctiluca](https://github.com/govcraft/acton-reactive/tree/main/demos/noctiluca), a sea of a million actors written in Rust.

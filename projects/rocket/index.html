@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rocket Launch</title>
+<meta name="claude:search" content="An interactive rocket launch simulator in the style of a NASA heavy launch, where every flame is an Erlang-style actor. The flames push the engines, and only that push lifts the rocket. Press Launch, then put flames out by hand, freeze them, stop an engine or a booster, and watch the rocket lose power, tip over and crash, or reach orbit. Full-screen 3D launch pad by the sea at sunrise, with smoke, fire, live thrust and altitude, and a log of the messages.">
+<meta name="description" content="A realistic rocket launch in which every flame is an Erlang-style actor. Put flames out, and the rocket loses its push.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2304040a'/><path d='M16 4c4 4 5 9 5 15H11c0-6 1-11 5-15z' fill='%23eef1fb'/><path d='M12 21h8l-4 8z' fill='%23ff6a4d'/></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#eef1fb;--dim:#b3bad0;--fire:#ff6a4d;--ask:#ffd98a;--panel:rgb(10 11 22/.8);--line:#ffffff24}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#04040a;color:var(--ink);font:16px/1.5 Sora,"Segoe UI",system-ui,sans-serif;overflow:hidden}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+p{margin:0}
+button,select{font:600 15px Sora,"Segoe UI",system-ui,sans-serif;color:var(--ink)}
+button{height:44px;padding:0 15px;border-radius:9px;border:1px solid #ffffff55;background:none;cursor:pointer;white-space:nowrap}
+button:hover{background:#ffffff14}button:disabled{opacity:.45;cursor:default}
+#sky,#wires{position:fixed;inset:0;width:100%;height:100%}
+#sky{touch-action:none;cursor:grab}#sky.aim{cursor:crosshair}#wires{pointer-events:none}
+main{position:relative;height:100%;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,20rem) minmax(0,1fr) 17rem;gap:14px;padding:20px;pointer-events:none}
+.left{display:flex;flex-direction:column;gap:14px;text-shadow:0 0 12px #04040a,0 0 3px #04040a}
+h1{font-size:clamp(30px,3.4vw,42px);line-height:1.05;font-weight:600;margin:0;letter-spacing:-.03em}
+#story{min-height:6em}#story b{display:block;font-size:19px;font-weight:600;line-height:1.3;margin-bottom:4px}
+.links{display:flex;gap:18px}.link{pointer-events:auto;height:36px;padding:0;border:0;color:var(--ink);font-weight:600;font-size:15px;line-height:36px;text-decoration:underline;text-underline-offset:4px;text-shadow:inherit}.link:hover{background:none;text-decoration-thickness:2px}
+#log{list-style:none;margin:auto 0 0;padding:0;font-size:14px;line-height:1.4}
+#log li{width:fit-content;margin-top:3px;padding:2px 8px;border-radius:6px;background:rgb(4 4 10/.66);color:var(--dim);text-shadow:none}#log li:first-child{color:var(--ink)}#log b{font-weight:600;color:var(--ask)}#log .crash b{color:var(--fire)}
+#card{pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px 14px;text-shadow:none;font-size:14px;line-height:1.4}
+#card h2{margin:0;font-size:18px;line-height:1.25;display:flex;justify-content:space-between;align-items:center}#card h2 button{border:0;height:32px;padding:0 6px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+#card dl{margin:6px 0 10px;display:grid;grid-template-columns:auto 1fr;gap:3px 14px}#card dt{color:var(--dim)}#card dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}#card div{display:flex;gap:8px;flex-wrap:wrap}#card div button{height:38px;font-size:14px}
+.right{grid-column:3;align-self:start;pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 8px 8px;font-variant-numeric:tabular-nums}
+#dash{padding:0 8px;display:grid;grid-template-columns:2fr 3fr;gap:6px 10px}#dash>*{font-size:14px;color:var(--dim);line-height:1.3}#dash strong{display:block;font-size:22px;font-weight:600;color:var(--ink);letter-spacing:-.02em;white-space:nowrap}#dash .clock{grid-column:1/-1}#clock{font-size:40px;line-height:1.05;letter-spacing:-.04em}#lapse{color:var(--ask)}
+#lift{grid-column:1/-1;margin:4px 0 6px}#lift>span{display:flex;justify-content:space-between;gap:8px}#lift b{font-weight:600;color:var(--ink)}#bar{position:relative;height:12px;margin:5px 0 4px;border-radius:6px;background:#ffffff1f}#bar i{position:absolute;inset:0;border-radius:6px;background:#9fd0ff;transform-origin:0 0;clip-path:inset(0 round 6px)}#bar u{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px #04040a}#lift.low #bar i{background:var(--fire)}#lift.low b{color:#ffa18c}
+#engines{list-style:none;margin:0;padding:0}#engines button{display:grid;grid-template-columns:1fr auto;gap:1px 10px;width:100%;height:auto;padding:5px 8px 8px;border:1px solid transparent;text-align:left;font-weight:400;font-size:14px;line-height:1.35}#engines button:hover{background:#ffffff10}#engines [aria-pressed=true]{border-color:#ffffff66}
+#engines strong{font-weight:600}#engines i{grid-column:1/-1;height:5px;border-radius:3px;background:#ffffff1f;overflow:hidden}#engines i b{display:block;height:100%;transform-origin:0 0;background:var(--fire)}#engines .low strong{color:#ffa18c}
+footer{grid-column:1/-1;grid-row:2;pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#go{background:var(--fire);border-color:var(--fire);color:#1a0500;min-width:9rem}#go:hover{filter:brightness(1.12)}#go:disabled{opacity:.6}
+#hand[aria-pressed=true],#again[aria-pressed=true]{border-color:var(--ask);color:var(--ask)}#gear{margin-left:auto}
+.pick{position:relative}.pick>button::after{content:"";display:inline-block;margin:0 -2px 2px 7px;border:4px solid transparent;border-top-color:currentColor;border-bottom:0}
+.menu{position:absolute;z-index:5;left:0;bottom:calc(100% + 9px);width:max-content;max-width:19rem;padding:6px;border-radius:12px;background:#1b1d33;border:1px solid #ffffff3d;box-shadow:0 10px 34px #000b}
+.menu button{display:block;width:100%;height:auto;min-height:42px;padding:8px 12px;border:0;text-align:left;white-space:normal}.menu button:hover,.menu button:focus-visible{background:#30355c}.menu small{display:block;font-size:13px;font-weight:400;color:#c4cbe2}
+#set{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;border-top:1px solid var(--line);padding-top:12px}
+label{font-size:14px;color:var(--dim)}select{display:block;height:44px;margin-top:4px;background:#04040a;border:1px solid #ffffff55;border-radius:9px;padding:0 10px;font-size:16px;font-weight:400}
+.tick{display:flex;align-items:center;gap:8px;height:44px;color:var(--ink);font-size:15px}.tick input{width:20px;height:20px;accent-color:var(--fire);margin:0}
+#facts{flex-basis:100%;margin-top:-2px;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+@media(max-width:1050px){main{grid-template-columns:minmax(0,16rem) minmax(0,1fr) 14.5rem}button{padding:0 11px;font-size:14px}}
+@media(max-height:740px) and (min-width:761px){#story{min-height:0;font-size:14px}#engines button{padding:2px 8px 5px}#clock{font-size:32px}#dash strong{font-size:19px}#log li:nth-child(n+5){display:none}}
+@media(max-width:760px){
+main{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);padding:10px;gap:8px}
+.left{display:contents}h1{font-size:23px;grid-row:1}.links{position:absolute;right:12px;top:6px;gap:14px}.link{font-size:14px}
+.right{grid-column:1;grid-row:2;padding:8px 6px 4px}#dash{grid-template-columns:auto 1fr 1fr;gap:2px 14px}#dash .clock{grid-column:auto}#clock{font-size:22px}#dash strong{font-size:18px}#dash>*{font-size:13px}#lift{margin:2px 0}#bar{height:9px}
+#engines{display:grid;grid-template-columns:repeat(6,1fr);gap:2px}#engines button{padding:4px 4px 6px;font-size:13px;gap:0;grid-template-columns:1fr;min-height:44px}#engines strong{font-size:13px}
+#story{grid-row:3;align-self:end;min-height:0;font-size:14px;line-height:1.4;background:rgb(4 4 10/.5);border-radius:10px;padding:8px 10px;text-shadow:none}#story b{font-size:16px;margin:0}#log{display:none}
+#card{grid-row:3;align-self:end;z-index:2;background:#0c0d1a}
+footer{grid-row:4;padding:9px;gap:7px}#go{flex:1 1 100%}footer>button,.pick{flex:1 1 30%}.pick>button{width:100%}footer button{font-size:13px;padding:0 6px}.menu button{font-size:15px}#scenes{left:auto;right:0}#harm,#views{left:50%;transform:translateX(-50%)}#gear{margin:0}#facts{display:none}
+}
+dialog{width:min(780px,calc(100vw - 24px));max-height:calc(100dvh - 32px);padding:0;border:1px solid #ffffff40;border-radius:16px;background:#0c0d1a;color:var(--ink);overflow:auto;overscroll-behavior:contain}dialog::backdrop{background:rgb(0 0 0/.65)}dialog>div{padding:0 clamp(16px,4vw,36px) 32px}
+.top{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;background:#0c0d1a;padding:16px 0 12px;border-bottom:1px solid var(--line)}dialog h2{margin:0;font-size:28px;line-height:1.1;letter-spacing:-.02em}dialog h3{margin:28px 0 8px;font-size:19px;line-height:1.3}dialog p,dialog li{max-width:68ch;color:#d3d8ea}dialog p+p{margin-top:10px}dialog li b,dialog p b{color:#fff}dialog ul{margin:8px 0;padding-left:22px}dialog li{margin:7px 0}
+dialog pre{overflow-x:auto;margin:12px 0;padding:14px 16px;border-radius:10px;background:#04040a;font:14px/1.55 ui-monospace,Consolas,monospace}dialog code{font:.92em ui-monospace,Consolas,monospace;color:#ffd9a0}dialog pre code{font:inherit;color:#e6e9f7}
+</style>
+</head>
+<body>
+<canvas id="sky" role="img" aria-label="A rocket on its launch pad by the sea. Every flame under it is an actor."></canvas>
+<canvas id="wires" aria-hidden="true"></canvas>
+<main>
+  <div class="left">
+    <h1>Rocket Launch</h1>
+    <p id="story" aria-live="polite"><b>Getting the pad ready</b>This takes a moment.</p>
+    <p class="links"><button type="button" class="link" id="how">How it works</button><a class="link" href="../../index.html" id="home">All projects</a></p>
+    <ol id="log" aria-label="What the actors report, newest first"></ol>
+    <section id="card" aria-label="The actor you picked" hidden></section>
+  </div>
+  <div class="right">
+    <div id="dash">
+      <p class="clock"><strong id="clock">T−0:10</strong><span id="lapse">real time</span></p>
+      <p><strong id="high">0 m</strong>altitude</p><p><strong id="fast">0 km/h</strong>speed</p>
+      <div id="lift"><span><b id="push">No push</b><span id="ratio"></span></span><div id="bar"><i></i><u></u></div></div>
+    </div>
+    <ul id="engines" aria-label="Living flames in each engine"></ul>
+  </div>
+  <footer>
+    <button type="button" id="go">Launch</button>
+    <button type="button" id="hand" aria-pressed="false">Put out by hand</button>
+    <div class="pick"><button type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="harm">Harm flames</button><div class="menu" id="harm" role="menu" hidden></div></div>
+    <div class="pick"><button type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="scenes">Scenes</button><div class="menu" id="scenes" role="menu" hidden></div></div>
+    <button type="button" id="again" aria-pressed="false">Supervisor: off</button>
+    <div class="pick"><button type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="views">Camera</button><div class="menu" id="views" role="menu" hidden></div></div>
+    <button type="button" id="gear" aria-expanded="false" aria-controls="set">Settings</button>
+    <div id="set" hidden>
+      <label for="many">Flames<select id="many"><option value="3000">3,000</option><option value="6000">6,000</option><option value="12000">12,000</option><option value="30000">30,000</option><option value="100000">100,000</option></select></label>
+      <label for="hour">Time of day<select id="hour"><option value="dawn">Sunrise</option><option value="day">Day</option><option value="night">Night</option></select></label>
+      <label class="tick" for="show"><input type="checkbox" id="show" checked>Show messages</label>
+      <label class="tick" for="slow"><input type="checkbox" id="slow">Slow motion</label>
+      <label class="tick" for="fastly"><input type="checkbox" id="fastly" checked>Speed up the long parts</label>
+      <label class="tick" for="check"><input type="checkbox" id="check" checked>Check the engines before letting go</label>
+      <label class="tick" for="sound"><input type="checkbox" id="sound" checked>Sound</label>
+    </div>
+    <p id="facts">Starting the actors.</p>
+  </footer>
+</main>
+
+<dialog id="info" aria-labelledby="info-title"><div>
+  <div class="top"><h2 id="info-title">How it works</h2><button type="button" id="shut">Close</button></div>
+  <h3>The fire is made of actors</h3>
+  <p>Every bit of fire under the rocket is an actor, with its own <b>ID</b>, <b>private state</b> and <b>mailbox</b>. A flame gets fuel, burns for less than a second, and pushes its engine. Then it asks for more fuel. Tap the fire to pick one.</p>
+  <p>The rocket has no engine power of its own. It adds up the pushes. If the flames push harder than the rocket weighs, it climbs. If too many of them are gone, it falls.</p>
+  <h3>One burn, message by message</h3>
+<pre><code>injector to flame 1204:  fuel    { amount: 1 }
+flame 1204 to engine 3:  push    { impulse: 0.71 }
+flame 1204 to injector:  empty   { from: 1204 }</code></pre>
+  <p>This is the shortened code of a flame:</p>
+<pre><code>function flame(s, msg, self) {
+  switch (msg.tag) {
+    case "fuel":
+      send(engine, { tag: "push", impulse: msg.amount * seconds });
+      sendAfter(seconds, self, { tag: "burned_out" });
+      return;
+    case "burned_out":
+      send(injector, { tag: "empty", from: self });
+      return;
+    case "put_out":
+      throw new Error("put out");      // let it crash
+  }
+}</code></pre>
+  <h3>Dead is not the same as frozen</h3>
+  <ul>
+    <li><b>Put out:</b> the flame crashes. The supervisor hears <code>DOWN</code> at once.</li>
+    <li><b>Frozen:</b> the flame still exists, but it doesn't read its mail. Nobody hears anything, and the engine only feels less push. The supervisor finds out by waiting two seconds for an answer.</li>
+  </ul>
+  <p>The supervisor is off at the start, so that lost flames stay lost. Switch it on, and it starts each one again under the same ID.</p>
+  <h3>Who does what</h3>
+  <ul>
+    <li><b>Injectors</b> give fuel to the flames of one engine.</li>
+    <li><b>Engines</b> add up the pushes and report the total.</li>
+    <li><b>The flight computer</b> turns the engines to keep the nose straight. When push is missing, it asks the four main engines for 9% more. The boosters burn solid fuel, so nobody can turn them up.</li>
+    <li><b>The tower</b> counts down. It lets go only if the engines are strong enough.</li>
+    <li><b>The rocket</b> knows its mass, its speed and its place.</li>
+  </ul>
+  <h3>Nobody wrote a crash scene</h3>
+  <p>The crashes follow from the numbers. With 10% of the flames gone, the rocket still gets to orbit. With one main engine gone, it runs out of fuel just before. With a booster gone, the push is so uneven that the computer can't hold the nose straight.</p>
+  <p>If the tanks break, the leftover fuel lights every flame one last time. So the fireball is made of actors too.</p>
+  <h3>What is simplified</h3>
+  <p>The rocket is made up, with sizes and forces close to those of a big NASA moon rocket. Nobody is on board. Smoke, sea and sky are only drawn. After the first seconds the flight is sped up, and the clock shows by how much.</p>
+</div></dialog>
+<script id="shared">
+// ---- What the page and the workers both know: the engines, and the path that a flame takes ----
+const ENGINES = [
+  { name: "Engine 1", x: -2.1, z: 2.1, r: 1.15, push: 2.3e6 }, { name: "Engine 2", x: 2.1, z: 2.1, r: 1.15, push: 2.3e6 },
+  { name: "Engine 3", x: -2.1, z: -2.1, r: 1.15, push: 2.3e6 }, { name: "Engine 4", x: 2.1, z: -2.1, r: 1.15, push: 2.3e6 },
+  { name: "Left booster", x: -6.4, z: 0, r: 1.75, push: 14e6 }, { name: "Right booster", x: 6.4, z: 0, r: 1.75, push: 14e6 },
+];
+const PATTERN = [4, 4, 4, 5, 5, 5, 0, 1, 2, 3];              // of every ten flames, three go to each booster and one to each engine
+const engineOf = (id) => PATTERN[(id - 1) % 10];
+/** A number from 0 to 1 that is always the same for this flame. The graphics chip works it out the same way. */
+function luck(id, k) {
+  let x = Math.imul(id, 1664525) + Math.imul(k, 1013904223) | 0;
+  x ^= x >>> 16; x = Math.imul(x, 0x45d9f3b); x ^= x >>> 16; x = Math.imul(x, 0x45d9f3b); x ^= x >>> 16;
+  return (x >>> 0) / 4294967296;
+}
+/** Where a flame is, seen from the rocket, this many seconds after it was lit. */
+function flamePath(id, age, wide, gx, gz) {
+  const e = ENGINES[engineOf(id)], big = e.push > 5e6, s = (big ? 150 : 125) * age * (1 - .2 * age);
+  const a = luck(id, 1) * 6.2832, lane = Math.sqrt(luck(id, 2));
+  const side = e.r * lane + lane * s * .05 * wide + (big ? .012 : .006) * s * wide * Math.sin(age * 9 + luck(id, 3) * 40);
+  return [e.x + Math.cos(a) * side + gx * s, -s, e.z + Math.sin(a) * side + gz * s];
+}
+</script>
+
+<script type="text/plain" id="actors">
+// ---- Runtime: processes, mailboxes, a fair scheduler. It is the same one as in the galaxy. ----
+const procs = new Map();      // name -> process that is awake
+const ready = [];             // processes with mail
+const TURN = 32;              // messages a process may handle before others get a go
+let me = 0, crew = 1, total = 0, handled = 0, awake = false, busy = 0;
+let mail = [], told = [], pushes = [];
+const bell = new MessageChannel();
+bell.port1.onmessage = run;
+
+function spawn(name, behaviour, state) { procs.set(name, { name, behaviour, state, box: null, queued: false }); }
+function send(to, msg) {
+  const p = procs.get(to) ?? wake(to);
+  if (!p) {
+    if (typeof to === "number") { const i = row(to); if (life?.[i] === FROZEN) pile[i]++; return; }   // mail to a dead process goes nowhere
+    // This one lives in another worker. All pushes for one engine share an envelope.
+    if (msg.tag === "push") { const b = pushes[msg.engine] ??= { tag: "push", impulse: 0, flames: 0 }; b.impulse += msg.impulse; b.flames++; }
+    else mail.push([to, msg]);
+    return;
+  }
+  (p.box ??= []).push(msg);
+  if (!p.queued) { p.queued = true; ready.push(p); }
+  if (!awake) { awake = true; bell.port2.postMessage(0); }
+}
+
+// Time in seconds. It can run slower than the time on the wall, or stand still, and the timers go along with it.
+let pace = { wall: 0, at: 0, rate: 1 }, alarm = 0;
+const timers = [];            // a heap, with the next one due at the top
+const now = () => pace.at + (performance.timeOrigin + performance.now() - pace.wall) / 1000 * pace.rate;
+function sendAfter(seconds, to, msg) { sendAt(now() + seconds, to, msg); }
+function sendAt(due, to, msg) {
+  let i = timers.push({ due, to, msg }) - 1;
+  for (let up; i && timers[up = (i - 1) >> 1].due > timers[i].due; i = up) [timers[i], timers[up]] = [timers[up], timers[i]];
+  if (!i) setAlarm();
+}
+function setAlarm() { clearTimeout(alarm); if (timers.length && pace.rate) alarm = setTimeout(ring, Math.max(0, (timers[0].due - now()) / pace.rate * 1000)); }
+function ring() {
+  while (timers.length && timers[0].due <= now() + .0005) {
+    const { to, msg } = timers[0], last = timers.pop();
+    if (timers.length) {
+      timers[0] = last;
+      for (let i = 0, k; (k = 2 * i + 1) < timers.length; i = k) {
+        if (k + 1 < timers.length && timers[k + 1].due < timers[k].due) k++;
+        if (timers[i].due <= timers[k].due) break;
+        [timers[i], timers[k]] = [timers[k], timers[i]];
+      }
+    }
+    send(to, msg);
+  }
+  setAlarm();
+}
+function run() {
+  const began = performance.now(), until = began + 8;
+  let next = 0;
+  while (next < ready.length && ((next & 63) || performance.now() < until)) {
+    const p = ready[next++], letters = p.box.length > TURN ? p.box.splice(0, TURN) : p.box;
+    if (letters === p.box) p.box = null;
+    try {
+      for (const msg of letters) { handled++; p.behaviour(p.state, msg, p.name); }
+      if (p.box) ready.push(p);
+      else { p.queued = false; if (p.behaviour === flame) sleep(p); }
+    } catch (error) {         // let it crash: only this process dies
+      procs.delete(p.name);
+      if (p.behaviour === flame) die(p.name);
+      send("supervisor", { tag: "DOWN", name: p.name, reason: error.message });
+    }
+  }
+  ready.splice(0, next);
+  awake = ready.length > 0;
+  if (awake) bell.port2.postMessage(0);
+  busy += performance.now() - began;
+  hand_over();
+}
+/** Gives the page what is new: mail for other workers, and flames that were lit or went out. */
+function hand_over() {
+  pushes.forEach((b, e) => mail.push([`engine:${e}`, b])); pushes = [];
+  if (!mail.length && !told.length && !lit.length) return;
+  const fresh = new Float32Array(lit);
+  postMessage({ mail, told, fresh }, [fresh.buffer]);
+  mail = []; told = []; lit = [];
+}
+const tell = (event) => told.push(event), log = (kind, text) => tell({ log: text, kind });
+const n0 = (n) => Math.round(n).toLocaleString("en-US"), pct = (x) => `${Math.round(x * 100)}%`;
+
+// ---- Flames. While one has no mail, it is only a row of four numbers and a state. ----
+const DEAD = 0, IDLE = 1, BURNING = 2, FROZEN = 3;
+let board, life, pile, lit = [], stuck = new Map();
+const block = (id) => Math.floor((id - 1) / 10), home = (id) => 1 + block(id) % crew;
+const row = (id) => Math.floor(block(id) / crew) * 10 + (id - 1) % 10;
+const idAt = (i) => (Math.floor(i / 10) * crew + me - 1) * 10 + i % 10 + 1;
+function wake(id) {
+  if (typeof id !== "number" || !me || home(id) !== me) return null;
+  const i = row(id); if (life[i] !== IDLE && life[i] !== BURNING) return null;
+  const b = i * 4, p = { name: id, behaviour: flame, box: null, queued: false, state: { lit: board[b], end: board[b + 1], fuel: board[b + 2], burns: board[b + 3], as: life[i] } };
+  procs.set(id, p); return p;
+}
+function sleep(p) { const i = row(p.name), s = p.state; board.set([s.lit, s.end, s.fuel, s.burns], i * 4); life[i] = s.as; procs.delete(p.name); }
+function die(id) { life[row(id)] = DEAD; lit.push(id, now(), 0, 0); }
+
+/** A flame. It burns the fuel it gets, pushes its engine, and asks for more. */
+function flame(s, msg, self) {
+  const e = engineOf(self);
+  switch (msg.tag) {
+    case "fuel":
+      s.lit = now() - s.end < 1 ? s.end : now();        // go on where the last burn ended, even if the mail was late
+      s.end = s.lit + .5 + Math.random() * .45; s.fuel = msg.amount; s.burns++; s.as = BURNING;
+      lit.push(self, s.lit, s.end - s.lit, s.fuel);
+      send(`engine:${e}`, { tag: "push", engine: e, impulse: s.fuel * (s.end - s.lit) });
+      sendAt(s.end, self, { tag: "burned_out" });
+      return;
+    case "burned_out": s.as = IDLE; send(`injector:${e}`, { tag: "empty", from: self }); return;
+    case "freeze": s.as = FROZEN; stuck.set(self, now()); lit.push(self, s.lit, Math.max(.01, now() - s.lit), 0); return;
+    case "put_out": throw new Error(msg.why ?? "put out");   // let it crash
+    case "burst": {                                          // the tanks broke, and all the fuel goes at once
+      const long = 2.4 + Math.random() * 3.4; s.lit = now() + Math.random() * .3; s.end = s.lit + long; s.as = BURNING;
+      lit.push(self, s.lit, long, 9); sendAt(s.end, self, { tag: "put_out", why: "the rocket is gone" }); return;
+    }
+  }
+}
+/** Hands out fuel for one engine. Every worker has one for each engine. */
+function injector(s, msg) {
+  if (msg.tag === "empty") { if (s.open) send(msg.from, { tag: "fuel", amount: s.throttle }); return; }
+  if (msg.tag !== "valve") return;
+  s.throttle = msg.throttle ?? s.throttle;
+  if (msg.open === undefined || msg.open === s.open) return;
+  s.open = msg.open;
+  if (s.open) for (let i = 0; i < life.length; i++) if (life[i] === IDLE && PATTERN[i % 10] === s.e) sendAfter(Math.random() * msg.within, idAt(i), { tag: "fuel", amount: s.throttle });
+}
+/** Hears about every crash. If it may, it starts the flame again under the same ID. */
+function supervisor(s, msg) {
+  switch (msg.tag) {
+    case "DOWN": s.fell++; if (s.again) sendAfter(.5, "supervisor", { tag: "restart", id: msg.name }); if (!s.summing) { s.summing = true; sendAfter(.6, "supervisor", { tag: "sum" }); } return;
+    case "sum": if (s.fell && !s.over) tell({ fell: s.fell }); s.fell = 0; s.summing = false; return;
+    case "restart": { const i = row(msg.id); if (life[i] !== DEAD || !s.again || s.over) return; board.fill(0, i * 4, i * 4 + 4); life[i] = IDLE; pile[i] = 0; tell({ rose: 1 }); send(`injector:${engineOf(msg.id)}`, { tag: "empty", from: msg.id }); return; }
+    case "policy":
+      s.again = msg.again;
+      if (s.again) for (let i = 0; i < life.length; i++) if (life[i] === DEAD) sendAfter(Math.random() * 1.5, "supervisor", { tag: "restart", id: idAt(i) });
+      return;
+    case "rounds": {          // a frozen flame does not crash, so nobody hears DOWN. Only silence gives it away.
+      let silent = 0;
+      if (s.again && !s.over) for (const [id, since] of stuck) if (now() - since > 2) { stuck.delete(id); die(id); silent++; send("supervisor", { tag: "DOWN", name: id, reason: "no answer" }); }
+      if (silent) tell({ silent }); sendAfter(1, "supervisor", { tag: "rounds" }); return;
+    }
+    case "over": s.over = true; return;
+  }
+}
+/** Dirt in the fuel: it puts out a few flames at random, again and again. */
+function bad_fuel(s, msg) {
+  if (msg.tag === "spoil") s.share = msg.share;
+  if (!s.share) return;
+  hit("put_out", s.share * .25, null, "bad fuel"); sendAfter(.25, "bad_fuel", { tag: "again" });
+}
+/** Sends the same message to a share of the flames, picked at random. */
+function hit(tag, share, engine, why) {
+  for (let i = 0; i < life.length; i++) if ((life[i] === IDLE || life[i] === BURNING) && (engine == null || PATTERN[i % 10] === engine) && Math.random() < share) send(idAt(i), { tag, why });
+}
+
+// ---- The rocket's own actors. They live in worker 0. ----
+/** An engine knows only the pushes it gets. If flames go missing, it simply feels less. */
+function engine(s, msg, self) {
+  switch (msg.tag) {
+    case "push": s.fresh += msg.impulse; return;
+    case "start": s.on = true; send(`injector:${s.e}`, { tag: "valve", open: true, throttle: 1, within: msg.within }); return;
+    case "throttle": s.throttle = msg.to; send(`injector:${s.e}`, { tag: "valve", throttle: msg.to }); return;
+    case "cut": s.on = false; send(`injector:${s.e}`, { tag: "valve", open: false }); return;
+    case "tick": {
+      const t = now(), dt = Math.max(.001, t - s.at); s.at = t;
+      s.rate += (s.fresh / dt - s.rate) * (1 - Math.exp(-dt / .4)); s.fresh = 0;
+      const power = s.rate / s.flames;
+      send("rocket", { tag: "thrust", e: s.e, power }); send("computer", { tag: "thrust", e: s.e, power });
+      sendAfter(.033, self, { tag: "tick" });
+    }
+  }
+}
+/** Counts down, and holds on to the rocket until the engines are strong enough. */
+function tower(s, msg) {
+  switch (msg.tag) {
+    case "go": s.n = 10; s.check = msg.check; log("tower", "The countdown is running"); send("tower", { tag: "count" }); return;
+    case "count":
+      if (s.stopped) return;
+      tell({ count: s.n });
+      if (s.n === 6) { log("tower", "start to the four engines"); for (let e = 0; e < 4; e++) sendAfter(e * .12, `engine:${e}`, { tag: "start", within: .9 }); }
+      if (s.n === 1) send("computer", { tag: "ready?" });
+      if (s.n === 0) { for (const e of [4, 5]) send(`engine:${e}`, { tag: "start", within: .25 }); sendAfter(.75, "rocket", { tag: "release" }); return; }
+      s.n--; sendAfter(1, "tower", { tag: "count" }); return;
+    case "no_go":
+      if (!s.check) { log("tower", "An engine is weak, but you switched the check off"); return; }
+      s.stopped = true; for (let e = 0; e < 6; e++) send(`engine:${e}`, { tag: "cut" });
+      log("crash", `${ENGINES[msg.e].name} has only ${pct(msg.power)} of its power. The tower does not let go`); tell({ stopped: msg.e, power: msg.power });
+  }
+}
+/** Steers and sets the throttle. It knows only what the engines and the rocket tell it. */
+function computer(s, msg) {
+  switch (msg.tag) {
+    case "thrust": s.power[msg.e] = msg.power; return;
+    case "ready?": { const e = [0, 1, 2, 3].find((i) => s.power[i] < .88); if (e !== undefined) send("tower", { tag: "no_go", e, power: s.power[e] }); return; }
+    case "released": s.flying = true; s.since = now(); return;
+    case "feel": {
+      const on = (e) => e < 4 || !msg.dropped;
+      if (s.flying && now() - s.since > 1.5 && !msg.cut) {
+        let missing = 0, whole = 0, soft = 1 - Math.exp(-.012);
+        for (let e = 0; e < 6; e++) if (on(e)) {
+          whole += ENGINES[e].push; s.calm[e] += (s.power[e] - s.calm[e]) * soft; missing += ENGINES[e].push * (e < 4 ? s.want : 1) - ENGINES[e].push * s.calm[e];
+          const level = s.power[e] < .05 ? 0 : s.power[e] < .5 ? 1 : s.power[e] < .8 ? 2 : 3;
+          if (level < s.seen[e] && msg.fuel[e] > .02) { s.seen[e] = level; log("crash", level ? `${ENGINES[e].name} is down to ${pct(s.power[e])}` : `${ENGINES[e].name} is out`); tell({ weak: e, level }); }
+          if (level > s.seen[e] + 1) s.seen[e] = level;
+        }
+        // The four engines can give 9% more than planned. The boosters burn solid fuel and have no throttle.
+        const want = missing / whole > .05 ? 1.09 : missing / whole < .015 ? 1 : s.want;
+        if (want !== s.want) { s.want = want; for (let e = 0; e < 4; e++) send(`engine:${e}`, { tag: "throttle", to: want }); log("computer", `throttle ${pct(want)} to the four engines`); }
+      }
+      // Turn the engines so that the push goes through the middle of the rocket, and the nose goes where it should.
+      const F = ENGINES.reduce((a, g, e) => a + (on(e) ? g.push * s.power[e] : 0), 0);
+      if (!s.flying || msg.cut || F < 1e5) return;
+      let tx = 0, tz = 0; ENGINES.forEach((g, e) => { if (on(e)) { tx += g.z * g.push * s.power[e]; tz += g.x * g.push * s.power[e]; } });
+      const T = [0, 1, 2].map((i) => msg.inertia * (.16 * msg.err[i] - .75 * msg.spin[i])), arm = msg.cg * F, top = .1;
+      const aim = [Math.max(-top, Math.min(top, (T[2] - tz) / arm)), Math.max(-top, Math.min(top, -(T[0] + tx) / arm))];
+      send("rocket", { tag: "steer", aim });
+      if (Math.abs(aim[0]) >= top || Math.abs(aim[1]) >= top) { if (++s.hard === 60) { log("crash", "Flight computer: I can't hold the nose straight"); tell({ phase: "spin" }); } } else if (s.hard < 60) s.hard = 0;
+    }
+  }
+}
+// Small helpers for turning things in space
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const turn = (q, v) => { const u = [q[0], q[1], q[2]], t = cross(u, v).map((x) => 2 * x), c = cross(u, t); return [0, 1, 2].map((i) => v[i] + q[3] * t[i] + c[i]); };
+const back = (q, v) => turn([-q[0], -q[1], -q[2], q[3]], v), unit = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); };
+const G = 9.81, EARTH = 6371e3, FLOOR = -12;
+
+/** The rocket: its mass, its place, its speed. The only thing that lifts it is the thrust the engines report. */
+function rocket(s, msg) {
+  switch (msg.tag) {
+    case "thrust": s.power[msg.e] = msg.power; return;
+    case "steer": s.want = msg.aim; return;
+    case "release": s.free = true; send("computer", { tag: "released" }); log("tower", "release to the rocket"); tell({ released: true }); return;
+    case "tick": {
+      const t = now(), real = Math.min(.1, t - s.at); s.at = t;
+      if (s.free && !s.over) { let left = real * s.warp; while (left > 1e-6 && !s.over) { const dt = Math.min(.04, left); left -= dt; fly(s, dt); } }
+      report(s, t);
+      if (!s.gone) sendAfter(.0165, "rocket", { tag: "tick" });
+    }
+  }
+}
+const massOf = (s) => 190e3 + 1000e3 * s.fuel[0] + (s.dropped ? 0 : 190e3 + 630e3 * (s.fuel[4] + s.fuel[5]));
+function fly(s, dt) {
+  s.t += dt;
+  const m = massOf(s), h = s.p[1] - FLOOR, axis = turn(s.q, [0, 1, 0]), cg = s.dropped ? 44 : 36, inertia = m * 95 * 95 / 12;
+  for (let i = 0; i < 2; i++) s.aim[i] += Math.max(-.25 * dt, Math.min(.25 * dt, s.want[i] - s.aim[i]));
+  // The push, engine by engine, and how each one twists the rocket
+  let F = 0; const twist = [0, 0, 0];
+  ENGINES.forEach((g, e) => {
+    const tank = e < 4 ? 0 : e; if (s.fuel[tank] <= 0 || (e > 3 && s.dropped)) return;
+    const f = g.push * s.power[e]; F += f;
+    s.fuel[tank] = Math.max(0, s.fuel[tank] - s.power[e] * dt / (e < 4 ? 480 * 4 : 126));
+    const r = cross([g.x, -cg, g.z], [f * s.aim[0], f, f * s.aim[1]]); for (let i = 0; i < 3; i++) twist[i] += r[i];
+  });
+  s.F = F;
+  const along = turn(s.q, unit([s.aim[0], 1, s.aim[1]])), speed = Math.hypot(...s.v), air = 1.225 * Math.exp(-h / 8400), press = .5 * air * speed * speed;
+  const wind = speed > 1 ? unit(s.v) : axis, slip = cross(wind, axis), side = Math.hypot(...slip);
+  const g = G * (EARTH / (EARTH + h)) ** 2 - s.v[0] ** 2 / (EARTH + h);
+  const drag = press * (32 + 500 * side * side), lift = press * 120 * dot(wind, axis);
+  for (let i = 0; i < 3; i++) s.v[i] += ((along[i] * F - wind[i] * drag + (axis[i] - wind[i] * dot(wind, axis)) * lift) / m - (i === 1 ? g : 0)) * dt;
+  // The air wants to turn the rocket sideways
+  const tw = turn(s.q, twist); for (let i = 0; i < 3; i++) s.w[i] += (tw[i] + slip[i] * press * 90 * 11) / inertia * dt;
+  const roll = dot(s.w, axis); for (let i = 0; i < 3; i++) s.w[i] -= axis[i] * roll * Math.min(1, dt * 2) + s.w[i] * Math.min(.5, air * speed * 4e-5 * dt);
+  if (s.p[1] <= 0 && s.v[1] < 0 && !s.left) { s.v = [0, 0, 0]; s.w = [0, 0, 0]; s.p[1] = 0; s.sat = (s.sat || 0) + dt; }
+  for (let i = 0; i < 3; i++) s.p[i] += s.v[i] * dt;
+  const [a, b, c, d] = s.q, [x, y, z] = s.w.map((k) => k * dt / 2);
+  s.q = [a + x * d + y * c - z * b, b + y * d + z * a - x * c, c + z * d + x * b - y * a, d - x * a - y * b - z * c]; const l = Math.hypot(...s.q); s.q = s.q.map((k) => k / l);
+  s.top = Math.max(s.top, h); if (s.p[1] > 1) s.left = true;
+  milestones(s, h, speed, press, F, m * g, dt);
+  if (!s.over) guide(s, h, m, F, g, axis, inertia, cg, speed, dt, press);
+  // How it can end
+  const tip = turn(s.q, [0, 96, 0]).map((k, i) => k + s.p[i]), low = Math.min(s.p[1] + (s.p[0] ** 2 + s.p[2] ** 2 < 1600 && s.p[1] > -3 ? 0 : -FLOOR), tip[1] - FLOOR);
+  if (s.sat > 6) return end(s, "weak");
+  if (s.left && low < 0) return end(s, s.p[0] > 700 || s.p[0] < -9000 ? "sea" : "ground");
+  if (s.p[1] < 108 && s.p[1] + 96 > 0 && Math.abs(s.p[2]) < 12 && (s.p[0] < -7 && s.p[0] > -30 || (tip[0] < -14 && tip[0] > -30 && tip[1] < 108))) return end(s, "tower");
+  if ((press * side > 7000 || Math.hypot(...s.w) > .3) && h > 300) return end(s, "broke");
+}
+/** Tells the flight computer how the rocket feels, and where the nose should point. */
+function guide(s, h, m, F, g, axis, inertia, cg, speed, dt, press) {
+  let lean = 0;                                             // degrees from straight up
+  if (h > 180 && !s.dropped) { lean = 64 * Math.pow(Math.min(1, (h - 180) / 46000), .6); if (speed > 60) { const path = Math.atan2(s.v[0], s.v[1]) * 57.3; lean = Math.max(path - 5, Math.min(path + 5, lean)); } }
+  else if (s.dropped) { const up = g + (150e3 - s.p[1]) * .00016 - s.v[1] * .025; lean = 90 - Math.asin(Math.max(-.3, Math.min(.8, up / Math.max(1, F / m)))) * 57.3; if (press > 1500) { const path = Math.atan2(s.v[0], s.v[1]) * 57.3; lean = Math.max(path - 5, Math.min(path + 5, lean)); } }
+  s.lean += Math.max(-3 * dt, Math.min(3 * dt, lean - s.lean)); lean = s.lean;
+  const goal = [Math.sin(lean / 57.3), Math.cos(lean / 57.3), h > 60 && h < 40000 ? -s.v[2] * .002 : 0];
+  send("computer", { tag: "feel", err: back(s.q, cross(axis, unit(goal))), spin: back(s.q, s.w), inertia, cg, dropped: s.dropped, cut: s.cut, fuel: [s.fuel[0], s.fuel[0], s.fuel[0], s.fuel[0], s.fuel[4], s.fuel[5]] });
+}
+function milestones(s, h, speed, press, F, weight, dt) {
+  const once = (key, when, act) => { if (when && !s.done[key]) { s.done[key] = true; act(); } };
+  once("clear", s.p[1] > 112, () => { log("rocket", "I have cleared the tower"); tell({ phase: "clear" }); });
+  s.press = Math.max(s.press, press); s.now_press = press;
+  once("maxq", s.press > 15000 && press < s.press * .985, () => { log("rocket", "The strongest wind is behind me"); tell({ phase: "maxq" }); });
+  if (!s.dropped && s.fuel[4] <= .004 && s.fuel[5] <= .004) drop(s);
+  // A booster that lost its flames still has fuel, and is heavy. After the other one is empty, both go.
+  if (!s.dropped && s.t > 5 && Math.min(s.fuel[4], s.fuel[5]) <= 0) drop(s);
+  once("orbit", s.v[0] > 7790 && h > 110e3, () => { cut(s); s.over = true; log("rocket", "Engines off. I am in orbit"); tell({ end: "orbit", h, speed }); });
+  once("dry", s.fuel[0] <= 0, () => { cut(s); log("crash", "The tanks are empty"); tell({ phase: "dry" }); });
+  s.short = F < weight * .98 && s.left ? (s.short || 0) + dt : 0;
+  if (!s.dropped && !s.dry) once("weak", s.short > .8 && s.fuel[4] > .03, () => { log("crash", "The push is less than my weight. I am losing speed"); tell({ phase: "weak" }); });
+  // Time runs faster once the first seconds are over, and slows down again before it hits something.
+  const fall = s.v[1] < -5 ? h / -s.v[1] : 1e9, ill = s.done.weak || s.done.dry, want = !s.lapse || s.t < 18 ? 1 : fall < 9 ? 1 : Math.hypot(...s.w) > .12 && !s.done.dry ? 1 : ill ? (fall < 25 ? 2.5 : s.dropped ? 40 : 6) : s.dropped ? (s.t < 134 ? 2 : 13) : s.t > 121 ? 1.5 : 4;
+  s.warp += (want - s.warp) * (want < s.warp ? .3 : .02);
+}
+function drop(s) { s.dropped = true; for (const e of [4, 5]) send(`engine:${e}`, { tag: "cut" }); log("rocket", "The boosters are done. I let them go"); tell({ phase: "dropped", p: [...s.p], v: [...s.v], q: [...s.q] }); }
+function cut(s) { s.cut = true; for (let e = 0; e < 6; e++) send(`engine:${e}`, { tag: "cut" }); }
+function end(s, how) {
+  s.over = true; cut(s); if (how === "weak") { s.gone = true; log("crash", "I can't leave the pad"); tell({ end: how }); return; }
+  s.gone = s.hit = true;
+  log("crash", { ground: "The rocket hit the ground", sea: "The rocket hit the sea", tower: "The rocket hit the tower", broke: "The wind broke the rocket apart" }[how]);
+  tell({ end: how, p: [...s.p], q: [...s.q], v: [...s.v], h: s.p[1] - FLOOR, speed: Math.hypot(...s.v), top: s.top, size: .45 + .55 * Math.min(1, massOf(s) / 2.2e6) });
+  mail.push(["flames", { tag: "burst" }]);
+}
+function report(s, t) {
+  const m = massOf(s);
+  tell({ flight: { at: t, t: s.t, p: [...s.p], v: [...s.v], q: [...s.q], aim: [...s.aim], power: [...s.power], fuel: [s.fuel[0], s.fuel[4], s.fuel[5]], F: s.free ? s.F : ENGINES.reduce((a, g, e) => a + g.push * s.power[e], 0), W: m * G, warp: s.warp, dropped: s.dropped, free: s.free, over: s.over, press: s.now_press || 0 } });
+  hand_over();
+}
+
+// ---- Letters from the page ----
+onmessage = ({ data }) => {
+  if (data.start) {
+    ({ me, crew, total, pace } = data.start);
+    if (!me) {
+      const flames = [0, 0, 0, 0, 0, 0]; for (const e of PATTERN) flames[e] += total / 10;
+      ENGINES.forEach((g, e) => { spawn(`engine:${e}`, engine, { e, flames: flames[e], fresh: 0, rate: 0, at: now(), throttle: 1, on: false }); send(`engine:${e}`, { tag: "tick" }); });
+      spawn("tower", tower, { n: 10 }); spawn("computer", computer, { power: [0, 0, 0, 0, 0, 0], calm: [1, 1, 1, 1, 1, 1], seen: [3, 3, 3, 3, 3, 3], want: 1, hard: 0 }); spawn("supervisor", () => {}, {});
+      spawn("rocket", rocket, { at: now(), t: 0, p: [0, 0, 0], v: [0, 0, 0], q: [0, 0, 0, 1], w: [0, 0, 0], aim: [0, 0], want: [0, 0], power: [0, 0, 0, 0, 0, 0], fuel: { 0: 1, 4: 1, 5: 1 }, F: 0, warp: 1, top: 0, press: 0, done: {}, lean: 0, lapse: data.start.lapse });
+      send("rocket", { tag: "tick" });
+    } else {
+      const blocks = Math.floor((total / 10 - me) / crew) + 1, n = blocks * 10;
+      board = new Float32Array(n * 4); life = new Uint8Array(n).fill(IDLE); pile = new Uint16Array(n);
+      for (let e = 0; e < 6; e++) spawn(`injector:${e}`, injector, { e, open: false, throttle: 1 });
+      spawn("supervisor", supervisor, { again: false, fell: 0 }); spawn("bad_fuel", bad_fuel, { share: 0 }); send("supervisor", { tag: "rounds" });
+    }
+  }
+  if (data.pace) { pace = data.pace; const r = procs.get("rocket"); if (r) r.state.at = now(); setAlarm(); }
+  if ("lapse" in data) procs.get("rocket").state.lapse = data.lapse;
+  if (data.mail) for (const [to, msg] of data.mail) {
+    if (to === "flames") { stuck.clear(); send("supervisor", { tag: "over" }); for (let i = 0; i < life.length; i++) { life[i] = IDLE; send(idAt(i), msg); } }
+    else send(to, msg);
+  }
+  if (data.hit) hit(data.hit.tag, data.hit.share, data.hit.engine, data.hit.why);
+  if (data.sweep) {           // your pointer knows no IDs, so every worker looks which of its flames are close to it
+    const { from: o, dir: d, reach, wide, aim } = data.sweep, t = now();
+    for (let i = 0; i < life.length; i++) if (life[i] === BURNING) {
+      const age = t - board[i * 4]; if (age < 0) continue;
+      const p = flamePath(idAt(i), age, wide, aim[0], aim[1]).map((x, k) => x - o[k]), k = dot(p, d);
+      if (dot(p, p) - k * k < reach * reach) send(idAt(i), { tag: "put_out", why: "put out by hand" });
+    }
+  }
+  if (data.ask) { const i = row(data.ask); postMessage({ told: [{ card: data.ask, as: life[i], burns: board[i * 4 + 3], fuel: board[i * 4 + 2], mail: pile[i], worker: me }], mail: [] }); }
+  if (data.count) {
+    const living = [0, 0, 0, 0, 0, 0], frozen = [0, 0, 0, 0, 0, 0]; let burning = 0;
+    if (me) for (let i = 0; i < life.length; i++) { const e = PATTERN[i % 10]; if (life[i] === FROZEN) frozen[e]++; else if (life[i]) living[e]++; if (life[i] === BURNING) burning++; }
+    postMessage({ mail: [], told: [{ count_of: me, living, frozen, burning, handled, busy, awake: procs.size }] });
+  }
+};
+</script>
+
+<script>
+{
+const $ = (id) => document.getElementById(id), num = new Intl.NumberFormat("en-US");
+const canvas = $("sky"), gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "high-performance" });
+const wires = $("wires"), pen = wires.getContext("2d");
+const phone = matchMedia("(max-width:760px)"), calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const asked = new URLSearchParams(location.search), FLOOR = -12, BIG = 6371e3;
+
+// ---- Vectors and matrices ----
+const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], sub = (a, b) => add(a, b, -1);
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], size = (v) => Math.hypot(v[0], v[1], v[2]), unit = (v) => { const l = size(v) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const turn = (q, v) => { const t = cross(q, v).map((x) => 2 * x), c = cross(q, t); return [0, 1, 2].map((i) => v[i] + q[3] * t[i] + c[i]); };
+const back = (q, v) => turn([-q[0], -q[1], -q[2], q[3]], v);
+const pose = (q, p) => { const x = turn(q, [1, 0, 0]), y = turn(q, [0, 1, 0]), z = turn(q, [0, 0, 1]); return new Float32Array([...x, 0, ...y, 0, ...z, 0, ...p, 1]); };
+const times = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; };
+const look = (eye, x, y, z) => new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, eye), -dot(y, eye), -dot(z, eye), 1]);
+const mix = (a, b, k) => a + (b - a) * k, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+
+// ---- Shapes. Each point has a place, a direction, a color, and how much it shines. ----
+const mesh = [], parts = {};
+const point = (p, n, c, s) => mesh.push(...p, ...n, ...c, s);
+/** A round shape: a line of [radius, height] turned around its middle. */
+function lathe(line, x, z, color, shine = .3, around = 40) {
+  for (let i = 0; i + 1 < line.length; i++) {
+    const [r0, y0, c0] = line[i], [r1, y1] = line[i + 1], c = c0 ?? color, sl = Math.hypot(r1 - r0, y1 - y0) || 1, ny = (r0 - r1) / sl, nr = (y1 - y0) / sl;
+    for (let k = 0; k < around; k++) {
+      const v = [[k, r0, y0], [k + 1, r0, y0], [k + 1, r1, y1], [k, r0, y0], [k + 1, r1, y1], [k, r1, y1]];
+      for (const [j, r, y] of v) { const a = j / around * 6.28319, s = Math.sin(a), o = Math.cos(a); point([x + o * r, y, z + s * r], [o * nr, ny, s * nr], c, shine); }
+    }
+  }
+}
+/** A bar from a to b. */
+function bar(a, b, w, color, shine = .15, d = w) {
+  const y = unit(sub(b, a)), x = unit(cross(Math.abs(y[1]) > .9 ? [0, 0, 1] : [0, 1, 0], y)), z = cross(x, y);
+  const at = (i, j, k) => add(add(k ? b : a, x, i * w / 2), z, j * d / 2);
+  const face = (p, q, r, s, n) => { for (const v of [p, q, r, p, r, s]) point(v, n, color, shine); };
+  for (const [n, i, j] of [[x, 1, 0], [x, -1, 0], [z, 0, 1], [z, 0, -1]]) { const m = n.map((k) => k * (i || j)), [p, q] = i ? [[i, -1], [i, 1]] : [[-1, j], [1, j]]; face(at(...p, 0), at(...q, 0), at(...q, 1), at(...p, 1), m); }
+  face(at(-1, -1, 0), at(1, -1, 0), at(1, 1, 0), at(-1, 1, 0), y.map((k) => -k)); face(at(-1, -1, 1), at(1, -1, 1), at(1, 1, 1), at(-1, 1, 1), y);
+}
+const box = (x0, y0, z0, x1, y1, z1, c, s = .1) => bar([(x0 + x1) / 2, y0, (z0 + z1) / 2], [(x0 + x1) / 2, y1, (z0 + z1) / 2], x1 - x0, c, s, z1 - z0);
+function part(name, make) { const from = mesh.length / 10; make(); parts[name] = [from, mesh.length / 10 - from]; }
+const WHITE = [.80, .80, .78], BLACK = [.035, .036, .042], RUST = [.50, .17, .05], STEEL = [.30, .31, .33], DARK = [.10, .10, .11], RED = [.45, .06, .04], STONE = [.36, .355, .34];
+
+part("rocket", () => {
+  lathe([[4.1, 3.6, DARK], [4.2, 3.7, BLACK], [4.2, 8.5, WHITE], [4.2, 13, RUST], [4.2, 41, WHITE], [4.2, 42.5, BLACK], [4.2, 46.5, WHITE], [4.2, 49, RUST], [4.2, 62, WHITE], [4.1, 64, BLACK], [3.1, 70, WHITE], [3.1, 80, BLACK], [3.1, 81.2, WHITE], [3.1, 84, WHITE], [2.85, 87.4], [2.3, 90.6], [1.5, 93.4], [.6, 95.4], [0, 96]], 0, 0, WHITE, .35, 64);
+  lathe([[0, 3.6], [4.1, 3.6]], 0, 0, DARK, .1);
+  for (const e of ENGINES.slice(0, 4)) { lathe([[.45, 3.8], [.42, 3], [.7, 2.1], [.98, 1], [1.15, 0]], e.x, e.z, [.26, .22, .2], .8, 24); lathe([[1.1, 0], [.9, 1], [.35, 2.9]], e.x, e.z, [.05, .045, .04], .1, 24); }
+  for (const a of [.62, 2.52, 3.76, 5.66]) { const x = Math.cos(a) * 4.32, z = Math.sin(a) * 4.32; bar([x, 9, z], [x, 63, z], .42, [.55, .54, .52], .2); }
+  for (let k = 0; k < 24; k++) { const a = k / 24 * 6.283; bar([Math.cos(a) * 4.24, 42.6, Math.sin(a) * 4.24], [Math.cos(a) * 4.24, 46.4, Math.sin(a) * 4.24], .16, [.09, .09, .1]); }
+});
+const booster = (x) => {
+  lathe([[1.5, 1.6, DARK], [2.3, .6, BLACK], [2.2, 3.4, WHITE], [1.86, 5.2, WHITE], [1.86, 15, BLACK], [1.86, 15.5, WHITE], [1.86, 26, BLACK], [1.86, 26.5, WHITE], [1.86, 37, BLACK], [1.86, 37.5, WHITE], [1.86, 47.6, RED], [1.86, 48.6, WHITE], [1.75, 50.4], [1.35, 53], [.7, 55], [0, 55.8]], x, 0, WHITE, .3, 40);
+  lathe([[.8, 2.6], [1.2, 1.4], [1.75, -.2]], x, 0, [.12, .11, .11], .4, 28); lathe([[1.7, -.2], [1.1, 1.4], [.6, 2.6]], x, 0, [.03, .03, .03], .1, 28);
+  const s = Math.sign(x); for (const y of [9, 45]) bar([x - s * 1.8, y, 0], [s * 4.2, y, 0], .5, STEEL); bar([x, 5, 1.95], [x, 48, 1.95], .35, [.6, .6, .58]);
+};
+part("left", () => booster(-6.4)); part("right", () => booster(6.4));
+part("pad", () => {
+  // The platform, with a hole for the fire
+  const Y0 = -6, Y1 = -1.2; box(-34, Y0, -18, 22, Y1, -5, STEEL); box(-34, Y0, 5, 22, Y1, 18, STEEL); box(-34, Y0, -5, -11, Y1, 5, STEEL); box(11, Y0, -5, 22, Y1, 5, STEEL);
+  for (const x of [-31, -14, 1, 19]) for (const z of [-15, 15]) bar([x, FLOOR, z], [x, Y0, z], 3, DARK);
+  for (let x = -34; x <= 22; x += 4) for (const z of [-18, 18]) bar([x, Y1, z], [x, Y1 + 1.1, z], .12, [.6, .55, .2]); for (const z of [-18, 18]) bar([-34, Y1 + 1.1, z], [22, Y1 + 1.1, z], .12, [.6, .55, .2]);
+  for (const x of [-8.6, 8.6]) for (const z of [-1.6, 1.6]) bar([x, Y1, z], [x * .97, .7, z], 1, STEEL);
+  // The tower
+  const [L, R, N, F] = [-29, -18, -5.5, 5.5], top = 104, T = [.36, .35, .34], step = 8.5;
+  for (const x of [L, R]) for (const z of [N, F]) bar([x, Y1, z], [x, top, z], 1, T);
+  for (let y = 5, k = 0; y <= top; y += step, k++) {
+    for (const z of [N, F]) { bar([L, y, z], [R, y, z], .5, T); bar(k & 1 ? [L, y - step, z] : [R, y - step, z], k & 1 ? [R, y, z] : [L, y, z], .34, T); }
+    for (const x of [L, R]) { bar([x, y, N], [x, y, F], .5, T); bar(k & 1 ? [x, y - step, N] : [x, y - step, F], k & 1 ? [x, y, F] : [x, y, N], .34, T); }
+    box(L, y - .15, N, R, y + .1, F, [.22, .22, .23]);
+  }
+  box(-26, Y1, -2.4, -21.5, top + 3, 2.4, [.26, .27, .29]); bar([-23, top, 0], [-23, top + 20, 0], .5, RED); bar([-30, top + 5, 0], [-8, top + 7, 0], .9, RED); bar([-23, top + 13, 0], [-9, top + 7, 0], .25, RED);
+  for (const y of [18, 52]) { bar([R, y, -4], [-9, y, -4], .5, T); }
+  // Around the pad: three lightning masts, the water tower and two round tanks
+  for (const [x, z] of [[-104, 6], [96, 30], [34, -128]]) { for (const [i, j] of [[1, 1], [1, -1], [-1, 0]]) { bar([x + i * 5, FLOOR, z + j * 5], [x + i * .7, 118, z + j * .7], .36, [.42, .42, .43]); } for (let y = 5; y < 115; y += 13) { const w = 5 * (1 - (y + 12) / 130) + .7; bar([x + w, y, z + w], [x + w, y, z - w], .3, STEEL); bar([x + w, y, z - w], [x - w, y, z], .3, STEEL); bar([x - w, y, z], [x + w, y, z + w], .3, STEEL); } bar([x, 116, z], [x, 142, z], .7, [.75, .75, .75]); }
+  lathe([[1.6, FLOOR], [1.6, 62], [7.5, 68], [9, 72], [9, 77], [6, 82], [0, 84]], -104, -74, [.62, .64, .66], .3, 24); for (const a of [0, 1.05, 2.1, 3.14, 4.19, 5.24]) bar([-104 + Math.cos(a) * 9, FLOOR, -74 + Math.sin(a) * 9], [-104 + Math.cos(a) * 8, 71, -74 + Math.sin(a) * 8], .7, [.55, .57, .6]);
+  for (const [x, z] of [[118, -96], [-130, 70]]) { const b = []; for (let k = 0; k <= 12; k++) b.push([Math.max(.01, 13 * Math.sin(k / 12 * 3.14159)), FLOOR + 17 - 13 * Math.cos(k / 12 * 3.14159)]); lathe(b, x, z, [.78, .78, .77], .4, 28); for (let a = 0; a < 6.2; a += .785) bar([x + Math.cos(a) * 11, FLOOR, z + Math.sin(a) * 11], [x + Math.cos(a) * 12, FLOOR + 14, z + Math.sin(a) * 12], .7, STEEL); }
+  // The hall where rockets are put together, far away
+  box(-1500, FLOOR, -1750, -1290, FLOOR + 160, -1590, [.62, .62, .61]); box(-1290, FLOOR, -1720, -1180, FLOOR + 64, -1610, [.5, .5, .5]); box(-1440, FLOOR, -1590, -1410, FLOOR + 138, -1588, [.16, .17, .2]); box(-1380, FLOOR, -1590, -1350, FLOOR + 138, -1588, [.16, .17, .2]);
+});
+part("arms", () => { for (const [y, w] of [[30, 1], [58, 1], [83.5, 1.5]]) { const to = y > 70 ? 14.6 : 13.4, T = [.44, .43, .41]; for (const z of [-w, w]) for (const h of [0, 2.4]) bar([0, y + h, z], [to, y + h, z], .3, T); for (let x = 0; x < to; x += 2.4) for (const z of [-w, w]) bar([x, y, z], [Math.min(to, x + 2.4), y + 2.4, z], .2, T); box(0, y - .1, -w, to, y + .1, w, [.25, .25, .26]); } });
+part("chunk", () => { box(-1.6, -2.2, -.2, 1.6, 2.2, .2, [.35, .32, .3]); });
+
+// ---- The graphics chip ----
+const wide16 = gl && (gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float"));
+const HOURS = {
+  dawn: { sun: [.60, .075, -.78], light: [2.7, 1.15, .42], near: [1.35, .56, .22], far: [.26, .31, .56], ambient: [.13, .16, .27], lamp: .85, stars: .25, gain: 1.05, cloud: [.85, .42, .33] },
+  day: { sun: [.42, .68, .6], light: [2.9, 2.7, 2.4], near: [.95, 1, 1.05], far: [.72, .86, 1.08], ambient: [.40, .50, .66], lamp: 0, stars: 0, gain: .86, cloud: [1.25, 1.25, 1.27] },
+  night: { sun: [-.5, .45, .55], light: [.075, .1, .17], near: [.022, .034, .07], far: [.016, .026, .058], ambient: [.012, .017, .032], lamp: 1.5, stars: 1, gain: 1.25, cloud: [.05, .065, .1] },
+};
+const NOISE = `
+uint mixed(uvec2 p){ uint x=p.x*1664525u+p.y*1013904223u; x^=x>>16; x*=0x45d9f3bu; x^=x>>16; x*=0x45d9f3bu; x^=x>>16; return x; }
+float cell(vec2 p){ return float(mixed(uvec2(ivec2(p)))>>8)/16777216.; }
+float noise(vec2 p){ vec2 i=floor(p),f=p-i; f=f*f*(3.-2.*f); return mix(mix(cell(i),cell(i+vec2(1,0)),f.x),mix(cell(i+vec2(0,1)),cell(i+vec2(1,1)),f.x),f.y); }
+/* Layers of noise. foot is the size of a pixel, so that detail finer than that is left out. */
+float fbm(vec2 p,float foot){ float s=0.,a=.5; for(int i=0;i<5;i++){ float seen=1.-smoothstep(.35,1.1,foot); s+=a*mix(.5,noise(p),seen); if(seen<=0.){ s+=a*.5; break; } p=mat2(1.6,1.2,-1.2,1.6)*p+17.; foot*=2.; a*=.5; } return s; }`;
+const LIGHT = `uniform vec3 uSun,uLight,uNear,uFar,uAmbient,uFire,uFireCol; uniform float uLamp;`;
+const HEAD = "#version 300 es\nprecision highp float; precision highp int; precision highp sampler2D; precision highp sampler2DShadow;\n";
+const SCREEN = `out vec2 uv; void main(){ uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(uv*2.-1.,0,1); }`;
+const AIR = `
+/* The sky in one direction, seen from this high up. The blue comes from the length of the way through the air. */
+vec3 sky(vec3 d,float high){ float H=8200.,dip,air;
+  if(d.y>=0.) air=exp(-high/H)/(d.y+.15*pow(d.y*57.3+3.9,-1.25));
+  else { dip=(6371000.+high)*sqrt(max(0.,1.-d.y*d.y))-6371000.; air=clamp(76.*exp(-max(dip,0.)/H)-exp(-high/H)/(-d.y+.15*pow(-d.y*57.3+3.9,-1.25)),0.,76.); }
+  vec3 blue=1.-exp(-vec3(.058,.135,.331)*air*.75); float toward=dot(normalize(d*vec3(1,.35,1)),normalize(uSun*vec3(1,.35,1)))*.5+.5;
+  vec3 c=blue*mix(uFar,uNear,pow(toward,4.)*exp(-max(d.y,0.)*2.2)); float s=max(dot(d,uSun),0.);
+  c+=uLight*(pow(s,350.)*.35+pow(s,24.)*.07)*min(1.,air*.6); c+=uLight*smoothstep(.99994,.99997,s)*14.; return c; }`;
+const SETS = {
+  // Sky, clouds, sea and land, for every pixel behind the rocket
+  back: [SCREEN, LIGHT + `in vec2 uv; out vec4 o; uniform vec3 uX,uY,uZ,uEye; uniform vec2 uTan; uniform float uShift,uStars,uClock,uScorch; uniform vec3 uCloud; uniform mat4 uShade; uniform sampler2DShadow uShadow;` + NOISE + AIR + `
+  float coast(vec2 p){ return p.x-720.-(noise(vec2(p.y*.0011,3.))-.5)*420.*smoothstep(300.,1500.,abs(p.y))-(noise(vec2(p.y*.00006,9.))-.5)*30000.*smoothstep(4000.,40000.,abs(p.y)); }
+  void main(){ vec3 d=normalize(uX*(uv.x*2.-1.)*uTan.x+uY*((uv.y*2.-1.)-uShift)*uTan.y-uZ); float high=max(1.,uEye.y+12.),pix=uTan.y*2./900.;
+    vec3 c=sky(d,high);
+    if(uStars>0.||high>25000.){ vec3 a=abs(d); vec2 g=(a.x>a.y&&a.x>a.z?d.yz/a.x:a.y>a.z?d.xz/a.y:d.xy/a.z)*130.+200.; vec2 i=floor(g); float r=cell(i),w=length(g-i-.5+(vec2(cell(i+51.),cell(i+93.))-.5)*.7); c+=step(.93,r)*smoothstep(.13,.0,w)*(r-.93)*14.*max(uStars,smoothstep(25000.,70000.,high))*(1.-smoothstep(-.02,.06,-d.y)); }
+    float b=(6371000.+high)*d.y,k=high*(12742000.+high),q=b*b-k;
+    if(d.y<0.&&q>0.){ float t=k/(-b+sqrt(q)); vec2 p=uEye.xz+d.xz*t; float foot=t*pix/max(.06,-d.y)*.6;
+      float shore=coast(p); vec3 n=vec3(0,1,0),g; float wet=smoothstep(-6.,6.,shore);
+      float patches=fbm(p*.006,foot*.006),fine=fbm(p*.11,foot*.11),broad=fbm(p*.00035,foot*.00035);
+      vec3 grass=mix(vec3(.055,.07,.028),vec3(.13,.125,.06),smoothstep(.35,.65,patches*.6+fine*.4)); grass=mix(grass,vec3(.03,.045,.022),smoothstep(.52,.62,broad)*.7);
+      vec3 sand=mix(vec3(.36,.31,.23),vec3(.44,.39,.3),fine); g=mix(grass,sand,smoothstep(-75.,-45.,shore+20.*patches));
+      float lagoon=smoothstep(.555,.575,fbm(p*.0021+4.,foot*.0021))*smoothstep(230.,330.,length(p))*step(shore,-60.)+smoothstep(.57,.6,fbm(p*.00007+2.,foot*.00007))*smoothstep(5000.,9000.,length(p)); lagoon=min(lagoon,1.);
+      // The pad, its road and the trench for the fire
+      float r=max(abs(p.x)*.92+abs(p.y)*.38,abs(p.y)*.92+abs(p.x)*.38),pad=1.-smoothstep(108.,110.,r),road=(1.-smoothstep(11.,12.5,abs(abs(p.y+p.x*.12+6.)-17.)))*step(p.x,-60.)*step(-6500.,p.x);
+      vec3 stone=vec3(.30,.295,.28)*(.78+.45*fine); stone*=1.-.25*(1.-smoothstep(.0,.35+foot,min(abs(fract(p.x/9.)-.5),abs(fract(p.y/9.)-.5))*9.))*(1.-smoothstep(.2,1.,foot));
+      stone=mix(stone,vec3(.03),(.35+.6*uScorch)*exp(-pow(abs(p.y)/14.,2.))*smoothstep(130.,20.,abs(p.x))*(.6+.6*fine)); g=mix(g,vec3(.33,.31,.27)*(.75+.5*fine),road); g=mix(g,stone,pad); g=mix(g,vec3(.05,.05,.052),(1.-smoothstep(11.,11.6,abs(p.y)))*(1.-smoothstep(96.,97.,abs(p.x))));
+      float drop=1.; if(abs(p.x)<330.&&abs(p.y)<330.){ vec4 s=uShade*vec4(p.x-uEye.x,-12.-uEye.y,p.y-uEye.z,1.); vec3 u=s.xyz*.5+.5; if(all(lessThan(abs(u-.5),vec3(.5)))) drop=texture(uShadow,vec3(u.xy,u.z-.0015)); }
+      vec3 up=sky(vec3(0,1,0),min(high,3000.)); vec3 lit=g*(uLight*max(uSun.y,.0)*1.15*drop+uAmbient*1.25+up*.2);
+      // Water: waves tilt the mirror
+      float w=max(wet,lagoon*(1.-pad)); if(w>0.){ float sea=wet; vec2 m=p+vec2(uClock*2.2,uClock*.7); float e=.7; float f1=foot*.16; float h0=fbm(m*.16,f1),hx=fbm((m+vec2(e,0))*.16,f1),hz=fbm((m+vec2(0,e))*.16,f1); vec2 l=m*.018; float b0=noise(l),bx=noise(l+vec2(.1,0)),bz=noise(l+vec2(0,.1)); n=normalize(vec3((h0-hx)*.9+(b0-bx)*.5*(1.-smoothstep(8.,40.,foot)),1.+.8*(1.-sea),(h0-hz)*.9+(b0-bz)*.5*(1.-smoothstep(8.,40.,foot))));
+        vec3 rf=reflect(d,n); rf.y=abs(rf.y)+.01; float fres=.02+.98*pow(1.-max(dot(-d,n),0.),5.); fres=min(fres,.65); vec3 deep=mix(vec3(.012,.045,.06),vec3(.02,.075,.08),smoothstep(260.,0.,shore)*sea)*(uAmbient*2.6+uLight*uSun.y*.8);
+        float rough=mix(90.,14.,smoothstep(0.,3000.,t)); float spec=pow(max(dot(normalize(rf),uSun),0.),rough)*(rough+8.)/25.; vec3 water=mix(deep,sky(normalize(rf),min(high,2000.)),fres)+uLight*spec*.35*(fres+.05)*4.;
+        float surf=smoothstep(.5,.62,noise(vec2(shore*.055+uClock*.22+noise(p*.02)*2.,p.y*.012)))*smoothstep(95.,5.,shore)*sea*(1.-smoothstep(3.,14.,foot)); water=mix(water,(uLight*uSun.y+uAmbient*1.6)*.75,surf*.8); lit=mix(lit,water,w); }
+      vec3 f=uFire-vec3(p.x,-12.,p.y); float fd=dot(f,f); lit+=g*uFireCol*max(f.y,8.)/sqrt(fd)*900./(fd+500.)*mix(1.,.25,w); lit+=g*uLamp*vec3(1.,.9,.72)*exp(-dot(p,p)/9000.)*.5;
+      float haze=1.-exp(-t*(1.1e-5+2.6e-5*exp(-high/2500.))*exp(-high/16000.)); vec3 far=sky(normalize(vec3(d.x,max(.012,d.y+.012),d.z)),min(high,9000.))*mix(1.,.8,smoothstep(1000.,30000.,high)); c=mix(lit,far,clamp(haze,0.,1.));
+      c=mix(c,sky(vec3(d.x,-.0001-sqrt(max(0.,1.-pow(6371000./(6371000.+high),2.))),d.z),high)*.9,smoothstep(.86,1.,1.-sqrt(max(q,0.))/-b)*.55);
+    }
+    // One thin layer of clouds
+    { float H=3600.,t=-1.,ch=high-12.-H; if(ch<0.&&d.y>.008) t=-ch/d.y; else if(ch>0.&&d.y<0.){ float bb=(6371000.+H+ch)*d.y,kk=ch*(12742000.+2.*H+ch),qq=bb*bb-kk; if(qq>0.) t=kk/(-bb+sqrt(qq)); }
+      if(t>0.){ vec2 p=uEye.xz+d.xz*t; float foot=t*pix/max(.05,abs(d.y)); float up=smoothstep(4000.,40000.,high); float v=fbm(p*.00042+vec2(uClock*.0006,0.),foot*.00042)*.5+fbm(p*.000065+7.,foot*.000065)*.38+fbm(p*.0000085+3.,foot*.0000085)*.30; float a=smoothstep(mix(.60,.585,up),mix(.78,.86,up),v)*(1.-smoothstep(3e4,1.1e5,t)*step(ch,0.))*smoothstep(20.,400.,abs(ch)); float toward=max(dot(d,uSun),0.); vec3 cc=mix(uCloud,vec3(dot(uCloud,vec3(.33)))*1.15,up*.75)*(.62+.5*smoothstep(.75,.55,v))+uLight*pow(toward,12.)*.22*step(ch,0.); cc=mix(cc,sky(normalize(vec3(d.x,.03,d.z)),0.),(1.-exp(-t*1.6e-5))*step(ch,0.)); c=mix(c,cc,a*.86); } }
+    o=vec4(min(c,vec3(40.)),1.); }`],
+  // Everything solid
+  solid: [`layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec4 aC; uniform mat4 uView,uPose,uShade; out vec3 wp,wn,op,on; out vec4 col,sh; void main(){ vec4 w=uPose*vec4(aP,1); wp=w.xyz; wn=mat3(uPose)*aN; op=aP; on=aN; col=aC; sh=uShade*w; gl_Position=uView*w; }`,
+    LIGHT + `in vec3 wp,wn,op,on; in vec4 col,sh; out vec4 o; uniform float uKind,uHeat,uHigh,uFrost,uSoot; uniform sampler2DShadow uShadow; uniform sampler2D uText;` + NOISE + AIR + `
+  void main(){ vec3 n=normalize(wn),v=normalize(-wp); if(dot(n,v)<0.) n=-n; vec3 c=col.rgb; float shine=col.a;
+    if(uKind>.5){ float a=atan(on.z,on.x),foot=length(fwidth(op)); vec2 s=vec2(a*4.,op.y); float dirt=fbm(vec2(s.x*2.2,s.y*.16),foot*2.),spot=fbm(s*1.3,foot*1.3); c*=.80+.34*dirt; c*=.93+.14*spot;
+      if(uKind<1.5&&col.r>.5&&col.b<.12){ c*=.86+.3*fbm(s*vec2(2.,5.),foot*4.); c=mix(c,vec3(.72,.74,.76),uFrost*smoothstep(.42,.75,fbm(vec2(s.x*1.4,s.y*.3),foot))*.5); }
+      float seams=min(abs(fract(op.y/4.6)-.5)*4.6,2.); c*=1.-.28*(1.-smoothstep(.02,.05+foot,seams)); c*=1.-uSoot*smoothstep(30.,2.,op.y)*(.45+.6*dirt)*.8;
+      if(uKind<1.5&&op.y>17.&&op.y<37.&&on.z*on.z>.18&&abs(on.y)<.1){ vec2 t=vec2((37.-op.y)/20.,.5+(on.z>0.?-1.:1.)*asin(clamp(on.x,-1.,1.))*4.2/4.6); if(t.y>0.&&t.y<1.) c=mix(c,vec3(.86),texture(uText,t).r*.92); }
+    } else { float f=length(fwidth(op)); c*=.72+.5*fbm(op.xy*.35+op.z*.27,f*.35); }
+    float lit=1.; vec3 u=sh.xyz*.5+.5; if(all(lessThan(abs(u-.5),vec3(.499)))){ lit=0.; for(int i=0;i<4;i++) lit+=.25*texture(uShadow,vec3(u.xy+vec2(i&1,i>>1)*.0006-.0003,u.z-.0011)); }
+    float nl=max(dot(n,uSun),0.); vec3 up=sky(normalize(vec3(n.x,abs(n.y)*.7+.25,n.z)),uHigh); float down=max(0.,.5-.5*n.y);
+    vec3 e=uLight*nl*lit+uAmbient*(.55+.5*n.y)+up*.3+uLight*down*.05*exp(-uHigh/20000.);
+    vec3 f=uFire-wp; float fd=dot(f,f); e+=uFireCol*max(dot(n,f/sqrt(fd))*.75+.25,0.)*1300./(fd+160.);
+    e+=uLamp*vec3(1.,.93,.8)*(max(dot(n,normalize(vec3(.55,-.25,.8))),0.)*1.15+max(dot(n,normalize(vec3(-.9,-.1,.3))),0.)*.5)*exp(-uHigh/400.);
+    vec3 h=normalize(uSun+v); float p=mix(12.,90.,shine),spec=pow(max(dot(n,h),0.),p)*(p+8.)/25.*shine*.16*lit*nl,fres=pow(1.-max(dot(n,v),0.),4.)*shine*.7;
+    vec3 r=reflect(-v,n); c=c*e+uLight*spec+sky(normalize(vec3(r.x,abs(r.y)+.02,r.z)),uHigh)*fres*.6;
+    if(uKind>.5) c+=vec3(3.,.55,.08)*uHeat*smoothstep(2.6,.0,op.y)*step(op.y,2.9);
+    float haze=1.-exp(-length(wp)*3.4e-5*exp(-uHigh/3000.)); c=mix(c,sky(normalize(vec3(wp.x,max(20.,wp.y),wp.z)),uHigh),haze); o=vec4(min(c,vec3(40.)),1.); }`],
+  shade: [`layout(location=0) in vec3 aP; uniform mat4 uShade,uPose; void main(){ gl_Position=uShade*uPose*vec4(aP,1); }`, `void main(){}`],
+  // The actors. Each square is one flame. Its place follows from its ID and from when it was lit.
+  fire: [`layout(location=0) in vec4 aFire; uniform mat4 uView,uPose; uniform float uNow,uWide,uFloor,uBase,uShare,uAspect,uSize; uniform vec2 uAim; uniform vec4 uBoom; uniform vec3 uEye; out vec2 q; out vec3 tone; out float deep;
+  const vec3 E[6]=vec3[6](vec3(-2.1,1.15,2.1),vec3(2.1,1.15,2.1),vec3(-2.1,1.15,-2.1),vec3(2.1,1.15,-2.1),vec3(-6.4,1.75,0.),vec3(6.4,1.75,0.)); const int P[10]=int[10](4,4,4,5,5,5,0,1,2,3);
+  float luck(uint id,uint k){ uint x=id*1664525u+k*1013904223u; x^=x>>16; x*=0x45d9f3bu; x^=x>>16; x*=0x45d9f3bu; x^=x>>16; return float(x>>8)/16777216.; }
+  uint id; int e; bool big;
+  vec3 path(float age){ float s=(big?150.:125.)*age*(1.-.2*age),a=luck(id,1u)*6.2832,lane=sqrt(luck(id,2u)),side=E[e].y*lane+lane*s*.05*uWide+(big?.012:.006)*s*uWide*sin(age*9.+luck(id,3u)*40.);
+    vec3 b=vec3(E[e].x+cos(a)*side+uAim.x*s,-s,E[e].z+sin(a)*side+uAim.y*s),w=(uPose*vec4(b,1)).xyz;
+    float under=uFloor-w.y; if(under>0.){ vec2 out2=normalize(mix(vec2(b.x*3.+(luck(id,4u)-.5)*6.,(luck(id,5u)-.5)*2.),vec2(cos(a),sin(a))+.01,smoothstep(8.,40.,uBase))); w.y=uFloor+under*.16*luck(id,6u); w.xz+=out2*under*(.6+.5*luck(id,7u)); } return w; }
+  void main(){ gl_Position=vec4(2,2,2,1); q=vec2(0); tone=vec3(0); deep=0.; if(aFire.z<=0.) return; id=uint(gl_InstanceID+1); e=P[gl_InstanceID%10]; big=e>3; float age=uNow-aFire.x,k=age/aFire.y; if(age<0.||k>=1.) return;
+    vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.; q=c; vec3 w; float r,tall=1.; vec4 a,b;
+    if(aFire.z>5.){ float y=luck(id,1u)*2.-1.,t=luck(id,2u)*6.2832,out1=pow(luck(id,3u),.4),R=95.*uBoom.w*(1.-exp(-age*2.1)); vec3 dir=vec3(sqrt(1.-y*y)*cos(t),y,sqrt(1.-y*y)*sin(t)); w=uBoom.xyz+dir*R*out1+vec3(0,age*age*2.5+age*7.*uBoom.w,0); w.xz*=1.; if(w.y<uFloor+2.) w.y=uFloor+2.+(uFloor+2.-w.y)*.25; r=(4.+13.*uBoom.w*sqrt(k)*(.6+.8*luck(id,4u)))*uSize; float heat=pow(1.-k,1.5)*(1.-.5*out1*k); tone=mix(vec3(.5,.06,.006),mix(vec3(1.6,.42,.06),vec3(3.2,2.,.9),smoothstep(.55,1.,heat)),smoothstep(.05,.6,heat))*heat*uShare*.42*min(1.,age*9.); a=uView*vec4(w,1); b=a; }
+    else { w=path(age); vec3 w2=path(age+.012); float s=(big?150.:125.)*age; a=uView*vec4(w,1); b=uView*vec4(w2,1); r=((big?.95:.55)+s*(big?.034:.022)*uWide)*uSize*(.7+.6*luck(id,8u)); tall=1.9;
+      float glow=min(1.,k*30.)*pow(1.-k,1.35)*uShare*aFire.z/pow(uWide,1.05); float hot=1.-smoothstep(0.,.62,k+.25*(luck(id,9u)-.5));
+      if(big) tone=mix(vec3(.72,.15,.018),mix(vec3(1.7,.55,.10),vec3(2.5,1.45,.58),hot),smoothstep(.0,.62,1.-k))*glow*.5;
+      else { float knots=1.+1.9*pow(.5+.5*cos(s*.92),6.)*exp(-s*.035); tone=mix(vec3(.55,.16,.05),vec3(.62,.70,1.15),smoothstep(.1,.6,1.-k))*glow*.55*knots; } }
+    if(a.w<.3) return; vec2 pa=a.xy/a.w*vec2(uAspect,1),pb=b.xy/max(b.w,.1)*vec2(uAspect,1),d=pb-pa; float l=length(d); d=l>1e-5?d/l:vec2(0,1); vec2 n=vec2(-d.y,d.x); 
+    float pr=r*length(vec3(uView[0][1],uView[1][1],uView[2][1]))/a.w; vec2 at=pa+(d*c.y*tall+n*c.x)*pr; gl_Position=vec4(at/vec2(uAspect,1)*a.w,a.z,a.w); deep=a.w; tone*=smoothstep(.5,6.,a.w); }`,
+    `in vec2 q; in vec3 tone; in float deep; out vec4 o; uniform sampler2D uDepth; uniform vec2 uPix,uRange; void main(){ float f=1.-dot(q,q); if(f<=0.) discard; float z=texture(uDepth,gl_FragCoord.xy*uPix).r,far=uRange.x*uRange.y/(uRange.y-z*(uRange.y-uRange.x)); float soft=clamp((far-deep)*.5+.5,0.,1.); o=vec4(tone*f*f*soft,0.); }`],
+  // Smoke is not made of actors. It is only drawn.
+  smoke: [`layout(location=0) in vec4 aA; layout(location=1) in vec4 aB; layout(location=2) in vec4 aD; uniform mat4 uView; uniform vec3 uX,uY,uO; uniform float uSim,uFloor; out vec2 q,t; out vec3 at; out float fade,deep,tint,young; flat out vec4 spin;
+  void main(){ gl_Position=vec4(2,2,2,1); q=t=vec2(0); at=vec3(0); fade=deep=tint=young=0.; spin=vec4(0); float age=uSim-aA.w,k=age/aD.x; if(aD.x<=0.||age<0.||k>=1.) return; float drag=aD.w; vec3 w=aA.xyz-uO+aB.xyz*(1.-exp(-drag*age))/drag; float r=aB.w+aD.y*sqrt(age)*(1.+.25*k); w.y+=age*.7; w.x+=age*1.1; if(w.y<uFloor+r*.35) w.y=uFloor+r*.35;
+    float h=fract(aA.w*7.31+aA.x*.37+aB.x*.13),an=h*6.283+age*(h-.5)*.35; vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.; q=c; spin=vec4(cos(an),sin(an),floor(h*4.),0); t=mat2(spin.x,spin.y,-spin.y,spin.x)*c*.7; at=w; vec4 p=uView*vec4(w+(uX*c.x+uY*c.y)*r,1); gl_Position=p; deep=p.w; fade=min(1.,age*(aD.x<9.?6.:2.6))*pow(1.-k,1.3)*abs(aD.z)*smoothstep(3.,22.,p.w); tint=aD.z<0.?1.:0.; young=exp(-age*1.4); }`,
+    LIGHT + `in vec2 q,t; in vec3 at; in float fade,deep,tint,young; flat in vec4 spin; out vec4 o; uniform vec3 uX,uY,uZ; uniform sampler2D uPuff,uDepth; uniform vec2 uPix,uRange; void main(){ vec2 cell=vec2(mod(spin.z,2.),floor(spin.z*.5)); vec4 s=texture(uPuff,(cell+clamp(t*.5+.5,.01,.99))*.5); float a=smoothstep(.04,.95,s.a)*fade*smoothstep(1.,.72,length(q)); if(a<.004) discard;
+    vec2 m=s.xy*2.-1.; m=mat2(spin.x,-spin.y,spin.y,spin.x)*m; vec3 n=normalize(uX*(m.x+q.x*.8)+uY*(m.y+q.y*.8)+uZ*.55); float z=texture(uDepth,gl_FragCoord.xy*uPix).r,far=uRange.x*uRange.y/(uRange.y-z*(uRange.y-uRange.x)); a*=clamp((far-deep)*.12,0.,1.);
+    float through=pow(max(dot(-uZ,uSun),0.),6.)*.5; vec3 c=mix(vec3(.80,.79,.78),vec3(.055,.05,.048),tint)*(uLight*(max(dot(n,uSun)*.8+.2,0.)*.55+through*.45)+uAmbient*(.95+.7*n.y)); vec3 f=uFire-at; float fd=dot(f,f); c+=uFireCol*mix(vec3(1),vec3(.3),tint)*(max(dot(n,f/sqrt(fd))*.6+.5,0.))*(420./(fd+800.)+young*.02); c+=uLamp*vec3(1.,.9,.75)*.10*exp(-fd*.00008); o=vec4(c*a,a); }`],
+  thin: [SCREEN, `in vec2 uv; out vec4 o; uniform sampler2D uA,uB; uniform float uMode; uniform vec2 uPix; void main(){ if(uMode<.5){ vec4 p=texture(uB,uv); vec3 c=texture(uA,uv).rgb*(1.-p.a)+p.rgb; float l=max(c.r,max(c.g,c.b)); o=vec4(c*smoothstep(.9,2.6,l),1); } else if(uMode>1.5){ vec2 d=uPix; vec3 s=texture(uA,uv).rgb*4.; for(int i=0;i<4;i++){ vec2 a=i<2?vec2(i*2-1,0):vec2(0,i*2-5); s+=texture(uA,uv+a*d).rgb*2.; vec2 b=vec2((i&1)*2-1,(i&2)-1); s+=texture(uA,uv+b*d).rgb; } o=vec4(s/16.*.82,1); } else { vec2 d=uPix; vec3 s=texture(uA,uv).rgb*4.; s+=texture(uA,uv+d).rgb+texture(uA,uv-d).rgb+texture(uA,uv+vec2(d.x,-d.y)).rgb+texture(uA,uv+vec2(-d.x,d.y)).rgb; o=vec4(s/8.,1); } }`],
+  last: [SCREEN, `in vec2 uv; out vec4 o; uniform sampler2D uA,uB,uG0; uniform float uGain,uClock,uSqueeze; ` + NOISE + ` vec3 film(vec3 x){ x*=.62; return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); } void main(){ vec4 p=texture(uB,uv); vec3 c=texture(uA,uv).rgb*(1.-p.a)+p.rgb; c+=texture(uG0,uv).rgb*.085; vec2 m=uv-.5; c*=uGain*(1.-dot(m,m)*.42); c=pow(film(c),vec3(1./2.2)); c+=(cell(gl_FragCoord.xy+fract(uClock)*977.)-.5)*.016; o=vec4(c,1); }`],
+};
+const progs = {};
+function build() {
+  for (const [name, [vs, fs]] of Object.entries(SETS)) {
+    const p = gl.createProgram();
+    for (const [kind, text] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(kind); gl.shaderSource(s, HEAD + text); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(name + ": " + gl.getShaderInfoLog(s)); gl.attachShader(p, s); }
+    gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(name + ": " + gl.getProgramInfoLog(p));
+    const at = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const u = gl.getActiveUniform(p, i); at[u.name] = [gl.getUniformLocation(p, u.name), u.type]; }
+    progs[name] = { p, at };
+  }
+}
+let on = null, unit0 = 0;
+/** Picks a program and hands it numbers, vectors, matrices and pictures by name. */
+function use(name, given) {
+  if (on !== progs[name]) { on = progs[name]; gl.useProgram(on.p); }
+  for (const key in given) {
+    const u = on.at[key], v = given[key]; if (!u) continue; const [at, type] = u;
+    if (type === gl.SAMPLER_2D || type === gl.SAMPLER_2D_SHADOW) { const n = v[1]; gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, v[0]); gl.uniform1i(at, n); }
+    else if (type === gl.FLOAT) gl.uniform1f(at, v); else if (type === gl.FLOAT_VEC2) gl.uniform2fv(at, v); else if (type === gl.FLOAT_VEC3) gl.uniform3fv(at, v); else if (type === gl.FLOAT_VEC4) gl.uniform4fv(at, v); else gl.uniformMatrix4fv(at, false, v);
+  }
+}
+const picture = (w, h, inside, format, type, soft = true, data = null) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE15); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, inside, w, h, 0, format, type, data); const f = soft ? gl.LINEAR : gl.NEAREST; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
+const paper = (w, h) => wide16 ? picture(w, h, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT) : picture(w, h, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE);
+const frame = (color, depth) => { const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); if (color) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, color, 0); if (depth) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depth, 0); return f; };
+let view = null, fine = 1, W = 0, H = 0;
+/** Makes the pictures that the scene is painted on. They follow the window, and get smaller on a slow device. */
+function stage() {
+  const d = Math.min(devicePixelRatio || 1, phone.matches ? 1.6 : 1.5) * Math.min(1, fine * 1.25), w = Math.max(2, Math.round(innerWidth * d)), h = Math.max(2, Math.round(innerHeight * d));
+  if (view && view.w === w && view.h === h && view.fine === fine) return;
+  if (view) { view.junk.forEach((t) => gl.deleteTexture(t)); view.frames.forEach((f) => gl.deleteFramebuffer(f)); view.rb.forEach((r) => gl.deleteRenderbuffer(r)); }
+  canvas.width = w; canvas.height = h; W = innerWidth; H = innerHeight; const dd = Math.min(2, devicePixelRatio || 1); wires.width = W * dd; wires.height = H * dd; pen.setTransform(dd, 0, 0, dd, 0, 0);
+  const s = .5 * fine, pw = Math.max(2, Math.round(w * s)), ph = Math.max(2, Math.round(h * s)), scene = paper(w, h), depth = picture(w, h, gl.DEPTH_COMPONENT24, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, false), glow = paper(pw, ph);
+  const inside = wide16 ? gl.RGBA16F : gl.RGBA8, many = Math.min(4, gl.getParameter(gl.MAX_SAMPLES), ...(gl.getInternalformatParameter(gl.RENDERBUFFER, inside, gl.SAMPLES) || [4]).slice(0, 1)), rb = [gl.createRenderbuffer(), gl.createRenderbuffer()], ms = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, ms);
+  [[inside, gl.COLOR_ATTACHMENT0], [gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT]].forEach(([f, at], i) => { gl.bindRenderbuffer(gl.RENDERBUFFER, rb[i]); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, many, f, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, at, gl.RENDERBUFFER, rb[i]); });
+  const rungs = []; for (let i = 0, a = pw, b = ph; i < 6; i++) { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); const t = paper(a, b); rungs.push({ t, w: a, h: b, f: frame(t) }); }
+  view = { w, h, pw, ph, fine, scene, depth, glow, ms, rb, solid: frame(scene, depth), soft: frame(glow), rungs, junk: [scene, depth, glow, ...rungs.map((r) => r.t)] }; view.frames = [ms, view.solid, view.soft, ...rungs.map((r) => r.f)];
+}
+let shadow, shadowFrame, solidShape, puffs, words, flameShape, smokeShape, smokeBuffer, emptyShape; const SHADE = 1536, PUFFS = 5200;
+function prepare() {
+  build();
+  shadow = picture(SHADE, SHADE, gl.DEPTH_COMPONENT24, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE); shadowFrame = frame(null, shadow); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
+  emptyShape = gl.createVertexArray(); solidShape = gl.createVertexArray(); gl.bindVertexArray(solidShape); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mesh), gl.STATIC_DRAW);
+  [[0, 3, 0], [1, 3, 12], [2, 4, 24]].forEach(([i, n, at]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 40, at); });
+  smokeShape = gl.createVertexArray(); gl.bindVertexArray(smokeShape); smokeBuffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, smokeBuffer); gl.bufferData(gl.ARRAY_BUFFER, PUFFS * 48, gl.DYNAMIC_DRAW); for (let i = 0; i < 3; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 48, i * 16); gl.vertexAttribDivisor(i, 1); }
+  gl.bindVertexArray(null);
+  // Four lumpy puffs of smoke, with the way their surface faces
+  const n = 128, px = new Uint8Array(n * n * 16), at = (c, x, y) => { const f = (a, b, s) => { const i = Math.floor(a), j = Math.floor(b), u = a - i, v = b - j, m = u * u * (3 - 2 * u), w = v * v * (3 - 2 * v), g = (p, q) => luck(p * 157 + q * 113 + c * 971 + s, 11); return mix(mix(g(i, j), g(i + 1, j), m), mix(g(i, j + 1), g(i + 1, j + 1), m), w); }; let s = 0, a = .5, k = 3.2; for (let o = 0; o < 5; o++) { s += a * (1 - Math.abs(2 * f(x * k + 9, y * k + 9, o * 31) - 1)); a *= .52; k *= 2.05; } return s; };
+  for (let c = 0; c < 4; c++) { const h = new Float32Array(n * n); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const u = x / n * 2 - 1, v = y / n * 2 - 1, r = Math.hypot(u, v); h[y * n + x] = clamp(1.06 - r * 1.15 + (at(c, u, v) - .52) * 1.2); }
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const g = (i, j) => h[Math.min(n - 1, Math.max(0, y + j)) * n + Math.min(n - 1, Math.max(0, x + i))], o = (((c >> 1) * n + y) * n * 2 + (c & 1) * n + x) * 4, v = h[y * n + x]; px[o] = clamp(.5 + (g(-2, 0) - g(2, 0)) * 2.1) * 255; px[o + 1] = clamp(.5 + (g(0, -2) - g(0, 2)) * 2.1) * 255; px[o + 2] = 128; px[o + 3] = clamp(v * 1.7) ** 1.25 * 255; } }
+  puffs = picture(n * 2, n * 2, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, true, px);
+  const c = document.createElement("canvas"); c.width = 1024; c.height = 224; const k = c.getContext("2d"); k.fillStyle = "#000"; k.fillRect(0, 0, 1024, 224); k.fillStyle = "#fff"; k.font = "600 168px Sora,'Segoe UI',sans-serif"; k.textAlign = "center"; k.textBaseline = "middle"; k.fillText("ACTOR ONE", 512, 118, 980);
+  words = picture(4, 4, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+}
+
+// ---- One flight: the workers, and what the page knows about them ----
+let u = null, runs = 0;
+const wall = () => performance.timeOrigin + performance.now(), clock = () => u.pace.at + (wall() - u.pace.wall) / 1000 * u.pace.rate;
+function run_at(rate) { u.pace = { at: clock(), wall: wall(), rate }; u.workers.forEach((w) => w.postMessage({ pace: u.pace })); }
+const rate = () => document.hidden ? 0 : $("slow").checked ? .2 : 1;
+// Some viewers block workers made from a page's own text. Then the page tries another way, and at last runs the actors itself.
+const ways = ["blob", "data", "page"], text = $("shared").textContent + $("actors").textContent;
+function hire() {
+  if (ways[0] === "blob") return new Worker(URL.createObjectURL(new Blob([text], { type: "text/javascript" })));
+  if (ways[0] === "data") return new Worker("data:text/javascript;charset=utf-8," + encodeURIComponent(text));
+  if (!window.actorsHere) { const s = document.createElement("script"); s.textContent = `window.actorsHere = (postMessage) => { let onmessage;\n${text}\nreturn { hear: (data) => onmessage({ data }), stop: () => { procs.clear(); ready.length = 0; timers.length = 0; } }; };`; document.body.append(s); }
+  let gone = false; const w = { postMessage: (data) => setTimeout(() => gone || here.hear(data)), terminate: () => { gone = true; here.stop(); } }, here = window.actorsHere((data) => queueMicrotask(() => gone || w.onmessage({ data }))); return w;
+}
+const STILL = { at: 0, t: 0, p: [0, 0, 0], v: [0, 0, 0], q: [0, 0, 0, 1], aim: [0, 0], power: [0, 0, 0, 0, 0, 0], fuel: [1, 1, 1], F: 0, W: 2650e3 * 9.81, warp: 1, dropped: false, free: false, over: false, press: 0 };
+function begin(then) {
+  if (u) { u.workers.forEach((w) => w.terminate()); gl.deleteBuffer(u.buffer); gl.deleteVertexArray(u.vao); }
+  const total = +$("many").value, crew = ways[0] === "page" ? 1 : clamp(Math.min((navigator.hardwareConcurrency || 4) - 2, Math.ceil(total / 6000)), 1, 6), no = ++runs;
+  u = { no, total, crew, workers: [], pace: { at: 0, wall: wall(), rate: rate() }, now: { ...STILL }, q: [0, 0, 0, 1], state: "idle", heard: false, count: 10, counts: [], lost: 0, fires: new Float32Array(total * 4), dirty: true, sim: 0, seen: 0, arms: 0, puff: 0, trail: [null, null], smoke: new Float32Array(PUFFS * 12), fresh: [], debris: [], loose: null, boom: null, flash: 0, scorch: 0, packets: [], then, plans: [], picked: 0, again: false, pe: 0 };
+  u.vao = gl.createVertexArray(); u.buffer = gl.createBuffer(); gl.bindVertexArray(u.vao); gl.bindBuffer(gl.ARRAY_BUFFER, u.buffer); gl.bufferData(gl.ARRAY_BUFFER, u.fires.byteLength, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(0, 1);
+  gl.bindBuffer(gl.ARRAY_BUFFER, smokeBuffer); gl.bufferSubData(gl.ARRAY_BUFFER, 0, u.smoke); gl.bindVertexArray(null);
+  $("log").textContent = ""; $("card").hidden = true; cam.cut = ""; cam.turn = cam.lift = 0; cam.zoom = 1;
+  try {
+    for (let me = 0; me <= crew; me++) { const w = hire(); u.workers.push(w); w.onmessage = ({ data }) => { if (u?.no === no) hear(me, data); }; w.onerror = (e) => { e.preventDefault?.(); if (u?.no !== no) return; if (!u.heard && ways.length > 1) { ways.shift(); begin(then); } else console.error(e.message); }; }
+    u.workers.forEach((w, me) => w.postMessage({ start: { me, crew, total, pace: u.pace, lapse: $("fastly").checked } }));
+  } catch { if (ways.length > 1) { ways.shift(); return begin(then); } }
+  say(...TEXTS.idle); $("go").textContent = "Launch"; $("go").disabled = false; if (u.wantAgain = $("again").getAttribute("aria-pressed") === "true") policy(true);
+  then?.();
+}
+const TEXTS = {
+  idle: ["Ready on the pad", "Every flame of this rocket will be an actor. Press Launch. Then put some of them out, and see what happens."],
+  count: ["The countdown is running", "The tower counts down. At six, it tells the four engines to start."],
+  ignite: ["Engines running", "The flames push already, but the tower still holds the rocket."],
+  released: ["Liftoff", "The flames push harder than the rocket weighs. That is the only reason why it climbs."],
+  clear: ["The tower is behind it", "The flight computer now leans the rocket toward the sea, by turning the engines a little."],
+  maxq: ["Through the thickest wind", "The air is getting thin. The fire spreads out, because less air holds it together."],
+  dropped: ["The boosters fall away", "Their fuel is gone, and their flames are asleep. Four engines do the rest."],
+  weak: ["Not enough push", "Too many flames are missing. The rocket weighs more than they can lift, so gravity wins."],
+  spin: ["Out of balance", "One side pushes harder than the other. The engines are turned as far as they go, and it still tips."],
+  dry: ["Out of fuel too early", "Missing flames made it slow, and it ran out of fuel before it was fast enough to stay up."],
+};
+const say = (title, words) => { const b = document.createElement("b"); b.textContent = title; $("story").replaceChildren(b, words); };
+function note(kind, words) { const li = document.createElement("li"), who = { crash: "", tower: "Tower", computer: "Flight computer", rocket: "Rocket", supervisor: "Supervisor", fuel: "Fuel" }[kind]; if (kind === "crash") li.className = "crash"; const b = document.createElement("b"); if (who) { b.textContent = who + ": "; li.append(b, words); } else { b.textContent = words; li.append(b); } $("log").prepend(li); while ($("log").children.length > 7) $("log").lastChild.remove(); }
+
+function hear(me, { mail, told, fresh }) {
+  u.heard = true;
+  if (fresh?.length) { for (let i = 0; i < fresh.length; i += 4) { const a = (fresh[i] - 1) * 4; u.fires[a] = fresh[i + 1]; u.fires[a + 1] = fresh[i + 2]; u.fires[a + 2] = fresh[i + 3]; } u.dirty = true; }
+  // The page is only the post office between the workers.
+  if (mail.length) if (me) u.workers[0].postMessage({ mail }); else for (let w = 1; w <= u.crew; w++) u.workers[w].postMessage({ mail });
+  for (const e of told) {
+    if (e.flight) u.now = e.flight;
+    if (e.log) { note(e.kind, e.log); if (e.kind === "computer") packet("computer", "engines", "throttle", "#ffd98a"); }
+    if (e.count !== undefined) { u.count = e.count; if (e.count === 6) say(...TEXTS.ignite); if (e.count === 0) u.state = "fly"; }
+    if (e.stopped !== undefined) { u.state = "stopped"; say("The tower did not let go", `${ENGINES[e.stopped].name} had only ${Math.round(e.power * 100)}% of its power. It is safer to stop here than to fly.`); again(); }
+    if (e.released) { u.state = "fly"; u.freed = clock(); say(...TEXTS.released); again(); }
+    if (e.phase) { if (TEXTS[e.phase] && !u.ended) say(...TEXTS[e.phase]); if (e.phase === "dropped") u.loose = { t: u.now.t, p: e.p, v: e.v, q: e.q }; }
+    if (e.weak !== undefined && u.state === "fly" && !u.now.dropped && e.level === 0) say(`${ENGINES[e.weak].name} is out`, e.weak > 3 ? "All its flames are gone. Now the other booster pushes the rocket over." : "The flight computer asks the other engines for more, and steers against the pull.");
+    if (e.fell) { u.lost += e.fell; const top = $("log").firstChild; if (top?.fell) { top.fell += e.fell; top.firstChild.textContent = `${num.format(top.fell)} flames crashed`; } else { note("crash", `${num.format(e.fell)} flame${e.fell === 1 ? "" : "s"} crashed`); $("log").firstChild.fell = e.fell; } packet("fire", "engines", "DOWN", "#ff8a70"); }
+    if (e.silent) note("supervisor", `${num.format(e.silent)} frozen flames gave no answer. I start them again`);
+    if (e.rose) { if (!u.rose) { u.rose = 0; setTimeout(() => { note("supervisor", `${num.format(u.rose)} started again`); u.rose = 0; }, 900); } u.rose += e.rose; }
+    if (e.end) finish(e);
+    if (e.card) card(e);
+    if (e.count_of !== undefined) u.counts[e.count_of] = e;
+  }
+}
+const again = () => { $("go").textContent = "Start over"; $("go").disabled = false; };
+function finish(e) {
+  u.ended = e; u.state = e.end === "orbit" ? "orbit" : "over"; again();
+  const km = (x) => x > 1500 ? `${num.format(Math.round(x / 100) / 10)} km` : `${num.format(Math.round(x))} m`;
+  if (e.end === "orbit") return say("In orbit", `${u.lost ? `It lost ${num.format(u.lost)} flames on the way, and still made it.` : "Every flame did its job."} The engines are off, and the flames sleep.`);
+  if (e.end === "weak") return say("Too weak to leave the pad", "The flames burn, but together they can't lift the rocket.");
+  say(...({ ground: ["Crashed", `It got ${km(e.top)} high. Then it had too little push to stay up.`], sea: ["Crashed into the sea", `It got ${km(e.top)} high. Then it had too little push to stay up.`], tower: ["Hit the tower", "The push was uneven, so the rocket drifted into the tower."], broke: ["The wind broke it apart", `At ${km(e.h)} it turned sideways into the wind, and no rocket is strong enough for that.`] }[e.end]));
+  const mid = add(e.p, turn(e.q, [0, 34, 0])); u.boom = { at: clock(), p: mid, size: e.size * (e.h > 9000 ? 1.5 : 1), sea: e.end === "sea", v: e.h < 60 ? [0, 0, 0] : e.v.map((x) => x * .8), from: mid, low: e.h < 400 }; u.flash = 1; cam.shake = 1.6; bang();
+  const land = e.h < 60;
+  for (let i = 0; i < 46; i++) { const d = unit([Math.random() - .5, Math.random() * (land ? .9 : 1) - (land ? 0 : .5), Math.random() - .5]), s = 25 + Math.random() * 85; u.debris.push({ p: add(e.p, turn(e.q, [0, Math.random() * 80, 0])), v: add(d.map((x) => x * s), e.v, land ? .15 : 1), a: unit([Math.random(), Math.random(), Math.random()]), w: 1 + Math.random() * 5, k: .4 + Math.random() * 1.3 }); }
+  for (let i = 0; i < 260; i++) { const d = unit([Math.random() - .5, Math.random() - (land ? .15 : .5), Math.random() - .5]), s = (18 + Math.random() * 46) * e.size; puff(add(mid, d, Math.random() * 14), add(d.map((x) => x * s), land ? [0, 9, 0] : e.v.map((x) => x * .8)), 5 + Math.random() * 7, 16 + Math.random() * 20, 4.6, i % 3 ? -.62 : .5, .55, Math.random() * .9); }
+}
+const policy = (on) => { u.again = on; for (let w = 1; w <= u.crew; w++) u.workers[w].postMessage({ mail: [["supervisor", { tag: "policy", again: on }]] }); };
+const flames = (data) => { for (let w = 1; w <= u.crew; w++) u.workers[w].postMessage(data); };
+const hit = (tag, share, engine, why) => { flames({ hit: { tag, share, engine, why } }); if (tag === "freeze") note("crash", engine === undefined ? `About ${Math.round(share * 100)}% of the flames froze` : `${ENGINES[engine].name} froze`); };
+function launch() { if (u.state !== "idle") return; u.state = "count"; say(...TEXTS.count); $("go").disabled = true; $("go").textContent = "Counting down"; rumble(); u.workers[0].postMessage({ mail: [["tower", { tag: "go", check: $("check").checked }]] }); }
+
+// ---- Smoke ----
+function puff(p, v, r, long, grow, thick, drag = .9, wait = 0) { const i = u.puff++ % PUFFS; u.smoke.set([p[0], p[1], p[2], u.sim + wait, v[0], v[1], v[2], r, long, grow, thick, drag], i * 12); u.fresh.push(i); }
+const rnd = (a = 1) => (Math.random() - .5) * 2 * a; let owed = 0, leak = 0;
+function smoke(now, dt) {
+  const f = u.now, p = now.p, high = p[1] - FLOOR, power = f.F / 37e6;
+  if (u.state === "idle" || u.state === "count") { leak += dt * 9; while (leak > 1) { leak--; const y = Math.random() < .5 ? 44 : 66, s = Math.random() < .6 ? 1 : -1; puff([s * 2.6, y, 3.4], [s * 2.5 + 1, -.8, 3], .5, 4.5, 1.5, .2, .8); } }
+  if (u.ended && u.boom) { if (u.boom.low && clock() - u.boom.at < 26) { owed += dt * 9; while (owed > 1) { owed--; puff(add([u.boom.p[0], FLOOR + 3, u.boom.p[2]], [rnd(26), 0, rnd(26)]), [rnd(3), 9 + Math.random() * 8, rnd(3)], 5, 20, 4, u.boom.sea ? .35 : -.5, .25); } } return; }
+  const near = clamp(1 - (high - 20) / 210); if (power > .02 && near > 0) { owed += dt * (26 + 105 * power) * near; while (owed > 1) { owed--; const s = Math.random() < .5 ? -1 : 1, far = high > 40; const a = Math.random() * 6.283, go = far ? [Math.cos(a), .06, Math.sin(a)] : [s, .1 + Math.random() * .12, rnd(.3)]; puff(add([p[0], FLOOR + 3, p[2]], go, far ? 14 : 40 + Math.random() * 45), go.map((x) => x * (18 + 58 * Math.random()) * (.35 + power * .65)), 5 + Math.random() * 4, 15 + Math.random() * 16, 5.6, .62, .75); } } else if (near <= 0) owed = 0;
+  // The trail behind each booster
+  for (const i of [0, 1]) {
+    const on = f.power[4 + i]; if (on < .06 || f.dropped || high > 46000 || !f.free) { u.trail[i] = null; continue; }
+    const at = add(p, turn(now.q, [ENGINES[4 + i].x, -62, 0])), last = u.trail[i]; if (!last) { u.trail[i] = at; continue; } const gap = sub(at, last), l = size(gap), thin = 1 + high / 9000, step = 5.5 * thin; let k = 0;
+    if (at[1] < FLOOR + 6) { u.trail[i] = at; continue; }
+    for (; (k + 1) * step <= l && k < 60; k++) puff(add(add(last, gap, (k + 1) * step / l), [rnd(1.5), rnd(1.5), rnd(1.5)]), add([rnd(4), rnd(4), rnd(4)], f.v, -.012), 2.8 * thin, 20 + Math.random() * 14, 2.1 * thin, .5 * on * Math.exp(-high / 30000), .5, -(l - (k + 1) * step) / Math.max(l, 1) * dt); if (k) u.trail[i] = add(last, gap, k * step / l);
+  }
+}
+
+// ---- Cameras, like on television: they cut from one to the next ----
+const cam = { mode: "auto", cut: "", turn: 0, lift: 0, zoom: 1, shake: 0, eye: [0, 0, 0], x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1], tan: [1, 1], shift: 0, near: 1, far: 1e5, swing: 0 };
+const VIEWS = [["auto", "Director", "Cuts between the cameras by itself"], ["pad", "From the ground"], ["chase", "Beside the rocket"], ["fire", "Close to the fire"], ["down", "On board, looking down"]];
+function aim(now, dt) {
+  const p = now.p, high = p[1], f = u.now, tall = innerHeight / innerWidth, slim = Math.max(1, tall * .95);
+  let want = cam.mode;
+  if (want === "auto") want = u.boom ? "wreck" : u.state === "idle" || u.state === "stopped" ? "pad" : u.state === "count" ? (u.count <= 6 && u.count > 2 ? "fire" : "pad") : f.t < 1.6 ? "pad" : f.t < 4.4 ? "fire" : f.t < 17 ? "pad" : "chase";
+  if (u.boom && want !== "pad") want = "wreck"; if (u.boom && u.boom.p[1] > 1800) want = "wreck";
+  if (want === "pad" && size(p) > 9000) want = "chase";
+  if (cam.cut !== want) { cam.cut = want; cam.swing = 0; if (cam.mode === "auto") { cam.turn *= .0; cam.lift *= 0; } } cam.swing += dt * (calm ? 0 : 1);
+  let eye, at, tan = Math.tan(20 / 57.3), yaw = -.36 + cam.turn, tip = cam.lift, dist;
+  const spin = (y, e, d) => [Math.sin(y) * Math.cos(e) * d, Math.sin(e) * d, Math.cos(y) * Math.cos(e) * d];
+  if (want === "pad") {
+    const rise = clamp(high / 260), mid = add(p, turn(now.q, [0, 43 - 34 * rise, 0])); dist = 190 * slim * cam.zoom; at = u.boom ? add(u.boom.p, [0, 25, 0]) : [mid[0] - 6 * (1 - rise), mid[1], mid[2]];
+    eye = add([0, 6, 0], spin(yaw + Math.sin(cam.swing * .05) * .05, clamp(tip - .035, -.09, 1.3), dist + 60 * rise)); eye[1] = Math.max(FLOOR + 2.2, eye[1]); const away = size(sub(at, eye)); tan *= Math.max(.1, Math.min(1.02, (162 + away * .045) * slim / away)) * (u.boom ? 1.35 : 1) * (away > dist * 1.5 ? cam.zoom : 1); 
+  } else if (want === "wreck") { at = add(u.boom.p, [0, 18, 0]); dist = 420 * slim * cam.zoom * Math.max(.75, u.boom.size); eye = add(at, spin(yaw + cam.swing * .012, clamp(tip + .1, -.3, 1.4), dist)); if (u.boom.low) eye[1] = Math.max(FLOOR + 5, eye[1]); }
+  else if (want === "chase") { const wide = 1 + .9 * clamp((high - 9000) / 50000) + (u.loose && u.now.t - u.loose.t < 14 ? .3 : 0); dist = 225 * wide * slim * cam.zoom; const axis = turn(now.q, [0, 1, 0]); at = add(p, axis, 30 - 22 * (wide - 1)); eye = add(at, spin(yaw + .25 + cam.swing * .012, clamp(tip + mix(-.12, .2, clamp(high / 25000)), -1.4, 1.4), dist)); eye[1] = Math.max(FLOOR + 3, eye[1]); }
+  else if (want === "fire") { dist = 50 * slim ** .5 * cam.zoom; at = add(p, turn(now.q, [0, high < 25 ? 1 : -9, 0])); eye = add(at, spin(yaw - .25, clamp(tip + (high < 25 ? .13 : -.02), -.5, 1.4), dist)); eye[1] = Math.max(high < 60 ? .8 : FLOOR + 3, eye[1]); tan *= 1.15; }
+  else { const side = turn(now.q, [Math.sin(yaw + 1.1) * 7.4, 71, Math.cos(yaw + 1.1) * 7.4]); eye = add(p, side); at = add(p, turn(now.q, [Math.sin(yaw + 1.1) * 3, -30, Math.cos(yaw + 1.1) * 3])); tan *= 1.7 * cam.zoom; }
+  cam.shake *= Math.exp(-dt * 1.5); const near = 90 / (90 + size(sub(eye, p))), force = calm ? 0 : (cam.shake * .012 + (u.boom ? 0 : f.F / 37e6 * near * .0032 * Math.exp(-high / 12000))) * tan / .36, s = clock() * 31;
+  const z = unit(sub(eye, at)); let up = want === "down" ? turn(now.q, [Math.sin(yaw + 1.1), 0, Math.cos(yaw + 1.1)]).map((k) => -k) : [0, 1, 0]; let x = unit(cross(up, z)), y = cross(z, x);
+  x = unit(add(x, z, Math.sin(s * 1.7) * force + Math.sin(s * 2.9) * force * .6)); y = unit(add(y, z, Math.cos(s * 2.1) * force + Math.sin(s * 3.7) * force * .6));
+  Object.assign(cam, { eye, x, y, z: unit(cross(x, y)), tan: [tan * innerWidth / innerHeight, tan] });
+}
+/** Keeps the rocket in the free part of the screen, between the panels. */
+function room() { const f = document.querySelector("footer").getBoundingClientRect(), r = document.querySelector(".right").getBoundingClientRect(); cam.shift = phone.matches ? ((innerHeight - f.top) - r.bottom) / innerHeight : (innerHeight - f.top) / innerHeight * .8; }
+
+// ---- Drawing ----
+let before = 0, slowFrames = 0, frames = 0, asleep = 0;
+/** Where the rocket is right now. The last report is some milliseconds old, so its speed carries it on. */
+function present() { const f = u.now, late = f.free && !f.over && !u.boom ? clamp(clock() - f.at, 0, .12) * f.warp : 0, p = add(f.p, f.v, late), k = f.free ? .35 : 1; let q = f.q.map((x, i) => mix(u.q[i], x, k)); const l = Math.hypot(...q); q = u.q = q.map((x) => x / l); return { p, q, sim: f.t + late }; }
+function draw(ms) {
+  requestAnimationFrame(draw); if (!u || document.hidden || !view) return;
+  const real = Math.min(.1, (ms - before) / 1000 || .016); 
+  if (!asked.has("quality")) { slowFrames += (ms - before > 30 ? 1 : -.6); slowFrames = Math.max(0, slowFrames); if (++frames > 40 && slowFrames > 26 && fine > .34) { fine = Math.max(.34, fine * .78); slowFrames = 0; frames = 0; view && stage(); } }
+  before = ms; paint(real * u.pace.rate);
+}
+function paint(dt) {
+  if (u.boom) { const b = u.boom, a = clock() - b.at; b.p = add(b.from, b.v, (1 - Math.exp(-.55 * a)) / .55); if (!b.low) b.p[1] = Math.max(FLOOR + 20, b.p[1] - 1.5 * a * a * Math.min(1, 12 / Math.max(a, 1))); }
+  const t = clock(), now = present(), f = u.now, step = f.free && !f.over ? clamp(now.sim - u.seen, 0, 4) : dt; u.seen = now.sim; u.sim += step;
+  for (let i = u.plans.length - 1; i >= 0; i--) if (now.sim >= u.plans[i].at && f.free) u.plans.splice(i, 1)[0].act();
+  smoke(now, step); aim(now, dt); u.now3 = now;
+  const o = cam.eye, high = Math.max(1, o[1] - FLOOR), rel = (p) => sub(p, o), hour = HOURS[$("hour").value], sun = unit(hour.sun), fade = Math.exp(-high / 60000);
+  const power = f.power.reduce((a, x, e) => a + x * ENGINES[e].push * (u.boom || (e > 3 && f.dropped) ? 0 : 1), 0) / 37e6; u.flash *= Math.exp(-dt * .9); u.scorch = Math.max(u.scorch, power * clamp(1 - now.p[1] / 60));
+  const flick = 1 + (calm ? 0 : Math.sin(t * 47) * .05 + Math.sin(t * 83) * .04), low = now.p[1] < 25;
+  const fire = u.boom ? rel(add(u.boom.p, [0, 20, 0])) : rel(add(now.p, turn(now.q, [0, low ? -9 : -20, 0]))), hot = u.boom ? u.flash * 7 * u.boom.size : (f.dropped ? power * .8 : power) * 1.5 * flick;
+  const light = { uSun: sun, uLight: hour.light.map((x, i) => mix([3, 2.85, 2.6][i], x, fade)), uNear: hour.near, uFar: hour.far, uAmbient: hour.ambient.map((x) => x * mix(.75, 1, fade)), uLamp: hour.lamp * (now.p[1] < 900 || u.boom ? 1 : 0), uFire: fire, uFireCol: [hot * 1.5, hot * .78, hot * .32] };
+  const near = cam.cut === "down" || cam.cut === "fire" ? .6 : 3, far = 60000; cam.near = near; cam.far = far;
+  const proj = new Float32Array([1 / cam.tan[0], 0, 0, 0, 0, 1 / cam.tan[1], 0, 0, 0, -cam.shift, -(far + near) / (far - near), -1, 0, 0, -2 * far * near / (far - near), 0]);
+  const flat = times(proj, look([0, 0, 0], cam.x, cam.y, cam.z)); cam.flat = flat;
+  // Where everything stands
+  const list = [], still = [0, 0, 0, 1], body = pose(now.q, rel(now.p)); u.arms = clamp(u.arms + (f.free || u.state === "fly" ? dt * .5 : 0)); const sw = u.arms * u.arms * (3 - 2 * u.arms) * 1.9 / 2;
+  if (!u.boom) { list.push(["rocket", body, 1]); if (!f.dropped) list.push(["left", body, 2], ["right", body, 2]); }
+  if (size(rel([0, 0, 0])) < 30000) { list.push(["pad", pose(still, rel([0, 0, 0])), 0], ["arms", pose([0, Math.sin(sw), 0, Math.cos(sw)], rel([-18, 0, 0])), 0]); }
+  if (u.loose) { const a = now.sim - u.loose.t; for (const [name, s] of [["left", -1], ["right", 1]]) { const out = turn(u.loose.q, [s, 0, 0]), p = add(add(add(u.loose.p, u.loose.v, a), [0, -4.9 * a * a, 0]), out, 7 * a), r = [0, 0, -s * Math.sin(a * .05), Math.cos(a * .05)], b = u.loose.q, q = [b[3] * r[0] + b[1] * r[2], b[3] * r[1] - b[0] * r[2], b[3] * r[2] + b[2] * r[3], b[3] * r[3] - b[2] * r[2]]; q[0] += b[0] * r[3]; q[1] += b[1] * r[3]; const l = Math.hypot(...q); if (a < 60 && size(rel(p)) < 20000) list.push([name, pose(q.map((x) => x / l), rel(p)), 2]); } }
+  for (const c of u.debris) { if (c.p[1] > FLOOR + .4) { c.v[1] -= 9.8 * dt; c.v = c.v.map((x) => x * (1 - .16 * dt)); c.p = add(c.p, c.v, dt); c.r = (c.r || 0) + c.w * dt; if (Math.random() < dt * 7) puff(c.p, [0, 1, 0], 1.6 * c.k, 5, 1.8, -.4, .6); } else c.p[1] = FLOOR + .4; const s = Math.sin(c.r / 2), m = pose([c.a[0] * s, c.a[1] * s, c.a[2] * s, Math.cos(c.r / 2)], rel(c.p)); for (let i = 0; i < 12; i++) m[i] *= c.k; list.push(["chunk", m, 0]); }
+
+  // Shadows from the sun
+  const mid = rel(add(now.p, turn(now.q, [now.p[1] < 200 ? -6 : 0, 46, 0]))), sx = unit(cross([0, 1, 0], sun)), sy = cross(sun, sx), R = 78, sm = times(new Float32Array([1 / R, 0, 0, 0, 0, 1 / R, 0, 0, 0, 0, -1 / 420, 0, 0, 0, 0, 1]), look(mid, sx, sy, sun));
+  gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFrame); gl.viewport(0, 0, SHADE, SHADE); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT); gl.bindVertexArray(solidShape); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null);
+  for (const [name, m] of list) { use("shade", { uShade: sm, uPose: m }); gl.drawArrays(gl.TRIANGLES, ...parts[name]); }
+  // Sky and ground, then everything solid
+  gl.bindFramebuffer(gl.FRAMEBUFFER, view.ms); gl.viewport(0, 0, view.w, view.h); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(emptyShape);
+  use("back", { ...light, uX: cam.x, uY: cam.y, uZ: cam.z, uEye: o, uTan: cam.tan, uShift: cam.shift, uStars: hour.stars, uClock: u.sim % 5000, uScorch: u.scorch, uCloud: hour.cloud, uShade: sm, uShadow: [shadow, 1] }); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.enable(gl.DEPTH_TEST); gl.bindVertexArray(solidShape);
+  for (const [name, m, kind] of list) { use("solid", { ...light, uView: flat, uPose: m, uShade: sm, uShadow: [shadow, 1], uText: [words, 2], uKind: kind, uHigh: high, uHeat: kind === 1 ? clamp(f.power[0]) * .35 : 0, uFrost: clamp(1 - now.sim / 40), uSoot: clamp(now.sim / 90) }); gl.drawArrays(gl.TRIANGLES, ...parts[name]); }
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER, view.ms); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, view.solid); gl.blitFramebuffer(0, 0, view.w, view.h, 0, 0, view.w, view.h, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.blitFramebuffer(0, 0, view.w, view.h, 0, 0, view.w, view.h, gl.DEPTH_BUFFER_BIT, gl.NEAREST);
+  // Smoke and flames, on a smaller sheet
+  gl.bindFramebuffer(gl.FRAMEBUFFER, view.soft); gl.viewport(0, 0, view.pw, view.ph); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND);
+  const sheet = { uPix: [1 / view.pw, 1 / view.ph], uRange: [near, far], uDepth: [view.depth, 3] };
+  if (u.fresh.length) { gl.bindBuffer(gl.ARRAY_BUFFER, smokeBuffer); if (u.fresh.length > 60) gl.bufferSubData(gl.ARRAY_BUFFER, 0, u.smoke); else for (const i of u.fresh) gl.bufferSubData(gl.ARRAY_BUFFER, i * 48, u.smoke, i * 12, 12); u.fresh = []; }
+  gl.bindVertexArray(smokeShape); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); use("smoke", { ...light, ...sheet, uView: flat, uX: cam.x, uY: cam.y, uZ: cam.z, uO: o, uSim: u.sim, uFloor: FLOOR - o[1], uPuff: [puffs, 4] });
+  if (u.puff) { const n = Math.min(PUFFS, u.puff), first = u.puff > PUFFS ? u.puff % PUFFS : 0; const seg = (from, count) => { if (!count) return; gl.bindBuffer(gl.ARRAY_BUFFER, smokeBuffer); for (let i = 0; i < 3; i++) gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 48, from * 48 + i * 16); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count); }; if (first) { seg(first, PUFFS - first); seg(0, first); } else seg(0, n); }
+  gl.bindVertexArray(u.vao); if (u.dirty) { u.dirty = false; gl.bindBuffer(gl.ARRAY_BUFFER, u.buffer); gl.bufferSubData(gl.ARRAY_BUFFER, 0, u.fires); }
+  gl.blendFunc(gl.ONE, gl.ONE); const spread = u.spread = 1 + 7 * (1 - Math.exp(-(now.p[1] - FLOOR) / 30000)), share = Math.pow(12000 / u.total, .72), bs = u.boom ? u.boom.size : 1;
+  use("fire", { ...sheet, uView: flat, uPose: body, uNow: t, uWide: spread, uFloor: FLOOR - o[1], uBase: now.p[1], uShare: share * (u.boom ? .5 : .42), uSize: Math.pow(12000 / u.total, .14), uAspect: cam.tan[0] / cam.tan[1], uAim: f.aim, uBoom: u.boom ? [...rel(u.boom.p), bs] : [0, 0, 0, 1] }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, u.total);
+  gl.disable(gl.BLEND); gl.bindVertexArray(emptyShape);
+  // The glow around bright things
+  let src = view.scene; view.rungs.forEach((r, i) => { gl.bindFramebuffer(gl.FRAMEBUFFER, r.f); gl.viewport(0, 0, r.w, r.h); const last = i ? view.rungs[i - 1] : null; use("thin", { uA: [src, 5], uB: [view.glow, 6], uMode: i ? 1 : 0, uPix: last ? [1 / last.w, 1 / last.h] : [0, 0] }); gl.drawArrays(gl.TRIANGLES, 0, 3); src = r.t; });
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); for (let i = view.rungs.length - 2; i >= 0; i--) { const r = view.rungs[i], a = view.rungs[i + 1]; gl.bindFramebuffer(gl.FRAMEBUFFER, r.f); gl.viewport(0, 0, r.w, r.h); use("thin", { uA: [a.t, 5], uMode: 2, uPix: [1 / a.w, 1 / a.h] }); gl.drawArrays(gl.TRIANGLES, 0, 3); } gl.disable(gl.BLEND);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, view.w, view.h); const g = view.rungs; use("last", { uA: [view.scene, 5], uB: [view.glow, 6], uG0: [g[0].t, 7], uGain: hour.gain, uClock: t }); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, null);
+  wire(t, now); hum(power, size(sub(o, now.p)));
+}
+
+// ---- Messages on their way, drawn along the rocket ----
+/** A place in the world, as a place on the screen */
+function project(p) { const r = sub(p, cam.eye), m = cam.flat, w = m[3] * r[0] + m[7] * r[1] + m[11] * r[2] + m[15]; if (w < 1) return null; return [(((m[0] * r[0] + m[4] * r[1] + m[8] * r[2]) / w) * .5 + .5) * W, (.5 - ((m[1] * r[0] + m[5] * r[1] + m[9] * r[2]) / w) * .5) * H, w]; }
+function packet(from, to, text, color) { if ($("show").checked && u.packets.length < 7 && !u.boom) u.packets.push({ from, to, text, color, at: clock() }); }
+const SPOTS = { computer: [0, 73, 0], engines: [0, 5, 0], fire: [-6, -34, 0], rocket: [0, 46, 0] }; let lastTalk = 0, talk = 0;
+const SAID = [["fire", "engines", "push", "#ffb59f"], ["engines", "computer", "thrust", "#9fd0ff"], ["computer", "engines", "steer", "#ffd98a"]];
+function wire(t, now) {
+  pen.clearRect(0, 0, W, H); if (u.picked) mark(t);
+  if (!$("show").checked || u.boom) return;
+  if (u.now.F > 1e6 && t - lastTalk > .85 || t < lastTalk) { lastTalk = t; if (u.now.free || talk % 3 < 2) packet(...SAID[talk % 3]); talk++; }
+  pen.font = "600 13px Sora,'Segoe UI',sans-serif"; pen.textBaseline = "middle";
+  u.packets = u.packets.filter((k) => t - k.at < 1.5); for (const k of u.packets) { const s = clamp((t - k.at) / 1.3), e = s * s * (3 - 2 * s), a = SPOTS[k.from], b = SPOTS[k.to], at = project(add(now.p, turn(now.q, [mix(a[0], b[0], e) + (k.to === "computer" ? 5.4 : -5.4) * (k.from === "fire" ? 0 : 1), mix(a[1], b[1], e), 4.5]))); if (!at) continue; const wide = pen.measureText(k.text).width, side = k.to === "computer" ? 1 : -1, x = at[0] + side * 12; pen.globalAlpha = Math.min(1, (1.5 - (t - k.at)) * 5, (t - k.at) * 8); pen.fillStyle = "rgb(4 4 10/.72)"; pen.beginPath(); pen.roundRect(side > 0 ? x - 4 : x - wide - 6, at[1] - 11, wide + 10, 22, 6); pen.fill(); pen.fillStyle = k.color; pen.beginPath(); pen.arc(at[0], at[1], 4.5, 0, 7); pen.fill(); pen.textAlign = side > 0 ? "left" : "right"; pen.fillText(k.text, x + side * 1, at[1] + 1); }
+  pen.globalAlpha = 1;
+}
+/** Where one flame is now, or null while it doesn't burn */
+function where(id, t = clock()) {
+  const a = (id - 1) * 4, age = t - u.fires[a]; if (!(u.fires[a + 2] > 0) || u.fires[a + 2] > 5 || age < 0 || age > u.fires[a + 1] || !u.now3) return null;
+  const n = u.now3, p = add(n.p, turn(n.q, flamePath(id, age, u.spread, ...u.now.aim))); if (p[1] < FLOOR) { p[0] += Math.sign(p[0] - n.p[0]) * (FLOOR - p[1]) * .8; p[1] = FLOOR + 1; } return p;
+}
+function mark(t) { const p = where(u.picked, t), at = p && project(p); if (!at) return; pen.strokeStyle = "#fff"; pen.lineWidth = 2; pen.beginPath(); pen.arc(at[0], at[1], 11, 0, 7); pen.stroke(); pen.font = "600 13px Sora,sans-serif"; pen.textBaseline = "middle"; pen.textAlign = "left"; pen.fillStyle = "#fff"; pen.shadowColor = "#000"; pen.shadowBlur = 5; pen.fillText(num.format(u.picked), at[0] + 17, at[1]); pen.shadowBlur = 0; }
+function card(e) {
+  if (e.card !== u.picked) return; const as = ["Dead", "Waiting for fuel", "Burning", "Frozen"][e.as], rows = [["ID", num.format(e.card)], ["Pushes", ENGINES[engineOf(e.card)].name], ["State", as], ["Burns so far", num.format(e.burns)], ["Unread mail", num.format(e.mail)], ["Lives in", `worker ${e.worker}`]];
+  if (!$("card").dataset.id || $("card").dataset.id != e.card || $("card").hidden) { $("card").innerHTML = `<h2>Flame<button type="button" data-card="close">Close</button></h2><dl>${rows.map(([k]) => `<dt>${k}</dt><dd></dd>`).join("")}</dl><div><button type="button" data-card="put_out">Put it out</button><button type="button" data-card="freeze">Freeze it</button></div>`; $("card").dataset.id = e.card; $("card").hidden = false; }
+  $("card").querySelectorAll("dd").forEach((d, i) => { d.textContent = rows[i][1]; }); $("card").querySelectorAll("div button").forEach((b) => { b.disabled = e.as === 0 || e.as === 3; });
+}
+const ask = () => u.picked && u.workers[1 + Math.floor((u.picked - 1) / 10) % u.crew].postMessage({ ask: u.picked });
+$("card").addEventListener("click", (e) => { const what = e.target.dataset?.card; if (what === "close") { $("card").hidden = true; u.picked = 0; } else if (what) { flames({ mail: [[u.picked, { tag: what }]] }); setTimeout(ask, 120); } });
+
+// ---- Numbers on the right ----
+$("engines").innerHTML = ENGINES.map((e, i) => `<li><button type="button" data-engine="${i}" aria-label="${e.name}"><span></span><strong></strong><i><b></b></i></button></li>`).join("");
+const short = (e, i) => phone.matches ? (i < 4 ? `E${i + 1}` : i === 4 ? "Left" : "Right") : e.name, set = (el, words) => { if (el.textContent !== words) el.textContent = words; };
+function show() {
+  if (!u) return; const f = u.now, h = Math.max(0, f.p[1]), v = Math.hypot(...f.v), t = f.free ? f.t : u.state === "fly" ? 0 : u.count, m = Math.floor(t / 60);
+  set($("clock"), `T${f.free || u.state === "fly" ? "+" : "−"}${m}:${String(Math.floor(t % 60)).padStart(2, "0")}`); set($("lapse"), u.pace.rate < 1 ? "slow motion" : f.free && !f.over && f.warp > 1.2 ? `${Math.round(f.warp)}× faster` : "real time");
+  set($("high"), h < 10000 ? `${num.format(Math.round(h))} m` : `${num.format(Math.round(h / 1000))} km`); set($("fast"), `${num.format(Math.round(v * 3.6))} km/h`);
+  const lift = f.F / f.W, off = u.state === "orbit" || u.boom || u.state === "stopped", low = !!f.free && !off && lift < 1; $("lift").classList.toggle("low", low); set($("push"), off || f.F < 2e5 ? "No push" : low ? "Too weak to climb" : f.free ? "Push beats weight" : "Building up push"); set($("ratio"), off || f.F < 2e5 ? "" : `${lift.toFixed(2)}× weight`);
+  $("bar").firstChild.style.transform = `scaleX(${off ? 0 : clamp(lift / 2)})`; $("bar").lastChild.style.left = "50%"; $("bar").title = "The white line is the rocket's weight";
+  const living = [0, 0, 0, 0, 0, 0]; let burning = 0, frozen = 0, all = 0, n = 0; for (const c of u.counts) if (c) { c.living.forEach((x, i) => { living[i] += x; all += x; }); c.frozen.forEach((x) => { frozen += x; }); burning += c.burning; n++; }
+  if (n >= u.crew) document.querySelectorAll("#engines button").forEach((b, i) => { const k = living[i] / (u.total * (i > 3 ? .3 : .1)), gone = f.dropped && i > 3 || !!u.boom; set(b.children[0], short(ENGINES[i], i)); set(b.children[1], gone ? "gone" : `${Math.round(k * 100)}%`); b.classList.toggle("low", !gone && k < .8); b.querySelector("i b").style.transform = `scaleX(${gone ? 0 : k})`; });
+  const handled = u.counts.reduce((a, c) => a + (c?.handled || 0), 0), at = performance.now(), per = u.lastSeen ? (handled - u.lastHandled) / (at - u.lastSeen) * 1000 : 0; u.lastSeen = at; u.lastHandled = handled;
+  set($("facts"), `${num.format(u.total)} flames: ${num.format(burning)} burning, ${num.format(all - burning)} asleep, ${num.format(frozen)} frozen, ${num.format(u.total - all - frozen)} dead. ${num.format(Math.max(0, Math.round(per / 100) * 100))} messages a second in ${u.crew + 1} worker${u.crew ? "s" : ""}.`);
+  u.workers.forEach((w) => w.postMessage({ count: true })); if (u.picked) ask();
+}
+setInterval(show, 250);
+
+// ---- Sound: low noise that follows the push ----
+let sound = null;
+function rumble() { if (sound || !$("sound").checked) return; try { const a = new AudioContext(), b = a.createBuffer(1, a.sampleRate * 4, a.sampleRate), d = b.getChannelData(0); let x = 0; for (let i = 0; i < d.length; i++) { x = (x + (Math.random() * 2 - 1) * .06) * .985; d[i] = x * 2.2; } for (let i = 0; i < 4000; i++) d[i] = mix(d[d.length - 4000 + i], d[i], i / 4000); const n = a.createBufferSource(), low = a.createBiquadFilter(), g = a.createGain(), hiss = a.createBiquadFilter(), hg = a.createGain(), out = a.createDynamicsCompressor(); n.buffer = b; n.loop = true; n.loopStart = 4000 / a.sampleRate; low.type = "lowpass"; low.frequency.value = 260; hiss.type = "bandpass"; hiss.frequency.value = 900; hiss.Q.value = .4; g.gain.value = hg.gain.value = 0; n.connect(low).connect(g).connect(out); n.connect(hiss).connect(hg).connect(out); out.connect(a.destination); n.start(); sound = { a, g, hg, low, boom: 0 }; } catch { sound = null; } }
+function hum(power, far) { if (!sound) return; const s = sound, air = Math.exp(-Math.max(0, u.now.p[1]) / 30000) * .85 + .15, crackle = 1 + Math.sin(clock() * 71) * Math.sin(clock() * 43) * .25; s.boom *= .985; const v = $("sound").checked && !document.hidden ? (power * air * crackle * Math.min(1, 260 / (far + 90)) + s.boom) : 0; s.g.gain.setTargetAtTime(v * .85, s.a.currentTime, .06); s.hg.gain.setTargetAtTime(v * .32, s.a.currentTime, .06); }
+const bang = () => { if (sound) sound.boom = 1.5; };
+
+// ---- What you can press ----
+const HARM = [["10", "Put out 10%", "A big rocket can take this", () => hit("put_out", .1)], ["30", "Put out 30%", "Early in the flight, this is too much", () => hit("put_out", .3)], ["freeze", "Freeze 30%", "They live, but don't answer", () => hit("freeze", .3)], ["engine", "Stop engine 2", "One of the four in the middle", () => hit("put_out", 1, 1)], ["booster", "Stop the left booster", "Then one side pushes harder", () => hit("put_out", 1, 4)], ["dirt", "Dirt in the fuel", "Flames keep dying, a few at a time", () => { flames({ mail: [["bad_fuel", { tag: "spoil", share: .05 }]] }); note("fuel", "There is dirt in me. Flames will keep dying"); }]];
+const SCENES = [["clean", "Clean flight to orbit", "All flames work", null], ["fade", "Flames die slowly", "Dirty fuel from second 4", [4, "dirt"]], ["saved", "The same, with a supervisor", "It restarts them as fast as they die", [4, "dirt"], true], ["booster", "A booster fails", "At second 7", [7, "booster"]], ["engine", "One engine fails", "At second 12", [12, "engine"]], ["frozen", "Frozen flames", "At second 9, 30% stop answering", [9, "freeze"]]];
+const fill = (id, list) => { $(id).innerHTML = list.map(([key, name, more]) => `<button type="button" role="menuitem" data-key="${key}">${name}${more ? `<small>${more}</small>` : ""}</button>`).join(""); };
+fill("harm", HARM); fill("scenes", SCENES); fill("views", VIEWS);
+const shutMenus = (but) => document.querySelectorAll(".menu").forEach((m) => { if (m !== but) { m.hidden = true; m.previousElementSibling.setAttribute("aria-expanded", "false"); } });
+document.querySelectorAll(".pick>button").forEach((b) => b.addEventListener("click", () => { const m = b.nextElementSibling; shutMenus(m); m.hidden = !m.hidden; b.setAttribute("aria-expanded", String(!m.hidden)); if (!m.hidden) m.querySelector("button").focus({ preventScroll: true }); }));
+document.addEventListener("pointerdown", (e) => { if (!e.target.closest(".pick")) shutMenus(); }); document.addEventListener("keydown", (e) => { if (e.key === "Escape") { const m = document.querySelector(".menu:not([hidden])"); shutMenus(); m?.previousElementSibling.focus(); } });
+const supervise = (on) => { $("again").setAttribute("aria-pressed", String(on)); $("again").textContent = `Supervisor: ${on ? "on" : "off"}`; };
+function scene(key) { const [, , , plan, boss] = SCENES.find((s) => s[0] === key); supervise(!!boss); begin(() => { if (plan) u.plans.push({ at: plan[0], act: () => HARM.find((h) => h[0] === plan[1])[3]() }); launch(); }); }
+$("harm").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { shutMenus(); if (!u.ended) HARM.find((h) => h[0] === b.dataset.key)[3](); } });
+$("scenes").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { shutMenus(); scene(b.dataset.key); } });
+$("views").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { shutMenus(); cam.mode = b.dataset.key; cam.turn = cam.lift = 0; cam.zoom = 1; } });
+$("go").addEventListener("click", () => { if (u.state === "idle") launch(); else begin(); });
+$("again").addEventListener("click", () => { const on = $("again").getAttribute("aria-pressed") !== "true"; supervise(on); policy(on); note("supervisor", on ? "I start every lost flame again" : "I only watch"); });
+$("hand").addEventListener("click", () => { const on = $("hand").getAttribute("aria-pressed") !== "true"; $("hand").setAttribute("aria-pressed", String(on)); canvas.classList.toggle("aim", on); if (on && !u.ended) say("Put flames out by hand", "Drag across the fire. Every flame you touch crashes."); });
+$("engines").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b || u.ended) return; const i = +b.dataset.engine; say(ENGINES[i].name, i > 3 ? "It gives almost 40% of the push at liftoff. To stop it, use Harm flames." : "It gives 6% of the push at liftoff, and a quarter of it once the boosters are gone."); });
+$("gear").addEventListener("click", () => { const s = $("set"); s.hidden = !s.hidden; $("gear").setAttribute("aria-expanded", String(!s.hidden)); room(); });
+$("many").addEventListener("change", () => begin()); $("slow").addEventListener("change", () => run_at(rate())); $("fastly").addEventListener("change", () => u.workers[0].postMessage({ lapse: $("fastly").checked })); $("sound").addEventListener("change", rumble);
+document.addEventListener("visibilitychange", () => { if (u) { run_at(rate()); before = performance.now(); if (document.hidden && sound) { sound.g.gain.value = sound.hg.gain.value = 0; } } });
+$("how").addEventListener("click", () => $("info").showModal()); $("shut").addEventListener("click", () => $("info").close()); $("info").addEventListener("click", (e) => { if (e.target === $("info")) $("info").close(); });
+
+// ---- Your pointer: turn the camera, zoom, pick a flame, or put flames out ----
+const hands = new Map(); let moved = 0, apart = 0;
+const ray = (e) => add(add(cam.x.map((k) => k * (e.clientX / W * 2 - 1) * cam.tan[0]), cam.y, ((1 - e.clientY / H * 2) - cam.shift) * cam.tan[1]), cam.z, -1);
+function sweep(e) { const n = u.now3; if (!n || u.ended) return; const o = back(n.q, sub(cam.eye, n.p)), d = unit(back(n.q, unit(ray(e)))), far = size(sub(cam.eye, n.p)); flames({ sweep: { from: o, dir: d, reach: Math.max(1.6, far * cam.tan[1] * .035), wide: u.spread, aim: u.now.aim } }); }
+canvas.addEventListener("pointerdown", (e) => { canvas.setPointerCapture(e.pointerId); hands.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; apart = 0; if (canvas.classList.contains("aim") && hands.size === 1) sweep(e); });
+canvas.addEventListener("pointermove", (e) => { const was = hands.get(e.pointerId); if (!was) return; const dx = e.clientX - was[0], dy = e.clientY - was[1]; hands.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy); if (hands.size === 2) { const [a, b] = [...hands.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (apart) cam.zoom = clamp(cam.zoom * apart / d, .3, 4); apart = d; return; } if (canvas.classList.contains("aim")) sweep(e); else { cam.turn -= dx * .005; cam.lift = clamp(cam.lift + dy * .004, -1.4, 1.4); } });
+for (const type of ["pointerup", "pointercancel"]) canvas.addEventListener(type, (e) => {
+  if (!hands.delete(e.pointerId) || type !== "pointerup" || moved > 7 || canvas.classList.contains("aim") || !u.now3) return;
+  let best = 34 ** 2, found = 0; const t = clock(); for (let id = 1; id <= u.total; id += Math.max(1, Math.floor(u.total / 20000))) { const p = where(id, t), s = p && project(p); if (!s) continue; const d = (s[0] - e.clientX) ** 2 + (s[1] - e.clientY) ** 2; if (d < best) { best = d; found = id; } } u.picked = found; if (found) ask(); else $("card").hidden = true;
+});
+canvas.addEventListener("wheel", (e) => { e.preventDefault(); cam.zoom = clamp(cam.zoom * Math.exp(e.deltaY * .001), .3, 4); }, { passive: false });
+canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); u?.workers.forEach((w) => w.terminate()); u = null; say("The graphics chip stopped", "Reload the page to start again."); });
+addEventListener("resize", () => { if (view) { stage(); room(); } });
+
+// ---- Start ----
+if (location.protocol.startsWith("http") && !/\.github\.io$|^localhost$|^127\./.test(location.hostname)) $("home").hidden = true;
+if (!gl) say("This needs WebGL 2", "Your browser can't draw the launch. Try a current version of Chrome, Edge, Firefox or Safari.");
+else {
+  $("many").value = asked.get("flames") ?? (phone.matches ? "6000" : "12000"); if (!$("many").value) $("many").value = "12000"; if (HOURS[asked.get("time")]) $("hour").value = asked.get("time"); if (asked.get("quality")) fine = +asked.get("quality") || 1;
+  prepare(); stage(); room(); const key = asked.get("scene"); if (SCENES.some((s) => s[0] === key)) scene(key); else begin(); requestAnimationFrame(draw); document.fonts?.ready.then(room);
+}
+}
+</script>
+</body>
+</html>
