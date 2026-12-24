@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Actor playground</title>
+<meta name="description" content="Small browser projects that show how actors work: tiny separate programs with their own state and a mailbox.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10131c);--ink:light-dark(#14192b,#f1f3fa);--soft:light-dark(#4d556d,#b3bacf);--red:light-dark(#d3242f,#ff5f63);--blue:light-dark(#1c4fa8,#7fa9f5);--card:light-dark(#eef2fa,#1a1f2e)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Familjen Grotesk","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.wide{max-width:1180px;margin:0 auto;padding-inline:max(5vw,16px)}
+.air{height:14px;background:repeating-linear-gradient(115deg,var(--red) 0 26px,var(--bg) 26px 40px,var(--blue) 40px 66px,var(--bg) 66px 80px)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(40px,7vw,68px);line-height:1;letter-spacing:-.035em}h2{font-size:30px;line-height:1.1;letter-spacing:-.02em}h3{font-size:26px;line-height:1.15;letter-spacing:-.015em}
+a{color:inherit;text-underline-offset:4px;text-decoration-thickness:2px;text-decoration-color:var(--red)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{padding-block:clamp(28px,5vw,56px) 12px;display:grid;gap:14px}.top p{font-size:20px;line-height:1.45;max-width:36em;color:var(--soft)}
+#street{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:20px;border-bottom:4px solid var(--ink)}
+.box{border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer;display:block}
+.box svg{display:block;width:100%;height:auto;overflow:visible}.box .body{fill:var(--blue)}.box .front{fill:color-mix(in srgb,var(--blue) 78%,#000)}.box .post{fill:var(--ink)}.box .slot{fill:#0008}
+.box .flag{fill:var(--red);transform-origin:96px 62px;transform:rotate(90deg);transition:transform .25s}.box.mail .flag{transform:none}.box.read .body{fill:color-mix(in srgb,var(--blue) 65%,#fff)}
+.box text{font:700 15px "Familjen Grotesk",sans-serif;fill:#fff;text-anchor:middle}
+.letter{position:absolute;left:0;top:0;width:34px;height:23px;background:#fff;border:2px solid #14192b;border-radius:3px;pointer-events:none}.letter::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom right,#14192b00 47%,#14192b 48% 53%,#14192b00 54%) left/50% 60% no-repeat,linear-gradient(to bottom left,#14192b00 47%,#14192b 48% 53%,#14192b00 54%) right/50% 60% no-repeat}
+#told{min-height:3.2em;margin-top:12px;color:var(--soft)}
+</style>
+</head>
+<body>
+<div class="air"></div>
+<header class="wide top">
+  <h1>Actor playground</h1>
+  <p>Small projects about actors: tiny, separate programs that share nothing and only send each other mail. Everything runs in your browser.</p>
+</header>
+<section class="wide" aria-label="Five small actors">
+  <div id="street"></div>
+  <p id="told" aria-live="polite">Click a mailbox to send it a letter. Each one is a small actor: it reads one letter at a time, and sometimes it writes to another one.</p>
+</section>
+<style>
+#work{padding-block:36px 20px;display:grid;gap:44px}
+article{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(18px,3vw,40px);align-items:center}article:nth-of-type(even)>a{order:1}
+article>a{display:block;border:10px solid #fff;outline:1px solid #14192b30;box-shadow:0 10px 30px #0003}article img{display:block;width:100%;height:auto}
+article p{margin-top:10px}article ul{margin:12px 0 0;padding-left:20px;color:var(--soft)}article li::marker{color:var(--red)}
+.go{display:inline-block;margin-top:18px;background:var(--red);color:light-dark(#fff,#1c0304);font-weight:700;text-decoration:none;padding:12px 20px;border-radius:6px}.go:hover{filter:brightness(1.1)}
+@media(max-width:720px){article{grid-template-columns:minmax(0,1fr)}article:nth-of-type(even)>a{order:0}article>a{border-width:6px}}
+</style>
+<main class="wide" id="work">
+  <article>
+    <a href="projects/galaxy/index.html"><img src="images/galaxy.jpg" width="1200" height="720" alt="A spiral galaxy with a meteor burning a trail through it"></a>
+    <div><h3>Star Actor Galaxy</h3><p>Every star is an actor. Stir them, burn one by its ID, or launch a meteor through thousands.</p>
+      <ul><li>Millions of stars in one browser tab</li><li>A control center that shows each worker live</li><li>Stars that really crash, and a supervisor</li></ul>
+      <a class="go" href="projects/galaxy/index.html">Open the galaxy</a></div>
+  </article>
+  <article>
+    <a href="projects/five-stars/index.html"><img src="images/five-stars.jpg" width="1200" height="720" alt="Five stars on the left, and the rows, envelopes and waiting line of their worker on the right"></a>
+    <div><h3>Five stars, step by step</h3><p>The same idea, slowed down. Follow one message from your click to the star's mailbox.</p>
+      <ul><li>Pause, and go one step at a time</li><li>See the line of code behind each step</li><li>Start here if actors are new to you</li></ul>
+      <a class="go" href="projects/five-stars/index.html">Follow a message</a></div>
+  </article>
+</main>
+<style>
+#read{background:var(--card);margin-top:40px;padding-block:44px 52px}#read ol{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px 32px}
+#read li a{font-size:20px;font-weight:700}#read li p{color:var(--soft);margin-top:3px}
+footer{padding-block:26px 34px;color:var(--soft)}
+</style>
+<section id="read"><div class="wide"><h2>What we learned</h2><ol id="guides"></ol></div></section>
+<footer class="wide"><p>Plain JavaScript in the style of Erlang, made with AI. The galaxy was inspired by <a href="https://github.com/govcraft/acton-reactive/tree/main/demos/noctiluca">Noctiluca</a>.</p></footer>
+<div class="air"></div>
+<script>
+{
+// ---- The guides are Markdown files. On GitHub Pages they open in the repository, elsewhere as files. ----
+const [owner, repo] = [location.hostname.split(".")[0], location.pathname.split("/")[1]];
+const base = location.hostname.endsWith("github.io") ? `https://github.com/${owner}/${repo}/blob/main/docs/` : "docs/";
+document.getElementById("guides").innerHTML = [
+  ["what-is-an-actor.md", "What is an actor?", "State, a mailbox, and one message at a time."],
+  ["how-the-galaxy-works.md", "How the galaxy works", "From a click to an explosion, function by function."],
+  ["memory.md", "From 3.7 GB to 1 GB", "Why ten million stars crashed, and what fixed it."],
+  ["supervision.md", "Let it crash", "Supervisors, and three ways to restart."],
+  ["scaling.md", "Scaling up", "From one laptop to hundreds of servers."],
+].map(([file, name, text]) => `<li><a href="${base}${file}">${name}</a><p>${text}</p></li>`).join("");
+
+// ---- Five actors: each has a name, private state and a mailbox ----
+const street = document.getElementById("street"), told = document.getElementById("told");
+const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const actors = ["Ada", "Bo", "Cy", "Dee", "Eli"].map((name, i) => {
+  const b = document.createElement("button"); b.className = "box"; b.type = "button";
+  b.innerHTML = `<svg viewBox="0 0 130 150" aria-hidden="true"><rect class="post" x="54" y="92" width="14" height="60"/><path class="body" d="M14 94V58a26 26 0 0 1 26-26h52a26 26 0 0 1 26 26v36z"/><path class="front" d="M14 94V58a24 26 0 0 1 48 0v36z"/><rect class="slot" x="24" y="56" width="28" height="5" rx="2"/><path class="flag" d="M93 66V22h20v14H99v30z"/><text x="38" y="82">${name}</text></svg>`;
+  street.append(b);
+  const actor = { name, box: [], state: { read: 0 }, busy: false, b };
+  b.onclick = () => post(null, actor);
+  return actor;
+});
+const label = (a) => { a.b.classList.toggle("mail", a.box.length > 0); a.b.setAttribute("aria-label", `Send a letter to ${a.name}. ${a.box.length} waiting, ${a.state.read} read.`); };
+actors.forEach(label);
+/** Puts a letter in a mailbox. The sender doesn't wait for an answer. */
+async function post(from, to) {
+  if (!calm) {
+    const home = street.getBoundingClientRect(), at = (a) => { const r = a.b.getBoundingClientRect(); return [r.left - home.left + r.width * 0.29 - 17, r.top - home.top + r.height * 0.36]; };
+    const q = at(to), p = from ? at(from) : [q[0], q[1] - 130], l = document.createElement("div"); l.className = "letter"; street.append(l);
+    await l.animate([p, [(p[0] + q[0]) / 2, Math.min(p[1], q[1]) - 60], q].map(([x, y]) => ({ transform: `translate(${x}px,${y}px)` })), { duration: 700, easing: "ease-in-out" }).finished;
+    l.remove();
+  }
+  to.box.push({ from: from?.name ?? "you" }); label(to);
+  if (!to.busy) work(to);
+}
+/** Reads the mail, one letter at a time. */
+async function work(a) {
+  a.busy = true;
+  while (a.box.length) {
+    a.b.classList.add("read");
+    await new Promise((go) => setTimeout(go, 900));
+    const letter = a.box.shift(); a.state.read++; a.b.classList.remove("read"); label(a);
+    const other = Math.random() < 0.55 ? actors.filter((x) => x !== a)[Math.floor(Math.random() * 4)] : null;
+    told.textContent = `${a.name} read a letter from ${letter.from}${other ? `, and wrote to ${other.name}` : ""}. ${a.box.length ? `${a.box.length} more waiting.` : `That makes ${a.state.read} so far.`}`;
+    if (other) post(a, other);
+  }
+  a.busy = false;
+}
+}
+</script>
+</body>
+</html>
