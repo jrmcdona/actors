@@ -1,0 +1,2046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Body of Actors</title>
+<meta name="description" content="A glowing, see-through human body in which every blood cell and every organ is an Erlang-style actor. Rest, run or hold your breath, and watch the messages, the heart rate and the oxygen.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2304040a'/><circle cx='16' cy='16' r='9' fill='%23ff4a3d'/><circle cx='16' cy='16' r='4' fill='%23b3202a'/></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#eef1fb;--dim:#a9b0c8;--blood:#ff5a48;--ask:#ffd98a;--panel:rgb(10 11 22/.82);--line:#ffffff24}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#04040a;color:var(--ink);font:16px/1.5 Sora,"Segoe UI",system-ui,sans-serif;overflow:hidden}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+p{margin:0}
+#sky,#wires{position:fixed;inset:0;width:100%;height:100%}
+#sky{touch-action:none;cursor:grab}#sky:active{cursor:grabbing}
+#wires{pointer-events:none}
+main{position:relative;height:100%;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,20rem) minmax(0,1fr) 17rem;gap:14px;padding:20px;pointer-events:none}
+.left{display:flex;flex-direction:column;gap:16px;text-shadow:0 0 12px #04040a,0 0 3px #04040a}
+h1{font-size:clamp(30px,3.4vw,42px);line-height:1.05;font-weight:600;margin:0;letter-spacing:-.03em}
+#profile{align-self:start;pointer-events:auto;height:38px;padding:0 14px;font-size:14px;font-weight:400;background:var(--panel);max-width:100%;overflow:hidden;text-overflow:ellipsis}#profile b{font-weight:600}
+#people{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}#people button{height:auto;min-height:104px;padding:14px;text-align:left;white-space:normal;display:flex;flex-direction:column;gap:6px;border-color:#ffffff2e;background:#1b1d33}#people button:hover{background:#262a4a}#people [aria-pressed=true]{border-color:var(--ask)}#people span{font-weight:400;font-size:14px;line-height:1.4;color:#c5cbe0}
+#about{pointer-events:auto;margin-top:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.42;text-shadow:none;display:flex;flex-direction:column;min-height:0}#about details{overflow:auto;scrollbar-width:thin;min-height:0}#treat{flex:none;align-self:start}#about summary{font-weight:600;font-size:16px;cursor:pointer}#about p{margin-top:7px;color:#d3d8ea}#about p b{color:var(--ink)}#about a{color:#bcd2ff}#about .more{font-size:13px}#treat{height:38px;font-size:14px;margin-top:10px;background:var(--ask);border-color:var(--ask);color:#1d1503}#treat:hover{filter:brightness(1.08)}
+.with-about #log,.with-about #facts,.with-about #only,.picking #about{display:none}.with-about .left{gap:10px}.with-about #story{min-height:0}.left>:not(#about,#card){flex-shrink:0}#card{min-height:0}.picking #facts{display:none}.picking .left{gap:10px}.picking #story{min-height:0}
+#story{color:#d9deef;min-height:7.5em}
+#story b{display:block;color:var(--ink);font-size:18px;font-weight:600;line-height:1.35;margin-bottom:4px}
+button,select{font:600 16px Sora,"Segoe UI",system-ui,sans-serif;color:var(--ink)}
+button{height:46px;padding:0 18px;border-radius:9px;border:1px solid #ffffff55;background:none;cursor:pointer;white-space:nowrap}
+button:hover{background:#ffffff14}
+.link{align-self:start;pointer-events:auto;height:32px;padding:0;border:0;text-decoration:underline;text-underline-offset:4px;text-shadow:inherit}
+.links{display:flex;gap:18px}a.link{color:inherit;font-weight:600;display:flex;align-items:center}
+.link:hover{background:none;color:#fff;text-decoration-thickness:2px}
+#log{list-style:none;margin:auto 0 0;padding:0;font-size:14px;line-height:1.4;color:var(--dim)}
+#log li{margin-top:5px}#log li:first-child{color:var(--ink)}
+#log b{font-weight:600;color:var(--ask)}#log .crash b{color:var(--blood)}
+
+.right{grid-column:3;align-self:start;pointer-events:auto;max-height:100%;overflow:auto;scrollbar-width:none}
+.near .right,.near #story{background:rgb(4 4 10/.72);border-radius:12px;box-shadow:0 0 0 8px rgb(4 4 10/.72)}
+#pulse{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:end;margin:0 0 6px;padding:0 10px}
+#pulse strong{font-size:52px;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;font-weight:600}
+#pulse span{font-size:14px;color:var(--dim);line-height:1.3}
+#trace{grid-column:1/-1;width:100%;height:34px;margin-top:4px}
+#bp{grid-column:1/-1;font-size:14px;color:var(--dim);margin-top:4px;min-height:1.6em}#bp b{font-size:20px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;margin-right:4px}#bp .odd{color:var(--ask)}
+#organs{list-style:none;margin:0;padding:0}
+#organs button{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;height:auto;padding:7px 10px 9px;border:1px solid transparent;border-radius:9px;text-align:left;font-weight:400;font-size:15px;line-height:1.35}
+#organs button:hover{background:#ffffff10}#organs [aria-pressed=true]{border-color:#ffffff66;background:var(--panel)}
+#organs strong{font-variant-numeric:tabular-nums;font-weight:600}
+#organs i{grid-column:1/-1;height:5px;border-radius:3px;background:#ffffff1f;overflow:hidden}
+#organs i b{display:block;height:100%;width:100%;transform-origin:0 0;border-radius:3px;background:var(--blood)}
+#organs .low strong{color:var(--ask)}
+
+footer{grid-column:1/-1;grid-row:2;pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+#modes{display:flex;gap:10px}
+#modes button[aria-pressed=true]{background:var(--blood);border-color:var(--blood);color:#1f0302}
+#facts{font-size:13px;line-height:1.3;color:var(--dim);font-variant-numeric:tabular-nums}
+#acts,#layers{display:flex;gap:7px;align-items:center}#layers{flex:1 1 100%;flex-wrap:wrap}#layers button{flex:none}#modes{align-items:center}#modes span,#acts span,#layers span{flex:none;font-size:14px;color:var(--dim);margin-right:4px}#modes,#acts{gap:7px}#modes span,#layers span{width:52px}#modes button,#acts button,#gear{height:36px;padding:0 13px;font-size:14px;border-radius:18px}#layers button{height:36px;padding:0 12px;font-size:14px}
+#layers [data-layer]{border-radius:18px}#layers #all,#layers #none{border:0;padding:0 6px;text-decoration:underline;text-underline-offset:3px}#layers #all{margin-left:auto}#layers [data-layer][aria-pressed=true]{background:#dfe6ff;border-color:#dfe6ff;color:#0a0b16}
+#acts [aria-pressed=true],#acts .lit,#acts [aria-expanded=true]{border-color:var(--ask);color:var(--ask)}
+#pipe{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:end;border-top:1px solid var(--line);padding-top:12px}
+#meal .see{margin-left:auto}#meal span{font-size:14px;color:var(--dim);margin-left:8px}#meal button{height:36px;padding:0 13px;font-size:14px;border-radius:18px}#halt,#meal{flex-basis:100%;display:flex;flex-wrap:wrap;gap:7px;align-items:center;border-top:1px solid var(--line);padding-top:12px}#halt span{width:52px;font-size:14px;color:var(--dim);margin-right:4px}#halt button{height:36px;padding:0 13px;font-size:14px;border-radius:18px}#halt button:disabled{opacity:.5;cursor:default}#doctor{margin-left:14px}#doctor:not(:disabled){background:var(--ask);border-color:var(--ask);color:#1d1503}
+.slide{flex:1 1 16rem;max-width:30rem}.slide b{color:var(--ink);font-weight:600}.slide input{display:block;width:100%;height:44px;margin:4px 0 0;accent-color:var(--ask)}
+#sky.aim{cursor:crosshair}
+#only{display:none;font-size:14px;color:var(--dim);margin-top:auto}
+.patient #only{display:block}.patient #log,.patient #facts,.patient #card dl{display:none}
+.patient #pulse{grid-template-columns:1fr}.patient #pulse strong{font-size:38px}
+.patient #story{font-size:19px;line-height:1.45}.patient #story b{font-size:24px;line-height:1.25}.patient #card{margin-top:0}.patient #organs button{font-size:17px}
+#set{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:end;border-top:1px solid var(--line);padding-top:12px}
+label{font-size:14px;color:var(--dim)}
+select{display:block;height:44px;margin-top:4px;background:#04040a;border:1px solid #ffffff55;border-radius:9px;padding:0 10px;font-weight:400}
+.tick{display:flex;align-items:center;gap:8px;height:44px;color:var(--ink);font-size:15px}.tick input{width:20px;height:20px;accent-color:var(--blood);margin:0}
+
+#card{pointer-events:auto;margin-top:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px 14px;text-shadow:none;font-size:14px;line-height:1.4;overflow:auto}
+#card .head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#card h2{margin:0;font-size:18px;line-height:1.25}
+#card .head button{border:0;height:32px;padding:0 6px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+#card p{color:#d3d8ea;margin:4px 0 8px}
+#card dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 14px}
+#card dt{color:var(--dim)}#card dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#card code{font:13px ui-monospace,Consolas,monospace;color:#ffd9a0}
+#follow{height:38px;font-size:14px;margin-top:10px}
+
+@media(max-width:1420px){#modes button,#acts button,#gear{padding:0 10px;font-size:13px}#acts{gap:5px}}
+@media(max-width:1120px){#acts span{display:none}}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,15rem) minmax(0,1fr) 13rem}#pulse strong{font-size:42px}}
+@media(max-width:760px){
+#modes span{display:none}
+#profile{grid-column:1;grid-row:3;justify-self:end;align-self:start;z-index:1;height:34px;padding:0 12px;font-size:13px}#profile b{display:none}#people button{min-height:0}#about{grid-column:1;grid-row:5;margin:0;max-height:100%;padding:8px 12px;flex-direction:row;gap:10px;align-items:center;justify-content:space-between}#about details{flex:1}#about:has([open]){grid-row:3/6;align-self:end;flex-direction:column;align-items:stretch;z-index:2;background:#0c0d1a}main:has(#about [open]) #story{visibility:hidden}#about summary{font-size:14px}#treat{margin:0;height:34px;font-size:13px}
+main{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);padding:12px;gap:8px}
+.left{display:contents}h1{font-size:24px;grid-row:1;grid-column:1;padding-right:7.5rem}
+#home{display:none}.link{position:absolute;right:12px;top:9px;font-size:14px}
+.right{grid-column:1;grid-row:2;max-height:none;overflow:visible}
+#pulse{position:absolute;left:12px;top:calc(100% + 6px);padding:0;grid-template-columns:auto;pointer-events:none;text-shadow:0 0 6px #04040a}#pulse strong{font-size:34px}#pulse span{font-size:13px}#trace{width:84px;height:24px}
+.right{position:relative}
+#organs{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}#organs button{padding:3px 6px 5px;font-size:13px}
+#story{grid-row:4;grid-column:1;min-height:5.6em;font-size:14px;line-height:1.4;text-shadow:0 0 8px #04040a}#story b{font-size:15px;margin:0}
+#log{display:none}
+#card{grid-column:1;grid-row:3/5;align-self:end;margin:0;max-height:100%;z-index:2;background:#0c0d1a}
+main{grid-template-rows:auto auto minmax(0,1fr) auto auto auto}footer{grid-row:6;padding:10px;gap:8px;position:relative}
+#modes,#acts{flex:1 1 100%;gap:6px}#modes button{flex:1 1 auto;padding:0 8px;font-size:15px;height:44px}#acts{flex-wrap:wrap}#acts button{flex:1 1 40%;height:36px;padding:0 6px;font-size:13px}#layers{order:1;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0;-webkit-mask:linear-gradient(90deg,#000 88%,transparent);mask:linear-gradient(90deg,#000 88%,transparent)}#layers span{display:none}#layers button{flex:none;height:38px;font-size:13px}#layers #all,#layers #none{order:-1;margin:0;padding:0 4px}#gear{position:fixed;top:9px;right:112px;height:32px;border:0;padding:0;font-size:14px;text-decoration:underline;text-underline-offset:4px}#pipe,#set,#halt,#meal{order:3}#facts{display:none}.patient #only{display:none}#pipe{gap:6px 12px}#pipe .slide{flex-basis:100%;order:3}#pipe .slide input{height:34px;margin:0}#pipe label:first-child{flex:1}#pipe select{width:100%;height:40px;margin-top:2px}#reopen{height:40px;font-size:14px}footer:has(#pipe:not([hidden])) #layers{display:none}.patient footer:not(:has(#pipe:not([hidden])))::after{content:'Simplified picture. It does not show your own body.';font-size:13px;color:var(--dim)}.patient #story{font-size:15px;line-height:1.4}.patient #story b{font-size:17px}.patient #organs button{font-size:14px}}
+@media(max-height:760px) and (min-width:761px){#log li:nth-child(n+4){display:none}#organs button{padding:4px 10px 6px}#pulse strong{font-size:42px}}
+
+dialog{width:min(780px,calc(100vw - 24px));max-height:calc(100dvh - 32px);padding:0;border:1px solid #ffffff40;border-radius:16px;background:#0c0d1a;color:var(--ink);overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgb(0 0 0/.65)}
+dialog>div{padding:0 clamp(16px,4vw,36px) 32px}
+.top{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;background:#0c0d1a;padding:16px 0 12px;border-bottom:1px solid var(--line)}
+dialog h2{margin:0;font-size:28px;line-height:1.1;letter-spacing:-.02em}
+dialog h3{margin:30px 0 8px;font-size:19px;line-height:1.3}
+dialog p,dialog li{max-width:68ch;color:#d3d8ea}dialog p+p{margin-top:10px}dialog b{color:#fff}
+dialog ul{margin:8px 0;padding-left:22px}dialog li{margin:7px 0}
+dialog pre{overflow-x:auto;margin:12px 0;padding:14px 16px;border-radius:10px;background:#04040a;font:14px/1.55 ui-monospace,Consolas,monospace}
+dialog code{font:.92em ui-monospace,Consolas,monospace;color:#ffd9a0}dialog pre code{font:inherit;color:#e6e9f7}
+.wide{overflow-x:auto}dialog table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}dialog th,dialog td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-top:1px solid var(--line)}dialog thead th{border:0;color:var(--dim);font-weight:400}
+</style>
+</head>
+<body>
+<canvas id="sky" role="img" aria-label="A see-through human body. Blood cells stream from the heart to the organs and back through the lungs."></canvas>
+<canvas id="wires" aria-hidden="true"></canvas>
+<main>
+  <div class="left">
+    <h1>Body of Actors</h1>
+    <button type="button" id="profile">Profile<b>: Healthy body</b></button>
+    <p id="story" aria-live="polite"><b>Growing the body</b>This takes a moment.</p>
+    <p class="links"><button type="button" class="link" id="how">How it works</button> <a class="link" id="home" href="../../index.html">All projects</a></p>
+    <p id="only">A simplified picture to explain how a body works. It does not show your own body or your results.</p>
+    <section id="about" aria-label="About this profile" hidden></section>
+    <ol id="log" aria-label="Messages between the organs, newest first"></ol>
+    <p id="facts">Starting the actors.</p>
+    <section id="card" aria-label="The actor you picked" hidden></section>
+  </div>
+  <div class="right">
+    <div id="pulse"><strong id="bpm">66</strong><span id="bpm-of">heartbeats<br>a minute</span><canvas id="trace" aria-hidden="true"></canvas><p id="bp"></p></div>
+    <ul id="organs" aria-label="Oxygen in each organ"></ul>
+  </div>
+  <footer>
+    <div id="modes" role="group" aria-label="Activity">
+      <span>Activity</span>
+      <button type="button" data-mode="rest" aria-pressed="true">Rest</button>
+      <button type="button" data-mode="run" aria-pressed="false">Run</button>
+      <button type="button" data-mode="hold" aria-pressed="false">Hold your breath</button>
+    </div>
+    <div id="acts" role="group" aria-label="Actions">
+      <span>Actions</span>
+      <button type="button" id="eat" aria-expanded="false" aria-controls="meal">Eat and drink</button>
+      <button type="button" id="narrow" aria-expanded="false" aria-controls="pipe">Narrow an artery</button>
+      <button type="button" id="hurt" aria-pressed="false">Damage cells</button>
+      <button type="button" id="pain" aria-pressed="false">Cause pain</button>
+      <button type="button" id="stop" aria-expanded="false" aria-controls="halt">Stop an organ</button>
+      <button type="button" id="give">Blood transfusion</button>
+    </div>
+    <button type="button" id="gear" aria-expanded="false" aria-controls="set">Settings</button>
+    <div id="layers" role="group" aria-label="Layers to show">
+      <span>Layers</span>
+      <button type="button" data-layer="skin" aria-pressed="true">Skin</button>
+      <button type="button" data-layer="blood" aria-pressed="true">Blood</button>
+      <button type="button" data-layer="brain" aria-pressed="true">Brain</button>
+      <button type="button" data-layer="heart" aria-pressed="true">Heart</button>
+      <button type="button" data-layer="lungs" aria-pressed="true">Lungs</button>
+      <button type="button" data-layer="muscles" aria-pressed="true">Muscles</button>
+      <button type="button" data-layer="gut" aria-pressed="true">Gut and liver</button>
+      <button type="button" data-layer="kidneys" aria-pressed="true">Kidneys</button>
+      <button type="button" data-layer="bones" aria-pressed="true">Bones</button>
+      <button type="button" data-layer="cells" aria-pressed="false">Cells</button>
+      <button type="button" data-layer="nerves" aria-pressed="false">Nerves</button>
+      <button type="button" data-layer="food" aria-pressed="true">Food</button>
+      <button type="button" data-layer="waste" aria-pressed="true">Waste</button>
+      <button type="button" id="all">Show all</button>
+      <button type="button" id="none">Hide all</button>
+    </div>
+    <div id="pipe" hidden>
+      <label for="which">Artery to the<select id="which"><option value="heart">heart muscle</option><option value="brain">brain</option><option value="arms">arm muscles</option><option value="legs">leg muscles</option><option value="kidneys">kidneys</option><option value="gut">gut and liver</option></select></label>
+      <label for="open" class="slide">How wide it is: <b id="open-is">fully open</b><input type="range" id="open" min="30" max="100" step="5" value="100"></label>
+      <button type="button" id="reopen">Open it again</button>
+    </div>
+    <div id="meal" hidden>
+      <button type="button" data-do="eat">Eat a meal</button><button type="button" data-do="drink">Drink water</button><button type="button" data-do="sweat">Sweat a lot</button><button type="button" data-do="empty">Empty the bladder</button>
+      <span id="bladder"></span>
+      <button type="button" data-do="see-food" class="see">Show only food</button><button type="button" data-do="see-waste">Show only waste</button>
+    </div>
+    <div id="halt" hidden>
+      <span>Stop</span>
+      <button type="button" data-stop="heart">Heart</button><button type="button" data-stop="lungs">Lungs</button><button type="button" data-stop="kidneys">Kidneys</button><button type="button" data-stop="brain">Brain</button>
+      <button type="button" id="doctor" disabled>Call the doctor</button>
+    </div>
+    <div id="set" hidden>
+      <label for="many">Blood cells<select id="many"><option value="2000">2,000</option><option value="6000">6,000</option><option value="20000">20,000</option><option value="60000">60,000</option></select></label>
+      <label class="tick" for="show"><input type="checkbox" id="show" checked>Show messages</label>
+      <label class="tick" for="slow"><input type="checkbox" id="slow">Slow motion</label>
+      <label class="tick" for="sway"><input type="checkbox" id="sway" checked>Turn the body slowly</label>
+      <label class="tick" for="patient"><input type="checkbox" id="patient">Patient view, with plain words only</label>
+      <button type="button" id="again">Start over</button>
+    </div>
+  </footer>
+</main>
+
+<dialog id="choose" aria-labelledby="choose-title"><div>
+  <div class="top"><h2 id="choose-title">Choose a profile</h2><button type="button" id="enough">Close</button></div>
+  <p style="margin:14px 0">Each profile is a made-up body with something special about it. Choosing one starts a fresh body.</p>
+  <div id="people"></div>
+</div></dialog>
+
+<dialog id="info" aria-labelledby="info-title"><div>
+  <div class="top"><h2 id="info-title">How it works</h2><button type="button" id="shut">Close</button></div>
+
+  <h3>What you see</h3>
+  <p>Every dot is a red blood cell. <b>Bright red</b> cells are full of oxygen. <b>Dark red</b> cells have given some away. The heart pushes full cells out to the organs. They come back darker, pass through the lungs, turn bright and go round again.</p>
+  <p>The percentages show how full each organ's own small store of oxygen is. For the lungs, it is the oxygen in the air they hold.</p>
+
+  <p>The round buttons next to <b>Layers</b> hide and show each group of actors. To see only one, press <b>Hide all</b> and then the one you want. Hidden parts keep working.</p>
+
+  <h3>Everything is an actor</h3>
+  <p>An actor is a small, separate piece of a program. It has an <b>ID</b>, its own <b>private state</b> and a <b>mailbox</b>. Nobody can reach in and change it. You can only send it a message, and it decides what to do. Click a cell or an organ to see its ID, its state and its mail.</p>
+  <ul>
+    <li><b>Red blood cells</b> carry oxygen. Each one is an actor with a number as its ID.</li>
+    <li><b>The heart</b> sends a <code>beat</code>. Blood only moves because of these beats.</li>
+    <li><b>The lungs</b> fill the cells that pass, for as long as there is oxygen in the air they hold.</li>
+    <li><b>Muscles and organs</b> take oxygen, use it up, and ask the brain for more when they run low.</li>
+    <li><b>The brain</b> hears these requests and speeds the heart up or slows it down.</li>
+    <li><b>The bone marrow</b> is the supervisor. When a blood cell wears out, it makes a new one.</li>
+  </ul>
+
+  <h3>One cell trades its oxygen</h3>
+<pre><code>cell 1204 to legs:  offer { oxygen: 0.97 }
+legs to cell 1204:  take  { amount: 0.23 }</code></pre>
+  <p>The leg muscles can't grab oxygen out of the cell. They ask for an amount, and the cell takes it off its own number. This is the shortened code of a cell:</p>
+<pre><code>function cell(s, msg, self) {
+  switch (msg.tag) {
+    case "arrived":              // at an organ, or back at the heart
+      send(organ, { tag: "offer", from: self, oxygen: s.has });
+      return;
+    case "take":                 // an organ takes oxygen
+      s.has = s.had - msg.amount;
+      if (s.laps &gt;= s.limit &amp;&amp; organ === "gut")
+        throw new Error("worn out");      // let it crash
+  }
+}</code></pre>
+
+  <h3>Cells sleep most of the time</h3>
+  <p>A drifting cell has nothing to decide. So it is not an object at all, only a row of ten numbers in one long array, 41 bytes in total:</p>
+<pre><code>route, start, next stop, oxygen before, oxygen now, laps, limit, stage, donor, carry</code></pre>
+  <p>Its place in the array is its ID. When a message comes, the worker reads the row, builds the object, and gives it a mailbox. The cell answers its mail, its numbers are saved, and the object is thrown away. That is why the counter at the bottom shows nearly all of them asleep. The cells of the skin, the muscles and the organs sleep in the same way, as five numbers each.</p>
+
+  <h3>Body cells, damage and healing</h3>
+  <p>Switch on <b>Cells</b> to see what the skin and the organs are made of. Each one is an actor. <b>Damage cells</b> sends <code>hurt</code> to the cells around the spot you tap. Each works out how far away it is, and the near ones crash. This also opens the vessels there, so blood cells leak out until platelets plug the hole.</p>
+  <p>Then the gap closes. Dead cells can't come back, so living cells next to the gap get the message <code>divide</code>. Skin does this fast, muscle slowly. The brain and the heart muscle hardly make new cells, so a gray scar stays there.</p>
+
+  <h3>Nerves</h3>
+  <p>Each nerve is an actor with one job: it passes messages between the brain and an organ. Switch on <b>Nerves</b> and you see the messages run along them.</p>
+  <p>Press <b>Cause pain</b> and tap a spot. The skin cell there gets <code>poke</code> and tells its nerve, which fires. In an arm or a leg, the signal first reaches the <b>spine</b>, an actor of its own. It sends <code>pull_back</code> to the muscles right away, and this is called a reflex. Only then does the pain reach the brain. The signals are slowed down here so that you can follow them.</p>
+
+  <h3>Lost blood and transfusion</h3>
+  <p>The bone marrow easily replaces cells that wear out, but after bleeding it needs time. The pressure drops, and the brain makes the heart beat faster. A <b>transfusion</b> lets donor cells in through an arm vein, up to 12% of the blood at a time. In real life the donor's blood has to match the patient's blood group. That is left out here.</p>
+
+  <h3>Eating, drinking and waste</h3>
+  <p>There are two kinds of waste. The <b>intestine</b> keeps what the body can't digest. The <b>kidneys</b> take out what the body's own cells leave in the blood, such as urea. That waste is drawn as yellow-green dots. Every bit is an actor that drifts with the blood. When it gets to a kidney, it sends <code>filter</code>, and the kidney answers <code>out</code>.</p>
+  <p>In <b>Eat and drink</b>, press <b>Show only food</b> or <b>Show only waste</b> to hide everything else and zoom in. <b>Show all</b> brings the rest back.</p>
+  <p><b>Eat a meal</b>, and the small intestine puts sugar into the blood, the pale dots. The liver stores some of it, and the organs use up the rest. <b>Drink water</b>, and the kidneys let the extra water out into the bladder. <b>Sweat a lot</b>, and they hold it back.</p>
+
+  <h3>Blood pressure</h3>
+  <p>The arteries work it out from three things: how strongly the heart pumps, how much liquid there is, and how tight the vessels are. When liquid is lost, the vessels squeeze and the heart speeds up. That keeps the pressure up until about a quarter is gone, and then it falls. People who are low on iron have weak blood cells but enough liquid, so their pressure can be normal. The numbers are made up by the model.</p>
+
+  <h3>A narrowed artery</h3>
+  <p>Blood meets two obstacles in a row: the narrow spot, and the small arteries behind it. When an organ runs low, its small arteries open wider, and at first that makes up for the narrow spot. But a pipe half as wide lets about sixteen times less through. So for a long time nothing seems wrong, then it suddenly matters, and first of all when the organ works hard. Set the leg artery to 40% and press <b>Run</b> to see it.</p>
+
+  <h3>Workers</h3>
+  <p>One background thread runs the organs. Others share out the blood cells between them. An actor never needs to know which thread another one lives on: it sends its message to an ID, and the page carries it across.</p>
+
+  <h3>Let it crash</h3>
+  <p>A worn-out cell really does crash: its code throws an error. Only that cell dies. The bone marrow gets the message <code>DOWN</code> and starts a fresh cell under the same ID. The new cell sets off from the hip bone or the breastbone.</p>
+
+  <h3>Who watches whom?</h3>
+  <p>In Erlang, supervisors stand in a tree, with one at the top. The body has no such boss. It has many small supervisors: the bone marrow for blood cells, the tissue for body cells, and the kidneys, which send the marrow <code>epo</code> when the blood carries too little oxygen.</p>
+  <p>For whole organs there is none. <b>Stop an organ</b> makes that actor crash, and it is gone. Others may get the message <code>DOWN</code>, but none of them can start it again. Only the <b>doctor</b> can, an actor that stands outside the body and does nothing until you call. A shock restarts the heart with its old state. The lungs and the kidneys are replaced by machines. For the brain there is no replacement.</p>
+  <p>Watch the order in which things fail. When the heart stops, the brain faints first, then breathing stops. When the brain stops, the heart goes on for a while, because it makes its own beat.</p>
+
+  <h3>The messages</h3>
+  <div class="wide"><table><thead><tr><th>Message</th><th>From and to</th><th>What it means</th></tr></thead><tbody>
+    <tr><td><code>beat</code></td><td>Heart to the blood vessels</td><td>Push all blood on a little.</td></tr>
+    <tr><td><code>arrived</code></td><td>Vessels to one cell</td><td>You have reached your next stop. Wake up.</td></tr>
+    <tr><td><code>offer</code>, <code>take</code></td><td>Cell to organ, and back</td><td>I have this much. I take that much.</td></tr>
+    <tr><td><code>fill_me</code>, <code>fill</code></td><td>Cell to lungs, and back</td><td>Please fill me. Here you are.</td></tr>
+    <tr><td><code>need_oxygen</code></td><td>Organ to brain</td><td>My store is running low.</td></tr>
+    <tr><td><code>faster</code>, <code>slower</code></td><td>Brain to heart</td><td>Beat at this rate from now on.</td></tr>
+    <tr><td><code>width</code>, <code>squeeze</code></td><td>Organs and brain to the arteries</td><td>Send more blood here, less there.</td></tr>
+    <tr><td><code>hold</code>, <code>breathe_now</code></td><td>You, or the brain, to the lungs</td><td>Stop breathing. Start again, now.</td></tr>
+    <tr><td><code>hurt</code>, <code>divide</code></td><td>Tissue to a body cell</td><td>Were you hit? There is a gap beside you, please fill it.</td></tr>
+    <tr><td><code>pain</code>, <code>pressure_low</code></td><td>Nerves and arteries to the spine and the brain</td><td>Something is damaged. Blood is missing.</td></tr>
+    <tr><td><code>filter</code>, <code>out</code></td><td>Waste to the kidneys, and back</td><td>I am waste. Then leave the blood.</td></tr>
+    <tr><td><code>bladder_full</code></td><td>Bladder to brain</td><td>Time to go.</td></tr>
+    <tr><td><code>epo</code></td><td>Kidneys to the bone marrow</td><td>The blood carries too little oxygen. Make more cells.</td></tr>
+    <tr><td><code>transfusion</code></td><td>You to the bone marrow</td><td>Fill the empty places with donor cells.</td></tr>
+    <tr><td><code>DOWN</code></td><td>The system to the bone marrow or the tissue</td><td>This cell crashed, and why.</td></tr>
+  </tbody></table></div>
+  <p>The messages are real. The yellow and red lines are drawings of them, slowed down so that you can follow them. Only messages between organs are drawn, because the cells send hundreds every second.</p>
+
+  <h3>The three buttons</h3>
+  <ul>
+    <li><b>Run:</b> the leg muscles use up to 17 times as much oxygen. Their store drops, they ask, and the brain speeds up the heart and the breathing. Their small arteries open too, so that more of the blood goes there. The blood that comes back is much darker.</li>
+    <li><b>Hold your breath:</b> for a while nothing seems to happen, because the lungs still hold oxygen. Then the blood leaves the lungs less and less full. A faster heart can't help when there is no fresh air, so the brain slows it down instead, to save oxygen. When the brain itself runs low, it makes the lungs breathe.</li>
+    <li><b>Rest:</b> everything finds its way back to calm. After a run, that takes a little while.</li>
+  </ul>
+
+  <h3>Profiles</h3>
+  <p>The <b>Profile</b> button gives you bodies with something special about them, such as low iron or narrowed leg arteries. Only a few settings of the actors change. Low iron, for example, means that each new blood cell can carry less oxygen, and that the bone marrow makes fewer cells. All the rest follows by itself. The bodies are made up, and each profile has links to its sources.</p>
+
+  <h3>Showing it to a patient</h3>
+  <p>Under <b>Settings</b>, tick <b>Patient view</b>. It hides the technical parts and says "Good", "Low" or "Very low" instead of numbers, so that nobody takes them for a test result. The address then ends in <code>#patient</code>, and you can bookmark it. <b>Start over</b> gives the next person a fresh body. The page stores nothing and asks for no names or data.</p>
+
+  <h3>What is simplified</h3>
+  <p>This is a picture for explaining and learning, not a medical tool. Its numbers were picked to show the idea. They say nothing about a real person and can't be used to diagnose or decide anything.</p>
+  <ul>
+    <li>You have about 25 trillion red blood cells. Each dot stands for billions of them.</li>
+    <li>Time runs fast. At rest, a real cell needs about a minute for one round trip, and here about 20 seconds. A real cell lives for about 120 days, and here for less than an hour.</li>
+    <li>In a real body, the urge to breathe comes mostly from carbon dioxide building up, not from missing oxygen. This version has no carbon dioxide.</li>
+    <li>When you start to run, a real brain speeds up the heart at once, before any muscle runs low. Nerves and hormones do a lot that is left out here.</li>
+    <li>Wounds heal in seconds here. Skin really takes days to weeks, and the marrow needs weeks to replace a lot of lost blood. Scars in skin and muscle are left out.</li>
+    <li>Organs that need oxygen mostly tell their own small arteries, and the brain gets its news from sensors in the big arteries. Here every organ asks the brain directly.</li>
+    <li>Worn-out cells are removed mostly in the spleen and the liver. Here the group "Gut and liver" does it.</li>
+    <li>The difference between bright and dark red is stronger than in life. Blood in veins is dark red, never blue.</li>
+    <li>The liver, the skin and many other parts are grouped or left out, and the vessels are only the main ones.</li>
+  </ul>
+  <p>Holding your breath here is only a button. Never practise it in water, where people can pass out without warning.</p>
+
+  <h3>Controls</h3>
+  <ul>
+    <li><b>Mouse:</b> drag to turn, scroll to zoom, click a cell to meet it.</li>
+    <li>With <b>Cells</b> switched on, a click picks a body cell instead.</li>
+    <li><b>Touch:</b> drag to turn, pinch to zoom, tap a cell to meet it.</li>
+    <li>Click an organ in the list to see its actor.</li>
+  </ul>
+</div></dialog>
+
+<!-- The actor system. Each Web Worker runs one copy of this: worker 0 has the organs, the others have the blood cells. -->
+<script type="text/plain" id="actors">
+// ---- Runtime: processes, mailboxes, a fair scheduler ----
+const procs = new Map();      // name -> process that is awake
+const ready = [];             // processes with mail
+const TURN = 32;              // messages a process may handle before others get a go
+let me = 0, lanes = 1, solo = true, watched = null;
+let awake = false, handled = 0, busy = 0, post = {}, out = [], moved = [];
+const tally = {}, bell = new MessageChannel();
+bell.port1.onmessage = run;
+const ring = () => { if (!awake) { awake = true; bell.port2.postMessage(0); } };
+
+/** Which worker an actor lives in. Worker 0 has the organs. The blood cells are dealt out over the others. */
+const home = (name) => solo ? 0 : typeof name === "number" ? 1 + (name - 1) % lanes : name.startsWith("vessels-") ? Number(name.slice(8)) : 0;
+function spawn(name, behaviour, state) { procs.set(name, { name, behaviour, state, box: null, queued: false, count: 0, last: null }); }
+function send(to, msg) {
+  const there = home(to);
+  if (there !== me) { (post[there] ??= []).push([to, msg]); ring(); return true; }   // the page carries it over
+  const p = procs.get(to) ?? wake(to);
+  if (!p) return false;       // like Erlang, mail to a dead process goes nowhere
+  (p.box ??= []).push(msg);
+  if (!p.queued) { p.queued = true; ready.push(p); }
+  ring();
+  return true;
+}
+
+// Time in the body, in seconds. It can run slower than the time on the wall, and timers go along with it.
+let pace = { wall: 0, at: 0, rate: 1 }, alarm = 0;
+const timers = [];            // sorted, with the next one due at the end
+const now = () => pace.at + (performance.timeOrigin + performance.now() - pace.wall) / 1000 * pace.rate;
+function sendAfter(seconds, to, msg) {
+  const due = now() + seconds;
+  let i = timers.length;
+  while (i && timers[i - 1].due < due) i--;
+  timers.splice(i, 0, { due, to, msg });
+  if (i === timers.length - 1) setAlarm();
+}
+function setAlarm() { clearTimeout(alarm); if (timers.length) alarm = setTimeout(go_off, Math.max(0, (timers.at(-1).due - now()) / pace.rate * 1000)); }
+function go_off() { while (timers.length && timers.at(-1).due <= now() + 0.0005) { const { to, msg } = timers.pop(); send(to, msg); } setAlarm(); }
+
+function run() {
+  const began = performance.now(), until = began + 8;
+  let next = 0;
+  while (next < ready.length && ((next & 63) || performance.now() < until)) {
+    const p = ready[next++];
+    const mail = p.box.length > TURN ? p.box.splice(0, TURN) : p.box;
+    if (mail === p.box) p.box = null;
+    try {
+      for (const msg of mail) {
+        handled++; tally[msg.tag] = (tally[msg.tag] || 0) + 1; p.count++; p.last = msg;
+        if (p.name === watched) noted = { last: msg, count: (noted?.count || 0) + 1 };
+        p.behaviour(p.state, msg, p.name);
+      }
+      if (p.box) ready.push(p);
+      else { p.queued = false; if (p.behaviour === cell) sleep(p); else if (p.behaviour === flesh) flesh_sleep(p); }
+    } catch (error) {         // let it crash: only this process dies
+      procs.delete(p.name);
+      if (p.behaviour === cell) { bury(p.name); send("marrow", { tag: "DOWN", from: p.name, reason: error.message, by: error.by, laps: p.state.laps }); }
+      else if (p.behaviour === flesh) { fleshLife[p.state.seat] = GONE; tell({ is: "flesh", id: p.state.seat, now: "gone" }); send("tissue", { tag: "DOWN", from: p.name, reason: error.message, by: error.by }); }
+      else if (p.name in WATCHERS) {   // an organ is gone. Whoever watches it gets a message, but nobody in the body can start it again.
+        for (let i = timers.length - 1; i >= 0; i--) if (timers[i].to === p.name) timers.splice(i, 1);
+        tell({ is: "crash", name: p.name, reason: error.message });
+        for (const w of WATCHERS[p.name]) send(w, { tag: "DOWN", from: p.name, reason: error.message, state: p.state });
+      }
+      else console.error(error);
+    }
+  }
+  ready.splice(0, next);
+  awake = ready.length > 0;
+  if (awake) bell.port2.postMessage(0);
+  busy += performance.now() - began;
+  if (moved.length || out.length || Object.keys(post).length) {
+    const rows = new Float32Array(moved);
+    postMessage({ out, post, rows }, [rows.buffer]);
+    out = []; moved = []; post = {};
+  }
+}
+
+/** Who gets the message DOWN when an organ crashes. */
+const WATCHERS = { heart: ["doctor"], lungs: ["doctor"], kidneys: ["doctor"], brain: ["doctor", "heart", "lungs"] };
+const tell = (event) => out.push(event);
+/** Sends a message between two named actors, and lets the page draw it. */
+const say = (from, to, msg) => {
+  const nerve = "nerve-" + (to === "brain" ? from : to);
+  if ((to === "brain" || from === "brain") && procs.has(nerve)) send(nerve, { tag: "carry", to, msg: { ...msg, from } }); else send(to, { ...msg, from });
+  tell({ is: "mail", from, to, ...msg });
+};
+/** A nerve is an actor too. All it does is pass a message on, a moment later. */
+function nerve(s, msg) {
+  s.carried++;
+  if (msg.tag === "carry") { sendAfter(.35, msg.to, msg.msg); return; }
+  if (msg.tag === "fire") {   // a cell in the skin was hurt: pass it on towards the spine, or straight to the brain from the head
+    tell({ is: "signal", leg: "in", way: msg.way });
+    sendAfter(msg.way.toSpine, msg.way.head ? "brain" : "spine", { tag: "pain", way: msg.way });
+  }
+}
+/** The spine doesn't wait for the brain. It tells the muscles to pull away at once, and passes the pain on. */
+function spine(s, msg) {
+  const w = msg.way; s.passed++;
+  if (w.limb) { s.reflexes++; tell({ is: "signal", leg: "back", way: w }); sendAfter(w.toSpine * .8, w.limb, { tag: "pull_back" }); }
+  tell({ is: "signal", leg: "up", way: w }); sendAfter(w.toBrain, "brain", { tag: "pain", way: w });
+}
+
+// ---- The blood stream ----
+// Blood moves only when the heart beats. "flow" is how far, in metres of vessel, all blood has been pushed so far.
+let routes = [], lungRoutes = [], marrowRoutes = [], donorRoutes = [], shares = {}, beats = [];
+const EDGE = 0.55;            // the part of a push that is steady. The rest comes as a surge at the start of the beat.
+function flow(t) {
+  let b = beats[0]; if (!b) return 0;
+  for (const one of beats) if (one.at <= t) b = one;
+  const u = Math.max(0, Math.min(1, (t - b.at) / b.period));
+  return b.flow + b.push * (EDGE * u + (1 - EDGE) * (1 - (1 - u) ** 3));
+}
+
+// Every sleeping blood cell is one row of ten numbers on this board, plus a flag that says whether it is alive.
+// Waste and sugar drift along in the same way. They sit in extra seats after the blood cells, and "carry" says what they are.
+const WASTE = -1, SUGAR = -2, EXTRA = 1800;
+let free = [], wasteHere = 0;
+const WIDE = 10, NEVER = 1e9;
+const ROUTE = 0, START = 1, STOP = 2, HAD = 3, HAS = 4, LAPS = 5, LIMIT = 6, STAGE = 7, DONOR = 8, CARRY = 9;
+let board = new Float32Array(0), life = new Uint8Array(0), lane = 0, living = 0, noted = null;
+const seat = (id) => (id - 1 - lane) / lanes;
+function wake(id) {
+  if (typeof id !== "number") return flesh_wake(id);
+  const i = seat(id), b = i * WIDE;
+  if (!life[i]) return;       // dead
+  const [route, start, stop, had, has, laps, limit, stage, donor, carry] = board.subarray(b, b + WIDE);
+  const p = { name: id, behaviour: cell, state: { route, start, stop, had, has, laps, limit, stage, donor, carry }, box: null, queued: false, count: 0, last: null };
+  procs.set(id, p);
+  return p;
+}
+function sleep(p) {
+  const s = p.state;
+  board.set([s.route, s.start, s.stop, s.had, s.has, s.laps, s.limit, s.stage, s.donor, s.carry], seat(p.name) * WIDE);
+  procs.delete(p.name);
+}
+function bury(id) { const b = seat(id) * WIDE; life[seat(id)] = 0; if (id <= cells) living--; else { free.push(id); if (board[b + CARRY] === WASTE) wasteHere--; } chart(id, { route: board[b], start: board[b + 1], had: board[b + 3], has: board[b + 4], carry: board[b + CARRY] }, -1, now()); }
+/** The page hears where a cell is going and how much oxygen it has. */
+function chart(id, s, born = -1, died = -1) { moved.push(id, s.route, s.start, s.had, s.has, born, died, s.carry); }
+
+/** Picks one of the routes. Wider arteries get more of the blood. */
+function pick(list, weight) {
+  let sum = 0; for (const r of list) sum += weight(r);
+  let x = Math.random() * sum;
+  for (const r of list) if ((x -= weight(r)) <= 0) return r.no;
+  return list.at(-1).no;
+}
+
+/** A red blood cell. It wakes twice on every stretch: where it trades oxygen, and at the heart. */
+function cell(s, msg, self) {
+  const r = routes[s.route];
+  if (s.carry < 0) { drifter(s, msg, self); return; }
+  switch (msg.tag) {
+    case "arrived":
+      if (s.stage === 0) {    // in the tiny vessels: trade oxygen here
+        s.stage = 1; s.stop = s.start + r.long;
+        send(r.organ, { tag: r.organ === "lungs" ? "fill_me" : "offer", from: self, oxygen: s.has, carry: s.carry, stretch: s.start });
+        return;
+      }
+      // Back at the heart. The next stretch starts exactly where this one ends.
+      s.start += r.long; s.had = s.has; s.stage = 0;
+      if (r.organ === "lungs") s.route = pick(bodyRoutes, (one) => one.share * (shares[one.organ] ?? 1) * (leaks.some((w) => w.spans[one.no]) ? 5 : 1))   // blood rushes to where a vessel is open;
+      else { s.laps++; s.route = pick(lungRoutes, (one) => one.share); }
+      s.stop = s.start + routes[s.route].trade;
+      chart(self, s);
+      return;
+    case "renew": throw new Error("replaced by a better one");
+    case "leak": throw Object.assign(new Error("bled out"), { by: msg.by });
+    case "take":              // an organ takes oxygen out
+    case "fill":              // the lungs put oxygen in
+      if (msg.stretch !== s.start) return;
+      s.has = Math.max(0, Math.min(1, s.had + (msg.tag === "fill" ? msg.amount : -msg.amount)));
+      chart(self, s);
+      // The liver and the spleen are where old cells are taken out of the blood.
+      if (s.laps >= s.limit && r.organ === "gut") throw new Error("worn out");
+  }
+}
+/** A bit of waste or sugar in the blood. Waste leaves in the kidneys. Sugar is stored by the liver or used up by an organ. */
+function drifter(s, msg, self) {
+  const r = routes[s.route];
+  if (msg.tag === "out") { bury(self); return; }
+  if (msg.tag !== "arrived") return;
+  if (s.stage === 2) {        // sugar on its first way past the liver
+    if (Math.random() < .4) { send("gut", { tag: "stored" }); bury(self); return; }
+    s.stage = 1; s.stop = s.start + r.long; return;
+  }
+  if (s.stage === 0) {
+    s.stage = 1; s.stop = s.start + r.long;
+    if (s.carry === WASTE && r.organ === "kidneys") send("kidneys", { tag: "filter", from: self });
+    if (s.carry === SUGAR && r.organ !== "lungs" && Math.random() < .5) { send(r.organ, { tag: "sugar" }); bury(self); }
+    return;
+  }
+  s.start += r.long; s.stage = 0;
+  s.route = r.organ === "lungs" ? pick(bodyRoutes, (one) => one.share * (shares[one.organ] ?? 1)) : pick(lungRoutes, (one) => one.share);
+  s.stop = s.start + routes[s.route].trade;
+  chart(self, s);
+}
+let bodyRoutes = [], leaks = [];
+
+/** One per blood worker. It looks which cells have reached their next stop, and wakes only those. */
+function vessels(s, msg, self) {
+  switch (msg.tag) {
+    case "beat": beats.push(msg); if (beats.length > 4) beats.shift(); if (msg.shares) shares = msg.shares; return;
+    case "look": {
+      const reached = flow(now() + 0.15);   // a little early, so that no cell has to wait at the heart
+      for (let i = 0, b = STOP, id = lane + 1; i < life.length; i++, b += WIDE, id += lanes)
+        if (board[b] <= reached && life[i]) { board[b] = NEVER; send(id, ARRIVED); }
+      if (s.dialysis && wasteHere > 230 / lanes) for (let n = Math.ceil(6 / lanes), tries = 60; n && tries--;) { const i = Math.floor(Math.random() * life.length); if (life[i] && board[i * WIDE + CARRY] === WASTE) { send(lane + 1 + i * lanes, { tag: "out" }); n--; } }
+      if ((s.looks = (s.looks || 0) + 1) % 10 === 0) send("arteries", { tag: "waste_count", lane, n: wasteHere });
+      // With enough iron again, the old pale cells are replaced bit by bit. Months pass in about a minute here.
+      if (s.renew) for (let n = Math.ceil(life.length / 1100); n--;) { const i = Math.floor(Math.random() * life.length); if (life[i] && board[i * WIDE + CARRY] > 0 && board[i * WIDE + CARRY] < .9) send(lane + 1 + i * lanes, { tag: "renew" }); }
+      // Cells that drift past a wound may fall out of the vessel.
+      for (const w of leaks) {
+        const here = flow(now()), leak = { tag: "leak", by: w.by };
+        for (let i = 0, b = 0, id = lane + 1; i < life.length; i++, b += WIDE, id += lanes) {
+          const span = life[i] && board[b + CARRY] > 0 && w.spans[board[b]]; if (!span) continue;
+          const x = here - board[b + START]; if (x > span[0] && x < span[1] && Math.random() < .3 * w.leak) send(id, leak);
+        }
+      }
+      sendAfter(0.05 * pace.rate, self, msg);
+      return;
+    }
+    case "dialyse": s.dialysis = true; return;
+    case "drop": {            // an organ puts something into the blood that leaves it
+      const id = free.pop(); if (id === undefined) return;
+      const from = bodyRoutes.filter((r) => r.organ === msg.organ && (msg.kind === WASTE || r.share > .1)), r = from[Math.floor(Math.random() * from.length)], start = flow(now()) - r.trade - .05;
+      birth(id, { route: r.no, start, had: 0, has: 0, laps: 0, stage: 1, carry: msg.kind }, now());
+      if (msg.kind === SUGAR) { const b = seat(id) * WIDE; board[b + STAGE] = 2; board[b + STOP] = start + r.long * .66; }
+      return;
+    }
+    case "iron": s.renew = true; return;
+    case "wound": leaks = leaks.filter((w) => w.by !== msg.by); if (msg.leak > 0) leaks.push(msg); return;
+    case "start": {           // a new cell, from the bone marrow or from a donor
+      if (life[seat(msg.id)]) return;
+      const from = msg.donor ? donorRoutes : marrowRoutes, r = from[Math.floor(Math.random() * from.length)].no;
+      birth(msg.id, { route: r, start: flow(now()), had: 0.6, has: 0.6, laps: 0, stage: 1, donor: msg.donor ? 1 : 0, carry: msg.carry }, now());
+    }
+  }
+}
+const ARRIVED = Object.freeze({ tag: "arrived" });
+/** The person this body belongs to. missing: share of blood cells that are gone. carry: how much oxygen a cell can hold. marrow: how fast it fills gaps.
+ *  best and strong: how well the lungs fill the blood and renew their air. breaths and rest: breaths and heartbeats a minute at rest.
+ *  kidneys: how much of the waste they catch. waste: bits of waste in the blood at the start. tight: how stiff the arteries are. volume: how much liquid there is in the vessels.  */
+let body = { missing: 0, carry: 1, marrow: 1, best: 1, strong: 1, breaths: 14, rest: 66, kidneys: 1, waste: 260, tight: 1, volume: 1 };
+const absent = (id) => id * 7919 % 1000 >= 1000 - body.missing * 1000, clampCarry = (q) => q >= 1 ? 1 : Math.max(.3, Math.min(1, q + (Math.random() - .5) * .2));
+const LAPS_MIN = 80, LAPS_MAX = 160;
+function birth(id, s, born) {
+  s.limit = LAPS_MIN + Math.floor(Math.random() * (LAPS_MAX - LAPS_MIN));
+  s.stop = s.start + (s.stage ? routes[s.route].long : routes[s.route].trade);
+  if (born < 0) s.laps = Math.floor(Math.random() * s.limit);
+  const i = seat(id);
+  board.set([s.route, s.start, s.stop, s.had, s.has, s.laps, s.limit, s.stage, s.donor || 0, s.carry], i * WIDE);
+  life[i] = 1; if (id <= cells) living++; else if (s.carry === WASTE) wasteHere++;
+  chart(id, s, born);
+}
+
+// ---- The organs. They all live in worker 0. ----
+/** What sets the organs apart. share: blood at rest. back: oxygen left in the blood that leaves it at rest. lasts: seconds its own store lasts. */
+const ORGANS = {
+  brain:   { share: .14, back: .66, lasts: 14, run: 1,   opens: 1.5 },
+  heart:   { share: .06, back: .42, lasts: 26, run: 2.6, opens: 5 },
+  arms:    { share: .11, back: .74, lasts: 70, run: 3,   opens: 7 },
+  legs:    { share: .23, back: .74, lasts: 110, run: 17,  opens: 15 },
+  gut:     { share: .27, back: .76, lasts: 45, run: .9,  opens: 1.5 },
+  kidneys: { share: .19, back: .88, lasts: 45, run: .9,  opens: 1.2 },
+};
+const FULL = .97, TICK = .25;
+let cells = 1, turnover = .05;    // the share of all blood that passes the organs in a second, at rest
+
+/** What every organ does: take oxygen from the cells that come by, use it up, and ask when it runs low. */
+function organ(s, msg, self) {
+  switch (msg.tag) {
+    case "offer": {           // oxygen moves from the cell to the organ until the two are nearly even
+      const even = s.back * s.oxygen ** 2, amount = Math.max(0, msg.oxygen - even);
+      s.got += amount * msg.carry;
+      send(msg.from, { tag: "take", amount, stretch: msg.stretch });
+      return;
+    }
+    case "tick": {
+      s.work += (s.aim - s.work) * .07;           // muscles get going over some seconds
+      const use = s.uses * s.work * Math.min(1, .12 + s.oxygen * 1.5);   // without oxygen it can't work as hard
+      s.oxygen = Math.max(0, Math.min(1, s.oxygen + (s.got / cells - use * TICK) / s.store));
+      s.got = 0;
+      s.trash += TICK * 3.2 * s.share * Math.sqrt(s.work) * (s.hurry ? 8 : 1);      // using up oxygen and sugar leaves waste behind
+      while (s.trash >= 1) { s.trash--; send("vessels-" + (1 + Math.floor(Math.random() * lanes)), { tag: "drop", kind: WASTE, organ: self }); }
+      const open = 1 + s.extra + s.opens * Math.max(0, .97 - s.oxygen) * 2.2;   // its small arteries open up when oxygen is low, and close again slowly
+      s.width += (open - s.width) * (open > s.width ? .1 : .02);
+      send("arteries", { tag: "width", from: self, width: s.width });
+      if (s.oxygen < .92 && self !== "brain" && now() - s.asked > 1) { s.asked = now(); say(self, "brain", { tag: "need_oxygen", level: s.oxygen, work: s.work }); }
+      tell({ is: "organ", name: self, oxygen: s.oxygen, work: s.work, width: s.width });
+      sendAfter(TICK, self, msg);
+      return;
+    }
+    case "pull_back": s.work = Math.max(s.work, 1.6); tell({ is: "signal", leg: "pulled", organ: self }); return;
+    case "hurry": s.hurry = msg.on; return;
+    case "sugar": s.sugar++; return;
+    case "stored": s.stored++; return;
+    case "busy": s.extra = msg.on ? .9 : 0; s.aim = msg.on ? 1.5 : 1; return;   // digesting is work
+    case "stop": throw new Error(msg.reason ?? "stopped");
+    case "work": s.aim = msg.hard ? s.run : 1; return;
+  }
+}
+
+/** The heart is an organ too, with a pump on top. Each beat pushes all blood on a little. */
+function heart(s, msg, self) {
+  switch (msg.tag) {
+    case "pump": {
+      s.rate += (s.goal - s.rate) * .1;
+      const t = now(); if (s.next < t) s.next = t;
+      const period = 60 / s.rate, stroke = .105 * (1 + .45 * Math.min(1, Math.max(0, s.rate - body.rest) / 90)) * 66 / body.rest * Math.min(1, .45 + s.oxygen) * (1 - .55 * s.waste);   // a fast heart pumps more with each beat, a starved heart pumps less
+      const strong = Math.min(1, .45 + s.oxygen) * (1 - .55 * s.waste);
+      const beat = { tag: "beat", at: s.next, period, push: stroke, flow: s.flow, shares: { ...shares } };
+      for (let i = 1; i <= lanes; i++) send("vessels-" + i, beat);
+      tell({ is: "beat", at: beat.at, period, push: stroke, flow: s.flow, rate: s.rate });
+      send("arteries", { tag: "pulse", strong, rate: s.rate });
+      s.flow += stroke; s.next += period; s.beats++;
+      sendAfter(Math.max(0, s.next - now() - .25), self, msg);
+      return;
+    }
+    case "faster": case "slower": s.goal = msg.rate; return;
+    case "DOWN": s.goal = 95; return;       // without the brain, the heart keeps its own beat, a rather fast one
+    case "waste": s.waste = msg.level; return;
+    case "tick":
+      s.starved = s.oxygen < .03 ? s.starved + 1 : 0; if (s.starved > 16) throw new Error("no oxygen");
+      s.aim = 1 + (s.run - 1) * Math.min(1, Math.max(0, s.rate - body.rest) / 100);   // falls through: it feeds itself like any organ
+    default: organ(s, msg, self);
+  }
+}
+
+/** The brain hears who is short of oxygen, and sets the pace of the heart and the lungs. */
+function brain(s, msg, self) {
+  switch (msg.tag) {
+    case "need_oxygen": s.asks[msg.from] = { level: msg.level, at: now(), weight: msg.from === "heart" ? .1 : msg.work < 1.5 ? .6 : 1 }; return;
+    case "pain": s.pain = .11; tell({ is: "signal", leg: "felt", way: msg.way }); return;
+    case "pressure_low": s.low = msg.low; return;
+    case "holding": s.holding = msg.on; return;
+    case "think": {
+      if (s.oxygen < .3 && !s.fainted) { s.fainted = true; tell({ is: "faint", on: true }); }
+      if (s.fainted && s.oxygen > .5) { s.fainted = false; tell({ is: "faint", on: false }); }
+      if (s.oxygen < .12) { if (!s.silent) { s.silent = true; say(self, "lungs", { tag: "silence" }); } sendAfter(.5, self, msg); return; }   // too weak to give orders, even for breathing
+      if (s.silent) { s.silent = false; if (!s.holding) say(self, "lungs", { tag: "breathe" }); }
+      let short = Math.max(0, .92 - s.oxygen);
+      for (const k in s.asks) if (now() - s.asks[k].at > 2.5) delete s.asks[k]; else short = Math.max(short, (.97 - s.asks[k].level) * s.asks[k].weight);
+      short = Math.max(short, s.pain, Math.min(.16, s.low)); s.pain *= .93;            // pain makes the heart race as well
+      if (s.holding && s.oxygen < .8) { s.holding = false; say(self, "lungs", { tag: "breathe_now" }); }
+      s.effort += (short - s.effort) * (short > s.effort ? .35 : .05);   // quick to speed up, slow to calm down
+      const goal = Math.round(s.holding ? Math.min(54, body.rest - 6) : body.rest + Math.min(180 - body.rest, 330 * Math.max(0, s.effort - .01)));
+      if (Math.abs(goal - s.goal) > 3 || (goal === body.rest && s.goal !== body.rest)) { say(self, "heart", { tag: goal > s.goal ? "faster" : "slower", rate: goal, holding: s.holding }); s.goal = goal; }
+      send("lungs", { tag: "pace", rate: body.breaths + Math.min(28, 85 * s.effort) });
+      send("arteries", { tag: "squeeze", hard: s.holding ? .8 : Math.min(1, Math.max(0, s.effort - .1) * 4), holding: s.holding });
+      sendAfter(.5, self, msg);
+      return;
+    }
+    default: organ(s, msg, self);
+  }
+}
+
+/** The lungs fill cells from the air they hold. Every breath makes that air fresh again. */
+function lungs(s, msg, self) {
+  switch (msg.tag) {
+    case "fill_me": {         // the fuller the air is of oxygen, the fuller the cell gets. This curve is flat at the top and then drops steeply.
+      const a = Math.max(0, s.air) ** 3, can = a / (a + .022) * s.best, amount = Math.max(0, can - msg.oxygen);
+      s.air = Math.max(0, s.air - amount * msg.carry / cells / s.holds);
+      send(msg.from, { tag: "fill", amount, stretch: msg.stretch });
+      return;
+    }
+    case "breath": {
+      const deep = Math.min(1, (s.rate - 14) / 20), period = 60 / s.rate;
+      if (!s.held) { s.air += (.98 - s.air) * (.6 + .25 * deep) * s.strong; tell({ is: "breath", at: now(), period, deep }); }
+      s.shown += (s.air - s.shown) * .6;
+      tell({ is: "organ", name: self, oxygen: s.shown, rate: s.held ? 0 : s.rate, machine: s.machine });
+      sendAfter(s.held ? .3 : period, self, msg);
+      return;
+    }
+    case "pace": if (!s.machine) s.rate += (msg.rate - s.rate) * .3; return;
+    case "stop": throw new Error("stopped");
+    case "DOWN": case "silence": if (s.helped) s.machine = true; if (!s.machine) { s.held = true; tell({ is: "held", on: true, quiet: true }); } return;   // every breath is an order from the brain
+    case "machine": s.helped = true; if (!s.held) return; s.machine = true; s.held = false; s.rate = 16; tell({ is: "held", on: false }); return;
+    case "hold": if (s.machine) return; s.held = true; tell({ is: "held", on: true }); say(self, "brain", { tag: "holding", on: true }); return;
+    case "breathe": case "breathe_now":
+      if (s.machine && !s.broken) s.machine = s.helped = false;   // it can breathe by itself again
+      if (s.held) { s.held = false; tell({ is: "held", on: false, forced: msg.tag === "breathe_now" }); say(self, "brain", { tag: "holding", on: false }); }
+  }
+}
+
+/** The arteries decide how much of the blood goes where.
+ *  Blood has to pass two obstacles in a row: the narrowed spot, and the small arteries behind it, which can open wide.
+ *  A pipe half as wide lets sixteen times less through, so the narrowed spot hardly matters at first and then suddenly does. */
+function arteries(s, msg) {
+  if (msg.tag === "width") s.width[msg.from] = msg.width;
+  if (msg.tag === "squeeze") { s.hard += (msg.hard - s.hard) * .25; s.holding = msg.holding; }
+  switch (msg.tag) {
+    case "clean": s.cleaned = now(); return;
+    case "waste_count": s.counts[msg.lane] = msg.n; return;
+    case "leaked": s.volume = Math.max(.5, s.volume - 1 / cells); return;
+    case "water": s.volume = Math.max(.5, Math.min(1.25, s.volume + msg.amount)); return;
+    case "sweat": s.sweat = 12; return;
+    case "pulse": s.strong = msg.strong; s.rate = msg.rate; s.felt = now(); return;
+    case "tick": {
+      const missing = s.missing, waste = Object.values(s.counts).reduce((a, n) => a + n, 0);
+      if (s.sweat > 0) { s.sweat--; s.volume = Math.max(.55, s.volume - .012); }
+      else if (s.volume < 1) s.volume = Math.min(1, s.volume + .0004);        // some liquid seeps in from the rest of the body
+      send("kidneys", { tag: "thin_blood", missing, volume: s.volume });
+      // Pressure: the vessels squeeze tighter when liquid is lost. That hides the loss until about a quarter is gone.
+      const lost = Math.max(0, 1 - s.volume), beating = now() - s.felt < 2.2, hard = beating && lost < .12 ? Math.max(0, s.rate - 100) : 0;
+      const goal = !beating ? 8 : 92 * s.tight * (1 - Math.max(0, lost - .24) * 3.4) * (.5 + .5 * s.strong) + Math.max(0, s.volume - 1) * 90 + hard * .16;
+      s.mean += (goal - s.mean) * .2;
+      const wide = beating ? 40 * s.tight * (1 - lost * 1.3) * s.strong * (1 + hard / 120) : 0; s.wide += (wide - s.wide) * .2;
+      // Waste
+      const none = now() - s.cleaned > 2; if (none !== s.hurry) { s.hurry = none; for (const k in ORGANS) send(k, { tag: "hurry", on: none }); }   // without kidneys, days pass in a minute
+      const level = Math.max(0, Math.min(1, (waste - 520) / 1000)); send("heart", { tag: "waste", level });
+      tell({ is: "blood", high: s.mean + s.wide * .67, low: s.mean - s.wide * .33, volume: s.volume, waste, level });
+      const low = lost < .04 ? 0 : lost;
+      if (s.mean < 74 && beating && now() - s.told > 5) { s.told = now(); say("arteries", "brain", { tag: "pressure_low", low: Math.max(low, .08) }); } else send("brain", { tag: "pressure_low", low });
+      sendAfter(.5, "arteries", msg);
+      return;
+    }
+    case "count": s.missing = msg.missing; return;
+  }
+  if (msg.tag === "narrow") { s.narrow = msg.open < 1 ? { [msg.organ]: msg.open } : {}; }
+  for (const k in ORGANS) {
+    const spot = .05 * ((s.narrow[k] ?? 1) ** -4 - 1);
+    const spared = k === "brain" || k === "heart" || (!s.holding && (k === "legs" || k === "arms"));
+    shares[k] = 1 / (1 / ((s.width[k] ?? 1) * (spared ? 1 : 1 - .6 * s.hard)) + spot);
+  }
+}
+
+/** The kidneys clean the blood. They also notice when it carries too little oxygen, and ask the marrow for more cells with a hormone called EPO. */
+function kidneys(s, msg, self) {
+  if (msg.tag === "thin_blood") { s.missing = msg.missing; s.volume = msg.volume; return; }
+  if (msg.tag === "filter") {  // a bit of waste comes by. Weak kidneys miss many of them.
+    if (s.machine || Math.random() < body.kidneys) { s.caught++; send(msg.from, { tag: "out" }); if (!s.machine) send("bladder", { tag: "fill", amount: .0004 }); }
+    return;
+  }
+  if (msg.tag === "machine") { s.machine = true; for (let i = 1; i <= lanes; i++) send("vessels-" + i, { tag: "dialyse" }); tell({ is: "treated", name: self, how: "machine" }); return; }
+  if (msg.tag === "offer") s.rich += (msg.oxygen * msg.carry - s.rich) * .02;
+  if (msg.tag === "tick") {
+    send("arteries", { tag: "clean" });
+    // Too much liquid goes out as urine. When there is too little, they hold it back.
+    const extra = Math.max(0, s.volume - 1) * .07 * TICK * (s.machine ? 1 : body.kidneys), normal = (s.volume < .97 ? .00004 : .0002) * TICK * body.kidneys;
+    s.saving = s.volume < .97; if (extra) send("arteries", { tag: "water", amount: -extra });
+    if (!s.machine) send("bladder", { tag: "fill", amount: (extra + normal) * 9 });
+    const need = Math.max(0, .94 - s.rich * (1 - s.missing)); s.epo = need < .04 ? 0 : Math.min(1, need * 2.5) * (body.kidneys < 1 ? .25 : 1);
+    if (now() - s.sent > 4 && (s.epo > 0 || s.asking) && !s.machine) { s.sent = now(); s.asking = s.epo > 0; if (s.asking) say(self, "marrow", { tag: "epo", level: s.epo }); else send("marrow", { tag: "epo", level: 0 }); }
+  }
+  organ(s, msg, self);
+}
+
+/** Collects what the kidneys take out of the blood, and tells the brain when it is full. */
+function bladder(s, msg, self) {
+  if (msg.tag === "fill") {
+    s.fill += msg.amount;
+    if (s.fill >= 1 && !s.full) { s.full = true; say(self, "brain", { tag: "bladder_full" }); }
+    if (s.fill > 1.25) send(self, { tag: "empty" });
+  }
+  if (msg.tag === "empty") { s.fill = 0; s.full = false; s.emptied++; tell({ is: "bladder", fill: 0, emptied: true }); s.told = 0; return; }
+  if (Math.abs(s.fill - s.told) > .01) { s.told = s.fill; tell({ is: "bladder", fill: s.fill }); }
+}
+
+/** Stomach and intestine. A meal takes about a minute here, and one to three days in life. */
+function bowel(s, msg, self) {
+  switch (msg.tag) {
+    case "eat": s.meals++; tell({ is: "meal", at: now() }); sendAfter(13, self, { tag: "absorb", left: 22 }); sendAfter(62, self, { tag: "stool" }); return;
+    case "absorb":            // the small intestine passes sugar and other food into the blood
+      if (msg.left === 22) { s.left++; say("bowel", "gut", { tag: "busy", on: true }); }
+      for (let i = 0; i < 11; i++) send("vessels-" + (1 + i % lanes), { tag: "drop", kind: SUGAR, organ: "gut" });
+      if (msg.left > 1) sendAfter(1, self, { tag: "absorb", left: msg.left - 1 }); else if (!--s.left) send("gut", { tag: "busy", on: false });
+      return;
+    case "stool": tell({ is: "stool" }); return;
+    case "drink": s.drinks++; tell({ is: "drink", at: now() }); sendAfter(8, self, { tag: "sip", left: 9 }); return;
+    case "sip": send("arteries", { tag: "water", amount: .009 }); if (msg.left > 1) sendAfter(.8, self, { tag: "sip", left: msg.left - 1 });
+  }
+}
+
+/** The doctor stands outside the body and is its only supervisor for whole organs. Nothing happens until somebody calls. */
+function doctor(s, msg, self) {
+  switch (msg.tag) {
+    case "DOWN": s.down[msg.from] = msg.state; return;
+    case "help":
+      for (const name in s.down) sendAfter(name === "heart" ? 1.8 : 1, self, { tag: "treat", name });
+      if (s.down.heart || s.down.brain) sendAfter(1, "lungs", { tag: "machine" });   // breathes for the person until the brain can do it again
+      tell({ is: "doctor", names: Object.keys(s.down) });
+      return;
+    case "treat": {
+      const old = s.down[msg.name]; if (!old) return;
+      if (msg.name === "brain") { tell({ is: "treated", name: "brain", how: "none" }); return; }
+      delete s.down[msg.name]; s.treated++;
+      if (msg.name === "heart") {          // a shock lets the heart's own rhythm take over again
+        spawn("heart", heart, { ...old, oxygen: Math.max(.35, old.oxygen), rate: 58, goal: 80, next: now() + .1, starved: 0, got: 0 }); send("heart", { tag: "pump" }); send("heart", { tag: "tick" });
+      }
+      if (msg.name === "lungs") { spawn("lungs", lungs, { ...old, air: .5, held: false, machine: true, broken: true, rate: 16 }); send("lungs", { tag: "breath" }); tell({ is: "held", on: false }); }
+      if (msg.name === "kidneys") { spawn("kidneys", kidneys, { ...old, machine: true, got: 0, epo: 0 }); send("kidneys", { tag: "tick" }); for (let i = 1; i <= lanes; i++) send("vessels-" + i, { tag: "dialyse" }); }
+      tell({ is: "treated", name: msg.name, how: msg.name === "heart" ? "shock" : "machine" });
+    }
+  }
+}
+
+/** The bone marrow is the supervisor of all blood cells. When one crashes, it starts a fresh one under the same ID.
+ *  It keeps up with worn-out cells easily, but after a bleeding it needs time. Donor blood fills the empty places at once. */
+function marrow(s, msg, self) {
+  const start = (id, donor) => send("vessels-" + (1 + (id - 1) % lanes), { tag: "start", id, donor, carry: donor ? 1 : clampCarry(s.quality) });
+  switch (msg.tag) {
+    case "DOWN":
+      s.lost++;
+      if (msg.by) { s.missing.push(msg.from); send(msg.by, { tag: "bled" }); send("arteries", { tag: "leaked" }); return; }
+      tell({ is: "mail", tag: "DOWN", from: "gut", to: self, id: msg.from, laps: msg.laps });
+      sendAfter(1.5, self, { tag: "make", id: msg.from });
+      return;
+    case "make": s.made++; start(msg.id); return;
+    case "tick":
+      s.ready = s.missing.length ? Math.min(20, s.ready + cells / 900 * .5 * s.speed * (1 + 2.5 * s.epo)) : 0;
+      while (s.ready >= 1 && s.missing.length) { s.ready--; s.made++; start(s.missing.shift()); }
+      if (s.bag > 0) {        // donor cells drip in, some at a time
+        const n = Math.min(s.missing.length, Math.ceil(cells * .12 / 16), s.bag); s.bag = n ? s.bag - n : 0; s.donated += n;
+        for (let i = 0; i < n; i++) start(s.missing.shift(), true);
+        send("arteries", { tag: "water", amount: n / cells });
+        if (!s.bag || !s.missing.length) { s.bag = 0; tell({ is: "drip", on: false, given: s.donated }); }
+      }
+      send("arteries", { tag: "count", missing: s.missing.length / cells });
+      tell({ is: "marrow", made: s.made, missing: s.missing.length });
+      sendAfter(.5, self, msg);
+      return;
+    case "epo": s.epo = msg.level; return;   // the kidneys ask for more cells
+    case "iron": s.quality = 1; s.speed = 1.5; for (let i = 1; i <= lanes; i++) send("vessels-" + i, { tag: "iron" }); return;
+    case "transfusion":
+      if (s.missing.length < cells * .005) { tell({ is: "drip", on: false, full: true }); return; }
+      s.bag += Math.round(cells * .12); tell({ is: "drip", on: true });
+  }
+}
+
+// ---- Body cells: what skin, muscles and organs are made of. They sleep as five numbers each. ----
+const KINDS = ["skin", "brain", "lungs", "heart", "arms", "legs", "gut", "kidneys"];
+/** How fast lost cells grow back. The brain and the heart muscle hardly replace any, so a scar stays. */
+const REGROW = [1, 0, .45, 0, .32, .32, .8, .2];
+const FIVE = 5, GONE = 0, SCAR = 2;
+let fleshBoard = new Float32Array(0), fleshLife = new Uint8Array(0);
+function flesh_wake(name) {
+  if (!name.startsWith("t-")) return;
+  const i = Number(name.slice(2)) - 1, b = i * FIVE; if (fleshLife[i] !== 1) return;
+  const p = { name, behaviour: flesh, state: { seat: i, at: [fleshBoard[b], fleshBoard[b + 1], fleshBoard[b + 2]], kind: fleshBoard[b + 3], divided: fleshBoard[b + 4] }, box: null, queued: false, count: 0, last: null };
+  procs.set(name, p); return p;
+}
+function flesh_sleep(p) { fleshBoard[p.state.seat * FIVE + 4] = p.state.divided; procs.delete(p.name); }
+const apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+/** One body cell. It works out for itself whether it was hit, and it divides when there is a gap beside it. */
+function flesh(s, msg) {
+  switch (msg.tag) {
+    case "hurt": if (apart(s.at, msg.at) < msg.reach * (.8 + .2 * Math.random())) throw Object.assign(new Error("damaged"), { by: msg.by }); return;
+    case "poke": send("nerve-" + msg.near, { tag: "fire", way: msg.way }); return;   // it hurts, but nothing breaks
+    case "divide": s.divided++; send("tissue", { tag: "newborn", seat: msg.into, by: msg.by });
+  }
+}
+/** Looks after all body cells. It can't bring a dead cell back. It can only ask a living neighbor to divide. */
+function tissue(s, msg, self) {
+  switch (msg.tag) {
+    case "damage": {
+      const by = "wound-" + ++s.wounds;
+      spawn(by, wound, { at: msg.at, spans: msg.spans, near: msg.near, budget: msg.budget, leak: 1, age: 0, bled: 0, damaged: 0, regrown: 0, scars: 0, phase: "bleeding" });
+      const hurt = { tag: "hurt", at: msg.at, reach: msg.reach, by };
+      for (let i = 0, b = 0; i < fleshLife.length; i++, b += FIVE) if (fleshLife[i] === 1 && Math.abs(fleshBoard[b] - msg.at[0]) < msg.reach && Math.abs(fleshBoard[b + 1] - msg.at[1]) < msg.reach && Math.abs(fleshBoard[b + 2] - msg.at[2]) < msg.reach) send("t-" + (i + 1), hurt);
+      send(by, { tag: "clot" }); send("nerve-" + msg.near, { tag: "fire", way: msg.way });
+      return;
+    }
+    case "poke": send("t-" + (msg.seat + 1), { tag: "poke", near: msg.near, way: msg.way }); return;
+    case "DOWN": { const i = Number(msg.from.slice(2)) - 1; s.gaps.push({ i, by: msg.by, kind: fleshBoard[i * FIVE + 3], beside: null, age: 0 }); send(msg.by, { tag: "damaged" }); return; }
+    case "closed": s.closed[msg.from] = true; if (!s.busy) { s.busy = true; send(self, { tag: "mend" }); } return;
+    case "mend": {            // gaps close from the edge inwards
+      const at = (i) => fleshBoard.subarray(i * FIVE, i * FIVE + 3);
+      s.gaps = s.gaps.filter((g) => {
+        if (!s.closed[g.by]) return true;
+        g.age++;
+        if (!REGROW[g.kind]) { if (g.age < 12 + (g.i % 9)) return true; fleshLife[g.i] = SCAR; tell({ is: "flesh", id: g.i, now: "scar" }); send(g.by, { tag: "scar" }); return false; }
+        if (!g.beside) { g.beside = []; for (let j = 0; j < fleshLife.length; j++) if (j !== g.i && fleshBoard[j * FIVE + 3] === g.kind && Math.abs(fleshBoard[j * FIVE + 1] - fleshBoard[g.i * FIVE + 1]) < .024 && apart(at(j), at(g.i)) < .024) g.beside.push(j); }
+        const alive = g.beside.filter((j) => fleshLife[j] === 1);
+        if ((!alive.length && g.age < 60) || Math.random() > .2 * REGROW[g.kind]) return true;
+        const parent = alive[Math.floor(Math.random() * alive.length)];
+        if (parent === undefined) send(self, { tag: "newborn", seat: g.i, by: g.by }); else send("t-" + (parent + 1), { tag: "divide", into: g.i, by: g.by });
+        return false;
+      });
+      s.busy = s.gaps.length > 0; if (s.busy) sendAfter(.35, self, msg);
+      return;
+    }
+    case "newborn": fleshLife[msg.seat] = 1; fleshBoard[msg.seat * FIVE + 4] = 0; tell({ is: "flesh", id: msg.seat, now: "born" }); send(msg.by, { tag: "regrown" });
+  }
+}
+/** A wound is an actor for as long as the page runs. It bleeds, then platelets plug it, then the gap may heal. */
+function wound(s, msg, self) {
+  const news = () => tell({ is: "wound", name: self, at: s.at, phase: s.phase, bled: s.bled, damaged: s.damaged, regrown: s.regrown, scars: s.scars });
+  switch (msg.tag) {
+    case "bled": s.bled++; return;
+    case "damaged": s.damaged++; return;
+    case "regrown": case "scar":
+      if (msg.tag === "scar") s.scars++; else s.regrown++;
+      if (s.regrown + s.scars >= s.damaged) s.phase = "healed";
+      if (s.phase === "healed") news();
+      return;
+    case "clot":
+      s.age++; if (s.age > 9) s.leak = Math.max(0, s.leak - .15);
+      if (s.bled >= s.budget) s.leak = 0;
+      for (let i = 1; i <= lanes; i++) send("vessels-" + i, { tag: "wound", by: self, spans: s.spans, leak: s.leak });
+      if (s.leak > 0) sendAfter(1, self, msg); else { s.phase = s.damaged ? "healing" : "healed"; send("tissue", { tag: "closed", from: self }); }
+      news();
+  }
+}
+
+// ---- Start, and mail from outside ----
+onmessage = ({ data }) => {
+  if (data.pace) { pace = data.pace; setAlarm(); return; }
+  if (data.mail) { for (const [to, msg] of data.mail) send(to, msg); return; }
+  if ("watch" in data) { watched = data.watch; noted = null; return; }
+  if (!data.open) return;
+  const o = data.open;
+  ({ me, lanes, solo, pace, routes, cells, turnover } = o); Object.assign(body, o.body);
+  lungRoutes = routes.filter((r) => r.organ === "lungs"); marrowRoutes = routes.filter((r) => r.organ === "marrow"); donorRoutes = routes.filter((r) => r.organ === "donor");
+  bodyRoutes = routes.filter((r) => r.organ in ORGANS);
+  if (me === 0) {
+    for (const [name, d] of Object.entries(ORGANS)) {
+      const uses = turnover * d.share * (FULL - d.back) * .96;    // at rest it uses a little less than the blood brings
+      spawn(name, { brain, heart, kidneys }[name] ?? organ, { oxygen: .98, uses, store: uses * d.lasts, work: 1, aim: 1, width: 1, got: 0, trash: 0, share: d.share, extra: 0, hurry: false, sugar: 0, stored: 0, asked: 0, back: d.back, run: d.run, opens: d.opens,
+        ...(name === "heart" && { rate: body.rest, goal: body.rest, flow: 0, next: now() + .1, beats: 0, waste: 0, starved: 0 }), ...(name === "kidneys" && { rich: .97, missing: 0, volume: body.volume, caught: 0, saving: false, epo: 0, sent: 0, asking: false, machine: false }), ...(name === "brain" && { asks: {}, fainted: false, silent: false, pain: 0, low: 0, effort: 0, goal: body.rest, holding: false }) });
+      send(name, { tag: "tick" });
+    }
+    spawn("lungs", lungs, { machine: false, helped: false, broken: false, air: .95, shown: .95, rate: body.breaths, best: body.best, strong: body.strong, held: false, holds: turnover * .25 * 21 });
+    spawn("arteries", arteries, { width: {}, hard: 0, holding: false, narrow: {}, told: -9, missing: body.missing, counts: {}, volume: body.volume, sweat: 0, strong: 1, rate: body.rest, felt: now(), tight: body.tight, mean: 92 * body.tight, wide: 40, hurry: false, cleaned: now() });
+    spawn("marrow", marrow, { lost: 0, made: 0, donated: 0, missing: Array.from({ length: cells }, (_, i) => i + 1).filter(absent), ready: 0, bag: 0, quality: body.carry, speed: body.marrow, epo: 0 });
+    spawn("bladder", bladder, { fill: .15, told: .15, emptied: 0, full: false }); spawn("bowel", bowel, { meals: 0, drinks: 0, left: 0 }); send("arteries", { tag: "tick" });
+    spawn("doctor", doctor, { down: {}, treated: 0 });
+    spawn("spine", spine, { passed: 0, reflexes: 0 });
+    spawn("tissue", tissue, { wounds: 0, gaps: [], closed: {}, busy: false });
+    for (const k of ["lungs", ...Object.keys(ORGANS)]) if (k !== "brain") spawn("nerve-" + k, nerve, { carried: 0 });
+    fleshBoard = o.flesh ?? fleshBoard; fleshLife = new Uint8Array(fleshBoard.length / FIVE).fill(1);
+    send("marrow", { tag: "tick" });
+    send("heart", { tag: "pump" }); send("brain", { tag: "think" }); send("lungs", { tag: "breath" });
+  }
+  if (me > 0 || solo) {
+    lane = solo ? 0 : me - 1;
+    const mine = Math.ceil((cells + EXTRA - lane) / lanes);
+    board = new Float32Array(mine * WIDE); life = new Uint8Array(mine);
+    // Blood is spread over the whole loop, as if it had been running for a while.
+    const loops = [...bodyRoutes.map((r) => ({ no: r.no, w: r.share * r.long })), ...lungRoutes.map((r) => ({ no: r.no, w: r.share * r.long }))];
+    for (let id = lane + 1; id <= cells; id += lanes) {
+      if (absent(id)) continue;
+      const r = routes[pick(loops, (one) => one.w)], x = Math.random() * r.long, inLungs = r.organ === "lungs", back = inLungs ? .72 : ORGANS[r.organ].back;
+      const past = x >= r.trade;
+      birth(id, { route: r.no, start: -x, had: inLungs ? .72 : FULL, has: past ? (inLungs ? FULL : back) : inLungs ? .72 : FULL, laps: 0, stage: past ? 1 : 0, carry: clampCarry(body.carry) }, -1);
+    }
+    for (let id = lane + 1; id <= cells + EXTRA; id += lanes) {
+      if (id <= cells) continue;
+      if (id > cells + body.waste) { free.push(id); continue; }
+      const r = routes[pick(loops, (one) => one.w)], x = Math.random() * r.long;
+      birth(id, { route: r.no, start: -x, had: 0, has: 0, laps: 0, stage: x >= r.trade ? 1 : 0, carry: WASTE }, -1);
+    }
+    spawn("vessels-" + (lane + 1), vessels, {});
+    send("vessels-" + (lane + 1), { tag: "look" });
+  }
+  ring();
+  const status = () => {
+    const all = { status: { handled, busy, alive: living, flesh: fleshLife.reduce((n, v) => n + (v === 1), 0), awake: [...procs.values()].filter((p) => p.behaviour === cell || p.behaviour === flesh).length, tally: { ...tally } } };
+    if (watched !== null && home(watched) === me) {
+      const p = procs.get(watched), asleep = !p && (typeof watched === "number" ? life[seat(watched)] : watched.startsWith("t-") && fleshLife[Number(watched.slice(2)) - 1] === 1), row = asleep ? wake(watched) : p;
+      if (asleep) procs.delete(watched);
+      all.seen = { name: watched, dead: !row, asleep: Boolean(asleep), state: row ? { ...row.state } : null, waiting: p?.box?.length ?? 0, last: noted?.last ?? p?.last ?? null };
+    }
+    postMessage(all);
+  };
+  status(); setInterval(status, 500);
+};
+</script>
+<script>
+{
+const $ = (id) => document.getElementById(id), num = new Intl.NumberFormat("en-US");
+const calm = matchMedia("(prefers-reduced-motion:reduce)").matches, touch = matchMedia("(pointer:coarse)").matches;
+const canvas = $("sky"), gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "high-performance" });
+const cores = navigator.hardwareConcurrency || 4, NEVER = 1e9;
+
+// ==== The shape of the body, in metres. y goes up from the feet, z towards you, and +x is the body's own left side. ====
+const mix = (a, b, k) => a + (b - a) * k, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+/** An egg (c: centre, r: radii) and a bone (from a to b, with a thickness at each end). k: how softly it melts into its neighbors. */
+const egg = (c, r, k = .03) => ({ k, lo: c[1] - r[1], hi: c[1] + r[1], d(x, y, z) {
+  const px = (x - c[0]) / r[0], py = (y - c[1]) / r[1], pz = (z - c[2]) / r[2], k0 = Math.hypot(px, py, pz), k1 = Math.hypot(px / r[0], py / r[1], pz / r[2]);
+  return k1 ? k0 * (k0 - 1) / k1 : -Math.min(...r); } });
+const bone = (a, b, ra, rb, k = .03) => { const v = b.map((n, i) => n - a[i]), vv = v[0] ** 2 + v[1] ** 2 + v[2] ** 2;
+  return { k, lo: Math.min(a[1] - ra, b[1] - rb), hi: Math.max(a[1] + ra, b[1] + rb), d(x, y, z) {
+    const px = x - a[0], py = y - a[1], pz = z - a[2], t = clamp((px * v[0] + py * v[1] + pz * v[2]) / vv);
+    return Math.hypot(px - v[0] * t, py - v[1] * t, pz - v[2] * t) - ra - (rb - ra) * t; } }; };
+const melt = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * .25; };
+const chain = (points, r, k = .01) => points.slice(1).map((p, i) => bone(points[i], p, r, r, k));
+
+const BODY = [
+  egg([0, 1.685, -.008], [.074, .09, .095]), egg([0, 1.612, .022], [.054, .068, .062], .04), bone([0, 1.648, .083], [0, 1.622, .1], .008, .013, .02),
+  egg([.075, 1.645, -.008], [.009, .03, .018], .008), bone([0, 1.42, -.02], [0, 1.58, -.012], .056, .05, .04),
+  bone([.02, 1.49, -.03], [.15, 1.415, -.022], .035, .042, .05), egg([0, 1.33, -.008], [.162, .13, .098], .05), egg([.07, 1.325, .058], [.08, .058, .038], .04),
+  egg([.178, 1.39, -.012], [.06, .062, .056], .05), egg([.105, 1.25, -.035], [.07, .13, .068], .05),
+  egg([0, 1.17, .002], [.138, .16, .092], .06), egg([0, 1.04, .008], [.128, .13, .088], .06), egg([0, .935, -.004], [.158, .105, .096], .05),
+  egg([.08, .905, -.055], [.085, .09, .066], .04),
+  bone([.092, .86, .002], [.1, .53, .008], .087, .053, .04), bone([.1, .53, .008], [.106, .1, -.018], .05, .032, .03), egg([.108, .375, -.03], [.046, .115, .048], .04), egg([.1, .5, .018], [.043, .05, .042], .03),
+  bone([.107, .045, -.04], [.112, .035, .07], .034, .03, .03), egg([.12, .024, .12], [.042, .02, .062], .03), bone([.106, .1, -.018], [.107, .05, -.02], .034, .034, .03),
+  bone([.19, 1.385, -.012], [.285, 1.13, -.022], .05, .037, .04), egg([.232, 1.28, .0], [.036, .085, .042], .03), bone([.285, 1.13, -.022], [.35, .885, .02], .04, .025, .03), egg([.302, 1.07, -.012], [.036, .075, .037], .03),
+  egg([.37, .82, .034], [.021, .05, .036], .025),
+  bone([.376, .79, .062], [.386, .715, .072], .0115, .0095, .012), bone([.38, .782, .043], [.392, .697, .05], .012, .0095, .012), bone([.38, .783, .023], [.391, .706, .028], .0115, .0095, .012), bone([.376, .79, .005], [.385, .728, .006], .0105, .0088, .012), bone([.362, .845, .058], [.36, .765, .098], .013, .009, .018),
+];
+const gutLoop = []; for (let i = 0; i < 6; i++) { const y = 1.035 - i * .026, s = i % 2 ? -1 : 1, w = .062 - Math.abs(i - 2.5) * .005; gutLoop.push([-s * w, y, .035], [-s * w * .3, y - .006, .058], [s * w * .3, y + .004, .056], [s * w, y - .004, .035]); }
+const colon = [[-.085, .93, .02], [-.09, 1.0, .025], [-.08, 1.065, .035], [0, 1.045, .06], [.08, 1.075, .035], [.092, 1.0, .02], [.08, .92, .015], [.02, .895, .0]];
+/** Every part: which organ it belongs to, what it is made of, where it is, and the size of its mesh. mirror: there is one on each side. */
+const PARTS = [
+  { of: "brain", h: .0042, k: [egg([.029, 1.702, -.006], [.036, .054, .078], .006)], also: [egg([.022, 1.643, -.05], [.028, .022, .03], .01), bone([0, 1.65, -.02], [0, 1.57, -.022], .014, .009, .02)], folds: 1 },
+  { of: "lungs", h: .006, k: [bone([.052, 1.405, -.014], [.078, 1.25, -.02], .024, .044, .02), egg([.083, 1.26, -.024], [.044, .115, .064], .03)], cut: [egg([.012, 1.235, .045], [.058, .065, .055]), egg([.075, 1.1, .0], [.1, .095, .11])] },
+  { of: "air", h: .004, k: [bone([0, 1.545, .012], [0, 1.385, -.012], .0095, .0095, .008), bone([0, 1.385, -.012], [.055, 1.33, -.018], .0075, .0055, .012)] },
+  { of: "heart", h: .0042, one: 1, k: [egg([-.012, 1.262, .034], [.034, .036, .032], .02), egg([.018, 1.265, .022], [.03, .028, .028], .02), bone([.012, 1.248, .04], [.05, 1.205, .056], .037, .017, .02)] },
+  { of: "gut", h: .006, one: 1, k: [bone([-.066, 1.135, .008], [.03, 1.148, .03], .05, .02, .03), egg([-.06, 1.115, .01], [.066, .045, .06], .03)] },
+  { of: "gut", h: .005, one: 1, k: [bone([.05, 1.145, .0], [.052, 1.1, .025], .03, .03, .02), bone([.052, 1.1, .025], [-.005, 1.075, .042], .026, .013, .02)] },
+  { of: "gut", h: .005, one: 1, k: chain(gutLoop, .0105, .003) },
+  { of: "gut", h: .006, one: 1, k: chain(colon, .0155, .006), beads: 1 },
+  { of: "gut", h: .005, one: 1, k: chain([[0, 1.6, .05], [0, 1.555, .004], [0, 1.45, -.02], [.004, 1.32, -.03], [.02, 1.2, -.02], [.045, 1.15, -.002]], .0075, .008) },
+  { of: "bladder", h: .0045, one: 1, k: [egg([0, .9, .034], [.031, .029, .026])] },
+  { of: "ureters", h: .004, k: chain([[.044, 1.055, -.046], [.04, .99, -.04], [.028, .935, -.016], [.012, .897, .016]], .0034, .004) },
+  { of: "kidneys", h: .004, k: [egg([.058, 1.075, -.05], [.021, .042, .019], .01)], cut: [egg([.036, 1.072, -.045], [.013, .016, .02])] },
+  { of: "arms", h: .006, k: [bone([.205, 1.355, -.006], [.27, 1.16, -.012], .02, .019, .02), egg([.234, 1.275, .004], [.027, .075, .032], .02), bone([.292, 1.1, -.014], [.338, .93, .01], .025, .013, .02)] },
+  { of: "legs", h: .008, k: [bone([.094, .83, .012], [.1, .56, .014], .056, .03, .03), egg([.1, .73, .02], [.052, .13, .05], .03), egg([.085, .905, -.06], [.055, .06, .042], .02), egg([.108, .375, -.032], [.033, .1, .034], .02), bone([.108, .34, -.032], [.106, .13, -.036], .016, .007, .02)] },
+  { of: "marrow", h: .005, k: [bone([.05, .985, -.055], [.115, .985, -.015], .012, .013, .02), bone([.115, .985, -.015], [.1, .905, .008], .012, .014, .02), bone([.1, .905, .008], [.018, .88, .035], .012, .008, .02), bone([.02, .96, -.07], [.05, .985, -.055], .016, .012, .02), egg([.092, .885, -.005], [.02, .02, .02], .02), bone([.115, .865, -.005], [.1, .53, .006], .0105, .0115, .02)] },
+  { of: "marrow", h: .0045, one: 1, k: [bone([0, 1.375, .068], [0, 1.225, .088], .012, .008, .01)] },
+  { of: "bones", h: .0045, one: 1, k: Array.from({ length: 21 }, (_, i) => { const k = i / 20; return egg([0, mix(1.54, .955, k), -.035 - .03 * Math.sin(k * 3.1) - .01 * k], [.012 + .006 * k, .0095, .012 + .003 * k], .004); }) },
+];
+const NAMES = ["brain", "lungs", "heart", "arms", "legs", "gut", "kidneys", "marrow", "air", "bones", "bladder", "ureters"];
+
+/** Finds the skin of a shape: a small cube grid, with one point in every cube that the surface passes through. */
+function skin(part, both, h, out, no) {
+  const list = part, lift = Math.min(...list.map((p) => p.lo)) - h * 2, top = Math.max(...list.map((p) => p.hi)) + h * 2;
+  let wx = 0, zlo = 9, zhi = -9, xlo = 9;
+  // The width is found by a coarse look around.
+  const far = (x, y, z) => { let d = 1; for (const p of list) if (y > p.lo - .06 && y < p.hi + .06) d = melt(d, p.d(x, y, z), p.k); for (const c of list.cut ?? []) d = Math.max(d, -c.d(x, y, z)); if (list.shape) d += list.shape(x, y, z); return d; };
+  const f = both ? (x, y, z) => far(Math.abs(x), y, z) : far, step = .012;
+  for (let y = lift; y < top; y += step) for (let x = both ? 0 : -.2; x < .45; x += step) for (let z = -.18; z < .22; z += step) if (far(x, y, z) < step) { wx = Math.max(wx, x); xlo = Math.min(xlo, x); zlo = Math.min(zlo, z); zhi = Math.max(zhi, z); }
+  wx += h * 2 + step; zlo -= h * 2 + step; zhi += h * 2 + step; xlo = both ? -wx : xlo - h * 2 - step;
+  const half = Math.ceil(wx / h); if (both) xlo = -half * h;
+  const nx = both ? half * 2 + 1 : Math.ceil((wx - xlo) / h) + 1, ny = Math.ceil((top - lift) / h) + 1, nz = Math.ceil((zhi - zlo) / h) + 1;
+  const v = new Float32Array(nx * ny * nz), at = new Int32Array(nx * ny * nz).fill(-1), I = (x, y, z) => x + nx * (y + ny * z);
+  for (let j = 0; j < ny; j++) { const y = lift + j * h; for (let k = 0; k < nz; k++) { const z = zlo + k * h; for (let i = both ? half : 0; i < nx; i++) { const d = far(xlo + i * h, y, z); v[I(i, j, k)] = d; if (both) v[I(nx - 1 - i, j, k)] = d; } } }
+  const e = h * .6, first = out.p.length / 7;
+  let n = first;
+  for (let k = 0; k < nz - 1; k++) for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+    let sx = 0, sy = 0, sz = 0, c = 0;
+    const g = (a) => v[I(i + (a & 1), j + (a >> 1 & 1), k + (a >> 2))];
+    const inside = g(0) < 0; let same = true; for (let a = 1; a < 8; a++) if (g(a) < 0 !== inside) { same = false; break; }
+    if (same) continue;
+    for (let a = 0; a < 8; a++) for (const b of [1, 2, 4]) if (!(a & b)) { const p = g(a), q = g(a | b); if (p < 0 !== q < 0) { const t = p / (p - q); sx += (a & 1) + (b === 1 ? t : 0); sy += (a >> 1 & 1) + (b === 2 ? t : 0); sz += (a >> 2) + (b === 4 ? t : 0); c++; } }
+    const x = xlo + (i + sx / c) * h, y = lift + (j + sy / c) * h, z = zlo + (k + sz / c) * h;
+    let a = f(x + e, y, z) - f(x - e, y, z), b = f(x, y + e, z) - f(x, y - e, z), d = f(x, y, z + e) - f(x, y, z - e); const l = Math.hypot(a, b, d) || 1;
+    out.p.push(x, y, z, a / l, b / l, d / l, no); at[I(i, j, k)] = n++;
+  }
+  const dx = [1, nx, nx * ny];
+  for (let k = 1; k < nz - 1; k++) for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) {
+    const o = I(i, j, k), s = v[o] < 0;
+    for (let q = 0; q < 3; q++) if (s !== v[o + dx[q]] < 0) { const u = dx[(q + 1) % 3], w = dx[(q + 2) % 3], a = at[o], b = at[o - u], c = at[o - u - w], d = at[o - w]; if (a >= 0 && b >= 0 && c >= 0 && d >= 0) out.i.push(a, b, c, a, c, d); }
+  }
+}
+
+/** Is this point inside the skin, and how deep? */
+const depth = (x, y, z) => { let d = 1; const a = Math.abs(x); for (const p of BODY) if (y > p.lo - .06 && y < p.hi + .06) d = melt(d, p.d(a, y, z), p.k); return d; };
+
+// ==== The blood vessels. Each piece is a list of points: x, y, z, then how wide the stream is there. ====
+const N = 128, pieces = {}, VEIN = 1, ARTERY = 0, LUNG_A = 2, LUNG_V = 3;
+/** slow: blood spends more time in the tiny vessels of an organ. bed: this piece runs through an organ, and no tube is drawn. */
+const piece = (name, kind, r, ...points) => { pieces[name] = { name, kind, r, points: points.map((p) => p.length > 3 ? p : [...p, r * .62, r * .62, r * .62]) }; };
+const bed = (name, ...points) => { pieces[name] = { name, bed: true, points: points.map((p) => p.length > 3 ? p : [...p, .003, .003, .003]) }; };
+const LV = [.03, 1.235, .042], RA = [-.022, 1.262, .034], ARCH = [.004, 1.352, .012], DESC = [.022, 1.32, -.034], CEL = [.012, 1.14, -.036], REN = [.01, 1.075, -.036], MES = [.009, 1.04, -.03], BIF = [.004, .985, -.026];
+const S = [-.024, 1.352, .02], IH = [-.022, 1.15, -.024], IR = [-.02, 1.07, -.028], IB = [-.014, .975, -.03], PT = [.012, 1.322, .036], LA = [.012, 1.272, .004];
+piece("asc", ARTERY, .0125, LV, [.008, 1.285, .036], ARCH);
+piece("arch", ARTERY, .0115, ARCH, [.016, 1.362, -.012], DESC);
+piece("d1", ARTERY, .01, DESC, [.018, 1.23, -.042], CEL); piece("d2", ARTERY, .009, CEL, REN); piece("d3", ARTERY, .0085, REN, MES); piece("d4", ARTERY, .008, MES, BIF);
+piece("svc", VEIN, .0105, S, [-.025, 1.305, .03], RA); piece("ivc1", VEIN, .0115, IH, [-.024, 1.21, .004], RA); piece("ivc2", VEIN, .011, IR, IH); piece("ivc3", VEIN, .0105, IB, IR);
+piece("cor", ARTERY, .003, LV, [.018, 1.268, .06]); bed("inHeart", [.018, 1.268, .06], [.03, 1.245, .05, .026, .026, .02], [.014, 1.238, .04, .03, .03, .022], RA);
+piece("hepA", ARTERY, .0045, CEL, [-.01, 1.142, -.018], [-.03, 1.13, .0]); bed("inLiver", [-.03, 1.13, .0], [-.055, 1.125, .008, .055, .036, .042], [-.05, 1.138, .008, .055, .034, .04], [-.036, 1.15, .0]);
+piece("hepV", VEIN, .006, [-.036, 1.15, .0], IH);
+piece("mesA", ARTERY, .0055, MES, [.014, 1.025, .0], [.01, 1.01, .02]); bed("inGut", [.01, 1.01, .02], [.03, .98, .035, .055, .055, .022], [-.03, .96, .035, .055, .05, .022], [-.012, 1.0, .026]);
+piece("portal", VEIN, .0055, [-.012, 1.0, .026], [-.018, 1.06, .018], [-.034, 1.105, .006]); bed("inLiver2", [-.034, 1.105, .006], [-.065, 1.12, .01, .05, .036, .045], [-.05, 1.138, .008, .055, .034, .04], [-.036, 1.15, .0]);
+piece("pt", LUNG_A, .011, RA, [.0, 1.232, .062], [.012, 1.275, .06], PT); piece("la", LUNG_V, .009, LA, LV);
+bed("inSternum", [0, 1.3, .078, .006, .05, .004], [0, 1.36, .068]); piece("ster", VEIN, .003, [0, 1.36, .068], [-.014, 1.365, .045], S);
+for (const [n, s] of [["L", 1], ["R", -1]]) {
+  const m = (...p) => [p[0] * s, ...p.slice(1)];
+  piece("car" + n, ARTERY, .0058, ARCH, m(.026, 1.42, .008), m(.033, 1.52, .004), m(.027, 1.625, -.004));
+  bed("inBrain" + n, m(.027, 1.625, -.004), m(.03, 1.69, .012, .024, .038, .052), m(.032, 1.705, -.03, .024, .036, .042), m(.036, 1.625, -.03));
+  piece("jug" + n, VEIN, .0062, m(.036, 1.625, -.03), m(.045, 1.52, -.004), m(.04, 1.42, .016), S);
+  piece("sub" + n, ARTERY, .0062, ARCH, m(.05, 1.415, .0), m(.13, 1.405, -.008), m(.195, 1.36, -.008));
+  piece("vsub" + n, VEIN, .0066, m(.188, 1.348, .008), m(.125, 1.39, .008), m(.05, 1.398, .018), S);
+  bed("inArm" + n, m(.195, 1.36, -.008), m(.232, 1.285, .002, .022, .045, .026), m(.246, 1.225, -.004, .018, .04, .022), m(.226, 1.29, .004, .02, .04, .024), m(.188, 1.348, .008));
+  piece("bra" + n, ARTERY, .0046, m(.195, 1.36, -.008), m(.24, 1.24, -.012), m(.283, 1.13, -.012));
+  piece("vbra" + n, VEIN, .005, m(.276, 1.128, .004), m(.232, 1.235, .006), m(.188, 1.348, .008));
+  bed("inFore" + n, m(.283, 1.13, -.012), m(.305, 1.045, -.006, .02, .04, .02), m(.342, .92, .012, .012, .04, .014), m(.372, .81, .036, .012, .035, .024), m(.338, .93, .014, .012, .04, .014), m(.3, 1.05, .004, .018, .04, .018), m(.276, 1.128, .004));
+  piece("renA" + n, ARTERY, .005, REN, m(.028, 1.078, -.042), m(.042, 1.078, -.046));
+  bed("inKidney" + n, m(.042, 1.078, -.046), m(.06, 1.09, -.05, .014, .022, .013), m(.06, 1.058, -.05, .014, .02, .013), m(.042, 1.066, -.04));
+  piece("renV" + n, VEIN, .0055, m(.042, 1.066, -.04), m(.022, 1.066, -.032), IR);
+  piece("ili" + n, ARTERY, .0068, BIF, m(.045, .925, -.006), m(.085, .865, .026));
+  piece("vili" + n, VEIN, .0072, m(.073, .865, .018), m(.036, .925, -.016), IB);
+  bed("inThigh" + n, m(.085, .865, .026), m(.1, .77, .024, .036, .05, .034), m(.1, .64, .014, .028, .06, .028), m(.095, .74, .0, .032, .055, .03), m(.082, .88, -.05, .035, .04, .028), m(.073, .865, .018));
+  piece("fem" + n, ARTERY, .0056, m(.085, .865, .026), m(.088, .7, .014), m(.094, .57, -.012), m(.1, .48, -.024));
+  piece("vfem" + n, VEIN, .006, m(.092, .485, -.032), m(.082, .575, -.018), m(.075, .7, .006), m(.073, .865, .018));
+  bed("inCalf" + n, m(.1, .48, -.024), m(.108, .39, -.032, .022, .05, .022), m(.106, .22, -.028, .014, .06, .014), m(.112, .045, .03, .02, .014, .055), m(.106, .2, -.03, .014, .06, .014), m(.108, .37, -.034, .022, .05, .022), m(.092, .485, -.032));
+  piece("pa" + n, LUNG_A, .0075, PT, m(s > 0 ? .032 : .03, 1.33, .008), m(.05, 1.322, -.012));
+  bed("inLung" + n, m(.05, 1.322, -.012), m(.07, 1.355, -.014, .026, .05, .032), m(.086, 1.25, -.028, .036, .068, .046), m(.078, 1.27, -.03, .036, .06, .044), m(.045, 1.275, -.024));
+  piece("pv" + n, LUNG_V, .0068, m(.045, 1.275, -.024), m(.028, 1.272, -.008), LA);
+  bed("inHip" + n, m(.11, .975, -.014, .012, .03, .012), m(.1, .92, .0, .008, .008, .008), m(.073, .865, .018));
+}
+piece("drip", 4, .0032, [-.4, 1.56, .1], [-.41, 1.36, .1], [-.36, 1.2, .06], [-.276, 1.128, .004]);
+const TRUNK = ["asc", "arch", "d1"], down = [...TRUNK, "d2", "d3"], up = ["ivc2", "ivc1"];
+/** The round trips. share: how much of an organ's blood takes this one. */
+const plan = [["heart", .06, "cor", "inHeart"], ["gut", .2, ...down, "mesA", "inGut", "portal", "inLiver2", "hepV", "ivc1"], ["gut", .07, ...TRUNK, "hepA", "inLiver", "hepV", "ivc1"], ["marrow", .5, "inSternum", "ster", "svc"], ["donor", 1, "drip", "vbraR", "vsubR", "svc"]];
+for (const n of ["L", "R"]) plan.push(["brain", .07, "asc", "car" + n, "inBrain" + n, "jug" + n, "svc"], ["arms", .03, "asc", "sub" + n, "inArm" + n, "vsub" + n, "svc"], ["arms", .025, "asc", "sub" + n, "bra" + n, "inFore" + n, "vbra" + n, "vsub" + n, "svc"],
+  ["kidneys", .095, ...TRUNK, "d2", "renA" + n, "inKidney" + n, "renV" + n, ...up], ["legs", .065, ...down, "d4", "ili" + n, "inThigh" + n, "vili" + n, "ivc3", ...up], ["legs", .05, ...down, "d4", "ili" + n, "fem" + n, "inCalf" + n, "vfem" + n, "vili" + n, "ivc3", ...up],
+  ["lungs", n === "L" ? .45 : .55, "pt", "pa" + n, "inLung" + n, "pv" + n, "la"], ["marrow", .5, "inHip" + n, "vili" + n, "ivc3", ...up]);
+
+/** A smooth curve through the points of a piece, in small steps. */
+function curve(points) {
+  const out = [], P = (i) => points[clamp(i, 0, points.length - 1)];
+  for (let i = 0; i < points.length - 1; i++) for (let j = 0; j < 14; j++) {
+    const t = j / 14, a = P(i - 1), b = P(i), c = P(i + 1), d = P(i + 2);
+    out.push(b.map((_, q) => q < 3 ? .5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t ** 3) : mix(b[q], c[q], t * t * (3 - 2 * t))));
+  }
+  out.push(points.at(-1)); return out;
+}
+for (const p of Object.values(pieces)) p.line = curve(p.points);
+/** Turns every round trip into 128 even steps, for the graphics chip and for the actors. */
+function survey() {
+  const table = new Float32Array(plan.length * 2 * N * 4);
+  const routes = plan.map(([organ, share, ...names], no) => {
+    const line = []; let long = 0, from = -1, to = -1;
+    for (const name of names) {
+      const p = pieces[name];
+      if (p.bed && from < 0 && organ !== "marrow") from = long;
+      p.line.forEach((q, i) => { if (line.length) { const w = line.at(-1).q; long += Math.hypot(q[0] - w[0], q[1] - w[1], q[2] - w[2]) * (p.bed ? 1.7 : 1); } line.push({ q, long, bed: p.bed ? 1 : 0 }); });
+      if (p.bed && to < 0) to = long;
+    }
+    let k = 0;
+    for (let i = 0; i < N; i++) {
+      const want = long * i / (N - 1); while (k < line.length - 2 && line[k + 1].long < want) k++;
+      const a = line[k], b = line[k + 1], t = clamp((want - a.long) / Math.max(1e-6, b.long - a.long)), q = a.q.map((v, j) => mix(v, b.q[j], t)), m = clamp((want - from) / (to - from)), o = (no * 2 * N + i) * 4;
+      table.set([q[0], q[1], q[2], from < 0 ? 1 : m * m * (3 - 2 * m)], o); table.set([q[3], q[4], q[5], a.bed], o + N * 4);
+    }
+    return { no, organ, share, long, trade: from < 0 ? long : from };
+  });
+  return { table, routes };
+}
+const { table, routes } = survey();
+const loop = routes.reduce((sum, r) => sum + (r.organ === "marrow" || r.organ === "donor" ? 0 : r.share * r.long), 0);
+
+// ==== The nerves: from the brain down the spine, and out to every organ ====
+const STEM = [0, 1.6, -.022], cord = (y) => [0, y, -.045 - .025 * Math.sin((1.6 - y) * 5)];
+const NERVES = {   // the way from the brain to each organ. The body is the same on both sides.
+  lungs: [STEM, [.016, 1.52, -.012], [.026, 1.42, -.004], [.05, 1.34, -.01], [.085, 1.28, -.02]],
+  heart: [STEM, [.014, 1.52, -.008], [.02, 1.42, .002], [.024, 1.32, .02], [.03, 1.235, .05]],
+  gut: [STEM, [.012, 1.52, -.012], [.018, 1.4, -.01], [.02, 1.24, -.012], [.024, 1.1, .01], [.05, .985, .04]],
+  kidneys: [STEM, cord(1.45), cord(1.3), cord(1.16), [.03, 1.1, -.062], [.06, 1.075, -.05]],
+  arms: [STEM, cord(1.5), cord(1.45), [.06, 1.435, -.03], [.15, 1.4, -.03], [.21, 1.32, -.022], [.24, 1.25, -.02], [.288, 1.13, -.028], [.32, 1.0, -.008], [.348, .885, .016], [.374, .8, .036], [.386, .735, .05]],
+  legs: [STEM, cord(1.45), cord(1.3), cord(1.15), cord(1.05), [.03, .985, -.06], [.075, .9, -.052], [.096, .78, -.03], [.1, .64, -.022], [.1, .5, -.03], [.108, .36, -.036], [.108, .2, -.034], [.108, .09, -.022], [.114, .04, .04], [.12, .025, .12]],
+};
+for (const k in NERVES) NERVES[k] = curve(NERVES[k]);
+NERVES.arteries = NERVES.heart;
+
+// ==== The way of the food: gullet, stomach, small intestine, large intestine ====
+const GULLET = curve([[0, 1.615, .085], [0, 1.6, .05], [0, 1.555, .004], [0, 1.45, -.02], [.004, 1.32, -.03], [.02, 1.2, -.02], [.05, 1.15, .0]]), STOMACH = curve([[.05, 1.15, .002], [.054, 1.11, .02], [.03, 1.08, .038], [-.002, 1.075, .042]]),
+  SMALL = curve([[-.005, 1.075, .042], [-.03, 1.055, .03], ...gutLoop, [-.05, .905, .03], [-.085, .93, .02]]), LARGE = curve([...colon, [.0, .872, -.02], [0, .84, -.015]]);
+const along = (l, k) => { const x = clamp(k) * (l.length - 1), i = Math.min(Math.floor(x), l.length - 2); return [0, 1, 2].map((j) => mix(l[i][j], l[i + 1][j], x - i)); };
+/** Where every bit of a meal or a drink is, a while after it was swallowed. Most bits are taken into the blood in the small intestine. */
+const BITS = Array.from({ length: 150 }, (_, i) => { const r = () => Math.random() * 2 - 1; return { lag: Math.random(), end: Math.random(), off: [r(), r(), r()], hue: [[.95, .66, .25], [.55, .8, .3], [1, .88, .62], [.9, .42, .25]][i % 4] }; });
+function bits_of(meal, t, out) {
+  const water = meal.water, n = water ? 70 : 150;
+  for (let i = 0; i < n; i++) {
+    const b = BITS[i]; let x = t - meal.at - b.lag * (water ? 3 : 6); if (x < 0) continue;
+    let p, wide, size = water ? .0075 : .0105, c = water ? [.35, .75, 1] : b.hue;
+    const stay = water ? 2.5 : 9 + b.off[0] * 2, small = water ? 10 : 20;
+    if (x < 2.2) { p = along(GULLET, x / 2.2); wide = .003; }
+    else if ((x -= 2.2) < stay) { p = along(STOMACH, .12 + .8 * x / stay); wide = .017; }
+    else if ((x -= stay) < small) {
+      const k = x / small, end = water ? b.end : b.end / .74; if (k > end) continue;            // taken up into the blood
+      p = along(SMALL, k); wide = .0055; if (!water) c = c.map((v, j) => mix(v, [.78, .62, .3][j], k)); if (end - k < .05) { size *= 1.5; c = [1, .97, .8]; }
+    } else if (water) continue;
+    else if ((x -= small) < 18) { const k = x / 18; p = along(LARGE, Math.min(1, k * 1.02)); wide = .0095; size = .0125; c = [mix(.7, .45, k), mix(.5, .27, k), mix(.22, .12, k)]; }
+    else if ((x -= 18) < 2) { p = along(LARGE, 1); p[1] -= x * .03; wide = .007; c = [.45, .27, .12].map((v) => v * (1 - x / 2)); size = .0125; }
+    else continue;
+    const w = t * 1.7 + i; out.push(p[0] + wide * (b.off[0] * .8 + .2 * Math.sin(w)), p[1] + wide * (b.off[1] * .8 + .2 * Math.cos(w * 1.1)), p[2] + wide * b.off[2] * .8, ...c, size);
+  }
+}
+
+// ==== Shaders ====
+const VIEW = `uniform vec3 focus;uniform vec2 turn;uniform vec2 scale;uniform vec2 shift;
+vec3 spun(vec3 p){float c=cos(turn.x),s=sin(turn.x);p=vec3(c*p.x+s*p.z,p.y,c*p.z-s*p.x);c=cos(turn.y);s=sin(turn.y);return vec3(p.x,c*p.y-s*p.z,c*p.z+s*p.y);}
+vec4 see(vec3 p){p=spun(p-focus);float w=max(.08,1.-p.z*.2);return vec4(p.xy*scale+shift*w,0.,w);}`;
+const HEAD = "#version 300 es\nprecision highp float;precision highp int;";
+function make(vs, fs) {
+  const p = gl.createProgram();
+  for (const [kind, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(kind); gl.shaderSource(s, HEAD + src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s); }
+  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+  const at = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; at[n.replace("[0]", "")] = gl.getUniformLocation(p, n); }
+  return { p, at };
+}
+const COUNT = NAMES.length, QUAD = "out vec2 q;void main(){q=vec2((gl_VertexID&1)*2,(gl_VertexID&2));gl_Position=vec4(q*2.-1.,0.,1.);}";
+const programs = () => ({
+  body: make(VIEW + "layout(location=0)in vec3 p;layout(location=1)in vec3 n;out vec3 v;out float y;void main(){v=spun(n);y=p.y;gl_Position=see(p);}",
+    `in vec3 v;in float y;out vec4 o;void main(){float r=1.-abs(normalize(v).z);float lit=.028+.5*pow(r,2.6)+.5*pow(r,9.);
+o=vec4(mix(vec3(.16,.36,.95),vec3(.45,.8,1.),r*r)*lit*(.72+.28*smoothstep(0.,1.5,y)),0.);}`),
+  organs: make(VIEW + `uniform vec3 mid[${COUNT}];uniform float grow[${COUNT}];uniform vec4 tint[${COUNT}];layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in float of;out vec3 v;out vec4 c;
+void main(){int i=int(of+.5);v=spun(n);c=tint[i];gl_Position=see(mid[i]+(p-mid[i])*grow[i]);}`,
+    `in vec3 v;in vec4 c;out vec4 o;void main(){vec3 n=normalize(v);float r=1.-abs(n.z);float lit=.07+.12*max(0.,n.y*.6+abs(n.z)*.4)+.75*pow(r,2.2);o=vec4(c.rgb*lit*c.a,.05*c.a);}`),
+  tubes: make(VIEW + `uniform vec4 pinch;float squeeze(vec3 p){vec3 d=vec3(abs(p.x),p.yz)-pinch.xyz;return 1.-(1.-pinch.w)*exp(-dot(d,d)/(2.*.013*.013));}uniform float drip;layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec3 k;out vec3 v;out vec3 w;void main(){v=spun(n);float s=k.y<.5?squeeze(p):1.;w=vec3(k.xy,1.-s);gl_Position=see(p-n*k.z*(1.-s));if(k.y>3.5&&drip<.5)gl_Position=vec4(9.,9.,9.,1.);}`,
+    `in vec3 v;in vec3 w;uniform float since;uniform float dim;out vec4 o;void main(){float r=1.-abs(normalize(v).z);int k=int(w.y+.5);bool a=k==0||k==3;
+vec3 c=a?vec3(1.,.2,.16):vec3(.5,.09,.25);if(k==4)c=vec3(.8,.85,.95);c=mix(c,vec3(1.,.85,.4)*2.2,w.z);float x=since*2.6-w.x;float wave=a?exp(-x*x*(x>0.?18.:160.)):0.;o=vec4(c*(.05+.4*pow(r,1.6))*(1.+1.6*wave)*dim,.04);}`),
+  cells: make(VIEW + `uniform highp sampler2D path;uniform float flow,t,px,size,fade;uniform vec3 on;uniform float longs[${plan.length}];uniform vec4 pinch;float squeeze(vec3 p){vec3 d=vec3(abs(p.x),p.yz)-pinch.xyz;return 1.-(1.-pinch.w)*exp(-dot(d,d)/(2.*.013*.013));}
+layout(location=0)in vec4 a;layout(location=1)in vec3 b;layout(location=2)in vec4 k;out vec4 c;out float big;flat out float ring;
+void main(){int r=int(a.x+.5);float s=clamp((flow-a.y)/longs[r],0.,1.)*${N - 1}.;int i=min(int(s),${N - 2});float f=s-float(i);
+vec4 p=mix(texelFetch(path,ivec2(i,r*2),0),texelFetch(path,ivec2(i+1,r*2),0),f),q=mix(texelFetch(path,ivec2(i,r*2+1),0),texelFetch(path,ivec2(i+1,r*2+1),0),f);
+vec3 e=k.xyz+.16*q.w*sin(vec3(1.3,1.7,1.1)*t+k.w*vec3(40.,77.,53.));vec3 out_=vec3(0.);if(b.y>=0.&&b.z>0.)out_=normalize(k.xyz+.001)*.045*(1.-exp(-(t-b.y)*2.2));if(p.w<.02&&r!=${plan.findIndex((r) => r[0] === "donor")})e*=squeeze(p.xyz);gl_Position=see(p.xyz+q.xyz*e+out_);
+float o=mix(a.z,a.w,p.w),l=clamp((o-.12)/.85,0.,1.);l=l*l*l*l*l;float thin=clamp((1.-b.z)*2.,0.,1.);c=vec4(mix(mix(vec3(.24,.006,.07),vec3(1.,.19,.12),l),mix(vec3(.42,.2,.24),vec3(.98,.58,.5),l),thin),1.);
+float age=t-b.x,gone=b.y<0.?0.:clamp((t-b.y)/1.6,0.,1.);
+if(b.x>=0.)c.rgb=mix(vec3(1.,.86,.5),c.rgb,smoothstep(1.,7.,age));if(b.y>=0.)c=vec4(mix(c.rgb*1.5+vec3(.1),vec3(.4,.05,.09),gone),1.-gone);
+big=px*size*mix(1.,.72,thin)*(.8+.45*fract(k.w*7.))/gl_Position.w*(b.y>=0.?1.25+.3*gone:1.);if(b.x>=0.)big*=1.+1.2*exp(-age*.6);
+c*=fade;bool blood=b.z>0.;
+if(!blood){bool w=b.z>-1.5;c=vec4(w?vec3(.66,.88,.10):vec3(1.,.95,.8),1.);if(b.y>=0.)c.rgb*=1.-gone;c.a=1.-gone;big=px*size*(w?.62:.6)/gl_Position.w;}
+if((blood?on.x:b.z>-1.5?on.y:on.z)<.5)gl_Position=vec4(9.,9.,9.,1.);
+gl_PointSize=max(big,2.);ring=smoothstep(7.,16.,big);if(a.x<-.5||(b.y>=0.&&gone>=1.))gl_Position=vec4(9.,9.,9.,1.);}`,
+    `in vec4 c;in float big;flat in float ring;out vec4 o;void main(){float d=length(gl_PointCoord-.5)*2.;float a=smoothstep(1.,1.-3./max(big,3.),d)*c.a;
+float dent=mix(1.,.55+.75*smoothstep(.1,.62,d)-.35*smoothstep(.75,1.,d),ring);o=vec4(c.rgb*dent*a,a*.92);}`),
+  flesh: make(VIEW + `uniform float t,px,dim;uniform vec3 hue[8];layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec3 k;layout(location=3)in vec3 e;out vec4 c;out vec3 m;flat out float angle;
+void main(){vec3 v=spun(n);float front=smoothstep(-.35,.5,v.z);int i=int(k.x+.5);c=vec4(hue[i],(.18+.82*front)*dim*(i==0?1.:i==1||i==6?.26:.42));float s=1.;m=vec3(0.);
+if(e.y>=0.){float g=clamp((t-e.y)/1.2,0.,1.);m.x=1.;c.rgb=mix(vec3(1.,.9,.7),vec3(.75,.05,.08),g);c.a=(.25+.75*front)*mix(1.6,.55,g);s=1.+.5*(1.-g);}
+else if(e.x>=0.){float g=clamp((t-e.x)/6.,0.,1.);c.rgb=mix(vec3(.55,1.,.62),c.rgb,g);c.a*=mix(2.2,1.,g);s=smoothstep(0.,.9,t-e.x);}
+if(e.z>=0.){m.x=0.;m.y=1.;c=vec4(.62,.62,.68,.3+.6*front);}
+gl_Position=see(p);m.z=px*k.z*s*(.94+.08*sin(t*1.3+k.y*40.))/gl_Position.w;gl_PointSize=max(m.z,1.5);angle=k.y*6.2832;}`,
+    `in vec4 c;in vec3 m;flat in float angle;out vec4 o;void main(){vec2 p=(gl_PointCoord-.5)*2.;float a=atan(p.y,p.x)+angle;float d=length(p)*(1.+.07*cos(a*6.)+.05*sin(a*3.+angle));float w=2.5/max(m.z,2.5);
+float skin=smoothstep(1.,1.-w,d)*smoothstep(.62-w,.88,d),body=smoothstep(1.,1.-w,d),core=smoothstep(.3+w,.3-w,length(p-vec2(cos(angle),sin(angle))*.18));
+float lit=m.x>.5?skin*1.1:skin*.75+body*.09+core*.5;if(m.y>.5)lit=skin*.6+body*.25;o=vec4(c.rgb*lit*c.a,body*.05);}`),
+  nerves: make(VIEW + `layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec2 k;out vec3 v;out vec2 w;void main(){v=spun(n);w=k;gl_Position=see(p);}`,
+    `in vec3 v;in vec2 w;uniform float t,rush;out vec4 o;void main(){float r=abs(normalize(v).z);float x=fract(w.x*1.6-t*.55+w.y),y=fract(w.x*1.1+t*.4+w.y*1.7);float s=exp(-pow((x-.5)*26.,2.))+exp(-pow((y-.5)*26.,2.));
+o=vec4(vec3(1.,.78,.3)*(.26+.3*r)+vec3(1.,.93,.7)*s*(.55+rush),.12);}`),
+  bits: make(VIEW + `uniform float px;layout(location=0)in vec3 p;layout(location=1)in vec4 c;out vec3 v;void main(){gl_Position=see(p);gl_PointSize=max(2.,px*c.w/gl_Position.w);v=c.rgb;}`,
+    `in vec3 v;out vec4 o;void main(){float d=length(gl_PointCoord-.5)*2.;float a=smoothstep(1.,.7,d);o=vec4(v*(.75+.45*(1.-d))*a,a*.95);}`),
+  back: make(QUAD, `in vec2 q;out vec4 o;uniform vec2 shift;uniform float wide;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+void main(){vec2 p=(q*2.-1.-shift)*vec2(wide,1.);float d=length(p*vec2(1.25,.7));o=vec4(vec3(.014,.014,.036)+vec3(.018,.034,.095)*exp(-d*d*2.2)+(h(gl_FragCoord.xy)-.5)/255.,1.);}`),
+  blur: make(QUAD, `in vec2 q;out vec4 o;uniform sampler2D from;uniform vec2 step;uniform float cut;void main(){vec3 s=vec3(0.);float w=0.;for(int i=-6;i<=6;i++){float g=exp(-float(i*i)*.07);s+=max(texture(from,q+step*float(i)).rgb-cut,0.)*g;w+=g;}o=vec4(s/w,1.);}`),
+  last: make(QUAD, `in vec2 q;out vec4 o;uniform sampler2D from,glow;void main(){vec3 c=texture(from,q).rgb+texture(glow,q).rgb*1.35;o=vec4(1.-exp(-c*1.25),1.);}`),
+});
+let P;
+
+// ==== Meshes ====
+function mesh(data, index, sizes) {
+  const vao = gl.createVertexArray(), stride = sizes.reduce((a, b) => a + b) * 4; gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(index), gl.STATIC_DRAW);
+  let at = 0; sizes.forEach((n, i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, stride, at); at += n * 4; });
+  gl.bindVertexArray(null); return { vao, count: index.length };
+}
+function tubes() {
+  const p = [], index = [], start = { asc: 0, cor: 0, la: 0 };
+  // How far each artery is from the heart, so that the pulse can run along it.
+  for (const [, , ...names] of plan) { let far = 0; for (const n of names) { const one = pieces[n]; start[n] ??= far; far = start[n] + one.line.reduce((s, q, i, l) => i ? s + Math.hypot(q[0] - l[i - 1][0], q[1] - l[i - 1][1], q[2] - l[i - 1][2]) : 0, 0); } }
+  for (const one of Object.values(pieces)) if (!one.bed) tube(p, index, one.line, () => one.r, start[one.name] ?? 0, (far) => [far, one.kind, one.r]);
+  return mesh(p, index, [3, 3, 3]);
+}
+/** Wraps a tube around a line. extra: what else each point of the mesh should know. */
+function tube(p, index, l, wide, far, extra, SIDES = 8) {
+  const each = 6 + extra(0).length, base = p.length / each; let u;
+  l.forEach((q, i) => {
+    const a = l[Math.max(0, i - 1)], b = l[Math.min(l.length - 1, i + 1)]; let d = [0, 1, 2].map((j) => b[j] - a[j]); const n = Math.hypot(...d) || 1; d = d.map((v) => v / n);
+    if (!u) u = Math.hypot(d[0], d[1]) < .1 ? [0, d[2], -d[1]] : [d[1], -d[0], 0];
+    else { const dot = u[0] * d[0] + u[1] * d[1] + u[2] * d[2]; u = u.map((v, j) => v - dot * d[j]); far += Math.hypot(...[0, 1, 2].map((j) => q[j] - l[i - 1][j])); }
+    const m = Math.hypot(...u) || 1; u = u.map((v) => v / m);
+    const w = [d[1] * u[2] - d[2] * u[1], d[2] * u[0] - d[0] * u[2], d[0] * u[1] - d[1] * u[0]], r = wide(i / (l.length - 1));
+    for (let s = 0; s < SIDES; s++) { const g = s / SIDES * 6.2832, m = [0, 1, 2].map((j) => u[j] * Math.cos(g) + w[j] * Math.sin(g)); p.push(q[0] + m[0] * r, q[1] + m[1] * r, q[2] + m[2] * r, ...m, ...extra(far)); }
+    if (i) for (let s = 0; s < SIDES; s++) { const a = base + (i - 1) * SIDES + s, b = base + (i - 1) * SIDES + (s + 1) % SIDES; index.push(a, b, a + SIDES, b, b + SIDES, a + SIDES); }
+  });
+}
+/** The nerve net: the main nerves, finer ones around the ribs, and thin branches that grow towards the skin. */
+function nerve_net() {
+  const p = [], index = []; let seed = 7; const chance = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const add = (line, r0, r1, far) => { const k = chance(); tube(p, index, line, (t) => mix(r0, r1, t), far, (f) => [f, k], 5); };
+  const both = (line, r0, r1, far = 0) => { add(line, r0, r1, far); add(line.map((q) => [-q[0], q[1], q[2]]), r0, r1, far); };
+  add(curve([STEM, cord(1.45), cord(1.3), cord(1.15), cord(1.02)]), .0062, .0042, 0);
+  const grow = (from, way, steps, r) => {
+    let q = from.slice(0, 3), d = way; const line = [q];
+    for (let i = 0; i < steps; i++) { d = d.map((v) => v + (chance() - .5) * .9); d[1] -= .12; const n = Math.hypot(...d); d = d.map((v) => v / n); const to = q.map((v, j) => v + d[j] * .014); if (depth(...to) > -.006) break; q = to; line.push(q); if (r > .0008 && i > 1 && chance() < .3) grow(q, d.map((v) => v + (chance() - .5) * 1.8), steps - i, r * .6); }
+    if (line.length > 2) both(line, r, r * .35, chance());
+  };
+  for (const k of ["lungs", "heart", "gut", "kidneys", "arms", "legs"]) {
+    const l = NERVES[k], limb = k === "arms" || k === "legs"; both(l, limb ? .0036 : .0021, limb ? .0014 : .0011);
+    l.forEach((q, i) => { if (i % (limb ? 4 : 6) === 2 && (limb ? Math.abs(q[0]) > .05 : i > l.length * .6)) for (let j = 0; j < 2; j++) { const g = chance() * 6.28; grow(q, [Math.cos(g), -.5, Math.sin(g)], 9, .0014); } });
+  }
+  for (let i = 0; i < 7; i++) { const y = 1.36 - i * .043, wide = .125 - i * .003; both(curve([cord(y), [.05, y + .006, -.082], [wide * .85, y - .012, -.06], [wide, y - .035, .0], [wide * .75, y - .055, .062], [.035, y - .06, .085 - i * .002]]), .0015, .0007); }
+  both(curve([cord(1.06), [.05, 1.0, -.03], [.085, .9, .03], [.09, .75, .045], [.095, .58, .045]]), .0022, .0009);
+  for (let i = 0; i < 9; i++) { const g = -.9 + i * .5; both(curve([[.012, 1.625, -.015], [.03, 1.65 + .02 * Math.sin(i), .01], [.05, 1.68 + .03 * Math.sin(g), .05 * Math.cos(g)], [.058, 1.7 + .04 * Math.sin(g), .07 * Math.cos(g)]]), .0014, .0006); }
+  return mesh(p, index, [3, 3, 2]);
+}
+const KINDS = ["skin", "brain", "lungs", "heart", "arms", "legs", "gut", "kidneys"];
+/** Lays body cells over the skin and the organs, evenly, so that no two are too close. */
+function cover(body, inner) {
+  const pos = [], look = [], near = new Map(), key = (k, x, y, z) => `${k},${x},${y},${z}`;
+  const lay = (m, tries, apart, kind_of) => {
+    const count = m.i.length / 3, sums = new Float32Array(count), P = m.p; let sum = 0;
+    for (let i = 0; i < count; i++) { const [a, b, c] = [0, 1, 2].map((j) => m.i[i * 3 + j] * 7), u = [0, 1, 2].map((j) => P[b + j] - P[a + j]), v = [0, 1, 2].map((j) => P[c + j] - P[a + j]); sums[i] = sum += kind_of(P[a + 6]) < 0 ? 0 : Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]); }
+    for (let n = 0; n < tries; n++) {
+      const want = Math.random() * sum; let lo = 0, hi = count - 1; while (lo < hi) { const mid = lo + hi >> 1; if (sums[mid] < want) lo = mid + 1; else hi = mid; }
+      const a = m.i[lo * 3] * 7, kind = kind_of(P[a + 6]), x = P[a], y = P[a + 1], z = P[a + 2]; if (kind < 0) continue;
+      const gx = Math.floor(x / apart), gy = Math.floor(y / apart), gz = Math.floor(z / apart); let free = true;
+      for (let i = -1; i < 2 && free; i++) for (let j = -1; j < 2 && free; j++) for (let k = -1; k < 2 && free; k++) for (const o of near.get(key(kind, gx + i, gy + j, gz + k)) ?? []) if (Math.hypot(pos[o] - x, pos[o + 1] - y, pos[o + 2] - z) < apart) { free = false; break; }
+      if (!free) continue;
+      const cell = key(kind, gx, gy, gz); if (!near.has(cell)) near.set(cell, []); near.get(cell).push(pos.length); pos.push(x, y, z, kind, 0); look.push(x, y, z, P[a + 3], P[a + 4], P[a + 5], kind, Math.random(), apart * 1.28);
+    }
+  };
+  lay(body, 60000, .0135, () => 0); lay(inner, 50000, .0115, (part) => KINDS.indexOf(NAMES[part]));
+  return { flesh: new Float32Array(pos), look: new Float32Array(look), count: pos.length / 5 };
+}
+let shapes = null;
+function build() {
+  const body = { p: [], i: [] }, inner = { p: [], i: [] };
+  skin(BODY, true, .0095, body, 0);
+  for (const part of PARTS) {
+    const list = part.k.concat(part.also ?? []); list.cut = part.cut;
+    if (part.folds) list.shape = (x, y, z) => .0021 * Math.sin(150 * x + 5 * Math.sin(70 * z + 2)) * Math.sin(140 * y + 4 * Math.sin(80 * x + 60 * z)) + .0018 * Math.sin(170 * z + 5 * Math.sin(75 * y));
+    if (part.beads) list.shape = (x, y, z) => .0022 * Math.sin(190 * (x + y));
+    skin(list, !part.one, part.h, inner, NAMES.indexOf(part.of));
+  }
+  shapes = { body: mesh(body.p, body.i, [3, 3, 1]), inner: mesh(inner.p, inner.i, [3, 3, 1]), tubes: tubes(), nerves: nerve_net() };
+  const c = cover(body, inner); shapes.flesh = c; shapes.fleshVao = gl.createVertexArray(); gl.bindVertexArray(shapes.fleshVao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, c.look, gl.STATIC_DRAW); for (let i = 0; i < 3; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 36, i * 12); }
+  shapes.fates = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, shapes.fates); gl.bufferData(gl.ARRAY_BUFFER, c.count * 12, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 3, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
+  shapes.path = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, shapes.path);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, N, plan.length * 2, 0, gl.RGBA, gl.FLOAT, table);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+}
+
+// ==== The actors, seen from the page ====
+// at: where lines and labels point to. mid: the point an organ swells around.
+const ORGANS = {
+  brain: { name: "Brain", at: [.02, 1.7, .02], mid: [0, 1.69, 0], tint: [.98, .56, .62], a: .8, does: "Listens to the organs and sets the pace of the heart and the lungs." },
+  lungs: { name: "Lungs", at: [.085, 1.3, 0], mid: [0, 1.37, -.02], tint: [.42, .72, .95], a: .62, does: "Fill every passing blood cell from the air they hold." },
+  heart: { name: "Heart muscle", short: "Heart", at: [.03, 1.235, .05], mid: [.012, 1.25, .035], tint: [1, .27, .24], a: 1.25, does: "Pushes all the blood with every beat, and needs oxygen itself." },
+  arms: { name: "Arm muscles", at: [.24, 1.25, 0], mid: [0, 1.2, 0], tint: [.85, .33, .4], a: .5, does: "Use oxygen to move. They ask the brain for more when they run low." },
+  kidneys: { name: "Kidneys", at: [.06, 1.075, -.05], mid: [0, 1.075, -.05], tint: [.85, .4, .62], a: .95, does: "Clean the blood. When it carries too little oxygen, they ask the bone marrow for more cells, with a hormone called EPO." },
+  gut: { name: "Gut and liver", at: [.05, .985, .04], mid: [0, 1.04, .03], tint: [.88, .5, .34], a: .62, does: "Digest food and take worn-out blood cells out of the blood." },
+  bladder: { name: "Bladder", at: [0, .9, .05], mid: [0, .885, .034], tint: [1, .88, .3], a: .95, does: "Collects what the kidneys take out of the blood, until you empty it." },
+  legs: { name: "Leg muscles", at: [.105, .7, .02], mid: [0, .6, 0], tint: [.85, .33, .4], a: .5, does: "The biggest muscles. When you run, they use most of the oxygen." },
+  marrow: { name: "Bone marrow", row: "Blood", at: [.11, .955, -.01], mid: [0, .95, 0], tint: [1, .83, .55], a: .42, does: "The supervisor of the blood cells. It replaces every cell that wears out." },
+};
+const ORDER = ["brain", "lungs", "heart", "arms", "kidneys", "gut", "marrow", "legs"];
+const SPOTS = {   // where each artery can be narrowed
+  heart: [.02, 1.258, .053], brain: [.033, 1.5, .005], arms: [.1, 1.41, -.004], kidneys: [.03, 1.078, -.043], gut: [.0135, 1.023, .004], legs: [.05, .918, -.002] };
+let u = null;                 // the running body: workers, cells, clock
+const state = { mode: "rest", since: 0, forced: -99, held: false, level: Object.fromEntries(ORDER.map((k) => [k, .98])), made: 0, goal: 66, rate: 66, asked: {}, blood: 1, wound: null, drip: null, narrow: { organ: "heart", open: 1 }, stopped: {}, machines: {}, waste: 0, bladder: .15, bp: null };
+let who = "healthy";
+let picked = null, seen = null, follow = false;
+const wall = () => performance.timeOrigin + performance.now(), clock = () => u ? u.pace.at + (wall() - u.pace.wall) / 1000 * u.pace.rate : 0;
+function run_at(rate) { u.pace = { at: clock(), wall: wall(), rate }; u.workers.forEach((w) => w.postMessage({ pace: u.pace })); }
+/** How far the heart has pushed the blood by now. The actors use the same sum. */
+const EDGE = .55;
+function beat_at(t) { let b = u.beats[0]; for (const one of u.beats) if (one.at <= t) b = one; return b; }
+function flow(t) { const b = beat_at(t); if (!b) return 0; const k = clamp((t - b.at) / b.period); return b.flow + b.push * (EDGE * k + (1 - EDGE) * (1 - (1 - k) ** 3)); }
+const mail = (...list) => { const by = {}; for (const [to, msg] of list) (by[where(to)] ??= []).push([to, msg]); for (const w in by) u.workers[w].postMessage({ mail: by[w] }); };
+const where = (name) => u.solo ? 0 : typeof name === "number" ? 1 + (name - 1) % u.lanes : name.startsWith("vessels-") ? Number(name.slice(8)) : 0;
+
+// Some viewers block workers made from a page's own text. Then the page tries another way, and at last runs the actors itself.
+const ways = ["blob", "data", "page"];
+function hire() {
+  const text = $("actors").textContent;
+  if (ways[0] === "blob") return new Worker(URL.createObjectURL(new Blob([text], { type: "text/javascript" })));
+  if (ways[0] === "data") return new Worker("data:text/javascript;charset=utf-8," + encodeURIComponent(text));
+  const script = document.createElement("script");
+  script.textContent = `window.actorsHere = (postMessage) => { let onmessage, setInterval = (f, ms) => { every = window.setInterval(f, ms); }, every; const setTimeout = window.setTimeout.bind(window), clearTimeout = window.clearTimeout.bind(window);\n${text}\nreturn { hear: (data) => onmessage({ data }), stop: () => { clearInterval(every); procs.clear(); ready.length = timers.length = 0; life.fill(0); } }; };`;
+  document.body.append(script); script.remove();
+  let gone = false; const here = window.actorsHere((data) => queueMicrotask(() => gone || w.onmessage({ data })));
+  const w = { postMessage: (data) => setTimeout(() => gone || here.hear(data)), terminate: () => { gone = true; here.stop(); } };
+  return w;
+}
+const EXTRA = 1800;           // seats for bits of waste and sugar, after the blood cells
+const ROW = 7;                // what the graphics chip needs of a cell: route, start, oxygen before and after, born, died, how much it can carry
+function start(cells) {
+  if (u) { u.workers.forEach((w) => w.terminate()); gl.deleteVertexArray(u.vao); u.buffers.forEach((b) => gl.deleteBuffer(b)); }
+  const solo = ways[0] === "page", lanes = solo ? 1 : clamp(Math.ceil(cells / 3000), 1, Math.max(1, Math.min(4, cores - 2)));
+  const drift = new Float32Array((cells + EXTRA) * 4);
+  for (let i = 0; i < cells + EXTRA; i++) { let x, y, z; do { x = Math.random() * 2 - 1; y = Math.random() * 2 - 1; z = Math.random() * 2 - 1; } while (x * x + y * y + z * z > 1); drift.set([x, y, z, Math.random()], i * 4); }
+  const vao = gl.createVertexArray(), buffers = [gl.createBuffer(), gl.createBuffer()], now = u = { cells, solo, lanes, workers: [], status: [], meals: [], rows: new Float32Array((cells + EXTRA) * ROW), drift, dirty: true, pending: [], beats: [], fates: new Float32Array(shapes.flesh.count * 3).fill(-1), healed: true, pace: { at: 0, wall: wall(), rate: $("slow").checked ? .2 : 1 }, vao, buffers };
+  now.rows.fill(-1);
+  gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, buffers[0]); gl.bufferData(gl.ARRAY_BUFFER, now.rows, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 28, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, 16);
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffers[1]); gl.bufferData(gl.ARRAY_BUFFER, drift, gl.STATIC_DRAW); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
+  Object.assign(state, { mode: "rest", since: 0, forced: -99, held: false, made: 0, goal: 66, rate: 66, asked: {}, blood: 1, wound: null, drip: null, enough: undefined, stopped: {}, machines: {}, waste: 0, bladder: .15, bp: null, meal: undefined, drink: undefined, sweat: undefined, stool: undefined, emptied: undefined, faint: false, help: undefined, treated: undefined, vent: false, narrow: { organ: $("which").value, open: 1 }, level: Object.fromEntries(ORDER.map((k) => [k, .98])) }); $("open").value = 100; aim(false); show_narrow(); stops(); tale = ""; packets.length = signals.length = 0; state.iron = state.signal = state.sore = state.felt = state.pulled = undefined; $("log").textContent = ""; pick(null); press("rest");
+  const retry = () => { if (u !== now || now.ran || ways.length < 2) return false; ways.shift(); start(cells); return true; };
+  state.blood = 1 - (PROFILES[who].body?.missing ?? 0);
+  for (let me = 0; me < (solo ? 1 : lanes + 1); me++) {
+    let w; try { w = hire(); } catch (error) { if (retry()) return; throw error; }
+    w.onerror = (e) => { if (!retry() && u === now) $("facts").textContent = "The actors could not start: " + (e.message || "this browser blocked the worker."); };
+    w.onmessage = ({ data }) => { if (u === now) hear(me, data); };
+    now.workers.push(w);
+    w.postMessage({ open: { me, lanes, solo, pace: now.pace, routes, cells, turnover: .1155 / loop, flesh: me ? null : shapes.flesh.flesh, body: PROFILES[who].body } });
+  }
+  if (PROFILES[who].narrow) { [$("which").value, $("open").value] = PROFILES[who].narrow; set_narrow(); }
+}
+/** Puts a new stretch of a cell's journey in place once the blood has got there. */
+function settle() { const p = u.pending, reached = flow(clock()); let kept = 0; for (const one of p) if (one[2] <= reached) row(one, 0); else p[kept++] = one; p.length = kept; }
+function hear(me, data) {
+  u.ran = true;
+  if (data.post) for (const to in data.post) u.workers[to]?.postMessage({ mail: data.post[to] });
+  if (data.status) { u.status[me] = data.status; if (data.seen) { seen = data.seen; card(); } }
+  if (data.rows?.length) {
+    const r = data.rows, reached = flow(clock()); settle();
+    for (let i = 0; i < r.length; i += 8) if (r[i + 2] > reached && u.rows[(r[i] - 1) * ROW] >= 0) u.pending.push(r.slice(i, i + 8)); else row(r, i);
+  }
+  for (const e of data.out ?? []) event(e);
+}
+function row(r, i) { u.rows.set(r.subarray(i + 1, i + 8), (r[i] - 1) * ROW); u.dirty = true; }
+const LINES = {
+  need_oxygen: (e) => `${ORGANS[e.from].name}: <b>need_oxygen</b>. Only ${Math.round(e.level * 100)}% left`,
+  epo: () => "Kidneys to marrow: <b>epo</b>. Please make more blood cells",
+  silence: () => "Brain: too weak to give the lungs orders",
+  breathe: () => "Brain to lungs: <b>breathe</b>",
+  faster: (e) => `Brain to heart: <b>faster</b>, ${e.rate} beats a minute`,
+  slower: (e) => `Brain to heart: <b>slower</b>, ${e.rate} beats a minute${e.holding ? ", to save oxygen" : ""}`,
+  pressure_low: () => "Arteries to brain: <b>pressure_low</b>. The blood pressure is falling",
+  bladder_full: () => "Bladder to brain: <b>bladder_full</b>",
+  busy: () => "Intestine to gut: <b>busy</b>. Food goes into the blood",
+  breathe_now: () => "Brain to lungs: <b>breathe_now</b>",
+  holding: (e) => e.on ? "Lungs to brain: no fresh air is coming in" : "Lungs to brain: breathing again",
+  DOWN: (e) => `Cell ${num.format(e.id)} crashed, worn out after ${e.laps} rounds. Bone marrow got <b>DOWN</b>`,
+};
+const PLAIN = { bladder_full: "full", busy: "digesting", epo: "make more cells", silence: "no orders", breathe: "breathe", need_oxygen: "needs oxygen", faster: "beat faster", slower: "slow down", breathe_now: "breathe!", holding: "breath", pain: "pain", pressure_low: "low pressure", DOWN: "worn-out cell" };
+const said = {};
+function note(html, crash) { const li = document.createElement("li"); li.innerHTML = html; if (crash) li.className = "crash"; $("log").prepend(li); while ($("log").children.length > 5) $("log").lastChild.remove(); }
+function event(e) {
+  if (e.is === "beat") { u.beats.push(e); if (u.beats.length > 5) u.beats.shift(); state.rate = e.rate; return; }
+  if (e.is === "organ") { if (!state.stopped[e.name]) state.level[e.name] = e.oxygen; if (e.name === "lungs") state.vent = e.machine; return; }
+  if (e.is === "crash") {
+    const why = e.reason === "no oxygen"; state.stopped[e.name] = { when: clock(), why }; state.level[e.name] = 0; state.help = undefined; delete state.machines[e.name];
+    if (e.name === "heart") state.rate = 0;
+    note(`${ORGANS[e.name].name} crashed: <b>${e.reason}</b>. The doctor got <b>DOWN</b>`, true); if ($("halt").hidden) toggle($("halt")); stops(); return;
+  }
+  if (e.is === "doctor") { state.help = { when: clock(), names: e.names }; note("You called the <b>doctor</b>"); return; }
+  if (e.is === "treated") {
+    if (e.how !== "none") delete state.stopped[e.name]; if (e.how === "machine") state.machines[e.name] = true;
+    state.treated = { ...e, when: clock() }; state.pulled = { organ: e.name, when: clock() };
+    note({ shock: "Doctor: <b>shock</b>. The heart started again", machine: `Doctor: a machine does the work of the ${e.name}`, none: "Doctor: nothing can replace the brain" }[e.how]); stops(); return;
+  }
+  if (e.is === "faint") { state.faint = e.on; note(e.on ? "Brain: too little oxygen. The person <b>faints</b>" : "Brain: awake again", e.on); return; }
+  if (e.is === "blood") { state.waste = e.level; state.bp = e; return; }
+  if (e.is === "bladder") { state.bladder = e.fill; if (e.emptied) { state.emptied = clock(); note("Bladder: empty again"); } return; }
+  if (e.is === "meal") { state.meal = e.at; u.meals.push({ at: e.at }); note("Stomach: a <b>meal</b> is coming down"); return; }
+  if (e.is === "drink") { state.drink = e.at; u.meals.push({ at: e.at, water: true }); note("Stomach: <b>water</b> is coming down"); return; }
+  if (e.is === "stool") { state.stool = clock(); note("Large intestine: the leftovers leave the body"); return; }
+  if (e.is === "breath") { state.breath = e; return; }
+  if (e.is === "held") {
+    state.held = e.on; if (e.quiet) note("Lungs: no orders from the brain, so breathing <b>stops</b>", true);
+    if (e.forced) { state.forced = clock(); state.mode = "rest"; state.since = clock(); press("rest"); }
+    return;
+  }
+  if (e.is === "marrow") { state.made = e.made; state.missing = e.missing; return; }
+  if (e.is === "flesh") { const i = e.id * 3, f = u.fates; if (e.now === "gone") { f[i] = -1; f[i + 1] = clock(); } else if (e.now === "born") { f[i] = clock(); f[i + 1] = -1; } else f[i + 2] = clock(); u.healed = true; return; }
+  if (e.is === "wound") { const w = state.wound; if (!w || e.name === w.name || e.phase === "bleeding") state.wound = { ...e, when: w && e.name === w.name && e.phase === w.phase ? w.when : clock() }; return; }
+  if (e.is === "signal") {
+    const t = clock(), w = e.way; if (e.leg !== "pulled") state.signal = { leg: e.leg, when: t, limb: w?.limb ?? (state.signal?.limb), head: w?.head };
+    if (e.leg === "in") { signals.push({ pts: w.inward, at: t, lasts: w.toSpine, text: "pain" }); note(`${w.place} to ${w.head ? "brain" : "spine"}: <b>pain</b>`, true); }
+    if (e.leg === "up") signals.push({ pts: w.upward, at: t, lasts: w.toBrain, text: "pain" });
+    if (e.leg === "back") { signals.push({ pts: [...w.inward].reverse(), at: t, lasts: w.toSpine * .8, text: "pull away", cool: true }); note("Spine to muscles: <b>pull_back</b>"); }
+    if (e.leg === "pulled") state.pulled = { organ: e.organ, when: t };
+    if (e.leg === "felt") { state.felt = t; note("Brain: <b>pain</b> felt", true); }
+    return;
+  }
+  if (e.is === "drip") { state.drip = { on: e.on, full: e.full, when: clock() }; note(e.on ? "Marrow: <b>transfusion</b>. Donor cells are coming in" : e.full ? "Marrow: no blood is missing" : `Marrow: ${num.format(e.given)} donor cells came in`); return; }
+  if (e.is !== "mail") return;
+  const key = e.tag + e.from, t = performance.now();
+  if (e.tag === "need_oxygen") state.asked[e.from] = clock();
+  if (e.tag === "faster" || e.tag === "slower") state.goal = e.rate;
+  const wait = { pressure_low: 12000, epo: 15000, need_oxygen: 9000, DOWN: 7000, faster: 2500, slower: 6000 }[e.tag] ?? 0;
+  if (t - (said[key] ?? -1e9) > wait) { said[key] = t; note(LINES[e.tag](e), e.tag === "DOWN" || e.tag === "pain"); }
+  if (ORGANS[e.from] || e.from === "arteries") if (t - (said["w" + key] ?? -1e9) > (e.tag === "DOWN" ? 5000 : 2600) && packets.length < 7) { said["w" + key] = t; packets.push({ from: e.from, to: e.to, text: e.tag, at: clock(), lasts: 1.6, hot: e.tag === "DOWN" || e.tag === "pain" }); }
+}
+
+// ==== Buttons ====
+function press(mode) { document.querySelectorAll("#modes button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode))); }
+function set_mode(mode) {
+  if (!u) return;
+  state.mode = mode; state.since = clock(); state.asked = {}; state.forced = -99; press(mode);
+  mail(["legs", { tag: "work", hard: mode === "run" }], ["arms", { tag: "work", hard: mode === "run" }], ["lungs", { tag: mode === "hold" ? "hold" : "breathe" }]);
+  story();
+}
+$("modes").onclick = (e) => { const b = e.target.closest("button"); if (b) set_mode(b.dataset.mode); };
+$("how").onclick = () => { $("info").showModal(); $("info").scrollTop = 0; };
+$("shut").onclick = () => $("info").close();
+$("info").onclick = (e) => { if (e.target === $("info")) $("info").close(); };
+$("many").onchange = () => start(Number($("many").value));
+$("slow").onchange = () => u && run_at($("slow").checked ? .2 : 1);
+
+const toggle = (panel) => { const open = panel.hidden; for (const [b, p] of [[$("gear"), $("set")], [$("narrow"), $("pipe")], [$("stop"), $("halt")], [$("eat"), $("meal")]]) { p.hidden = p !== panel || !open; b.setAttribute("aria-expanded", String(!p.hidden)); } };
+$("gear").onclick = () => toggle($("set"));
+$("narrow").onclick = () => toggle($("pipe"));
+$("stop").onclick = () => toggle($("halt"));
+$("eat").onclick = () => toggle($("meal"));
+document.querySelectorAll("[data-do]").forEach((b) => { b.onclick = () => {
+  if (!u?.beats.length) return; const what = b.dataset.do;
+  if (what === "eat" || what === "drink") { layer("food", true); layer("gut", true); mail(["bowel", { tag: what }]); }
+  if (what === "sweat") { state.sweat = clock(); note("You sweat. The blood loses <b>water</b>"); mail(["arteries", { tag: "sweat" }]); }
+  if (what === "see-food" || what === "see-waste") {   // clear the stage, and zoom in on what matters
+    const food = what === "see-food", keep = food ? ["skin", "gut", "food"] : ["skin", "kidneys", "waste"];
+    for (const k of Object.keys(layers)) layer(k, keep.includes(k));
+    pick(food ? "gut" : "kidneys"); follow = true; cam.want = 1; card();
+    if (food && !u.meals.some((m) => !m.water && clock() - m.at < 30)) mail(["bowel", { tag: "eat" }]);
+    return;
+  }
+  if (what === "empty") mail(["bladder", { tag: "empty" }]);
+}; });
+document.querySelectorAll("[data-stop]").forEach((b) => { b.onclick = () => { if (u?.beats.length) { layer(LAYER[b.dataset.stop] ?? b.dataset.stop, true); mail([b.dataset.stop, { tag: "stop" }]); } }; });
+$("doctor").onclick = () => mail(["doctor", { tag: "help" }]);
+/** Which organs can still be stopped, and whether the doctor has something to do. */
+function stops() {
+  const down = Object.keys(state.stopped);
+  document.querySelectorAll("[data-stop]").forEach((b) => { b.disabled = Boolean(state.stopped[b.dataset.stop] || state.machines[b.dataset.stop]); b.textContent = `${ORGANS[b.dataset.stop].short ?? ORGANS[b.dataset.stop].name}${state.stopped[b.dataset.stop] ? ": stopped" : state.machines[b.dataset.stop] ? ": by machine" : ""}`; });
+  $("doctor").disabled = !down.length; $("stop").classList.toggle("lit", down.length > 0);
+}
+/** The slider: how wide the artery still is, compared with a healthy one. */
+function show_narrow() { const v = Number($("open").value); $("open-is").textContent = v === 100 ? "fully open" : `${v}% of its normal width`; $("open").setAttribute("aria-valuetext", $("open-is").textContent); $("narrow").classList.toggle("lit", v < 100); }
+function set_narrow() { layer("blood", true); state.narrow = { organ: $("which").value, open: Number($("open").value) / 100 }; show_narrow(); if (u) mail(["arteries", { tag: "narrow", organ: state.narrow.organ, open: state.narrow.open }]); }
+$("open").oninput = $("which").onchange = set_narrow;
+$("reopen").onclick = () => { $("open").value = 100; set_narrow(); };
+$("again").onclick = () => { cam.want = 1; cam.yaw = -.32; cam.pitch = .06; start(Number($("many").value)); };
+const layers = { waste: true, food: true, skin: true, blood: true, brain: true, heart: true, lungs: true, muscles: true, gut: true, kidneys: true, bones: true, cells: false, nerves: false };
+/** Which layer a part of the body belongs to. */
+const LAYER = { arms: "muscles", legs: "muscles", marrow: "bones", air: "lungs", bladder: "kidneys", ureters: "kidneys" }, shown = (part) => layers[LAYER[part] ?? part];
+function layer(k, on) { layers[k] = on; document.querySelector(`[data-layer=${k}]`).setAttribute("aria-pressed", String(on)); if (k === "blood" && !on && typeof picked === "number") pick(null); if (k === "cells" && !on && is_flesh(picked)) pick(null); }
+$("all").onclick = () => Object.keys(layers).forEach((k) => layer(k, true));
+$("none").onclick = () => Object.keys(layers).forEach((k) => layer(k, false));
+document.querySelectorAll("[data-layer]").forEach((b) => { b.onclick = () => layer(b.dataset.layer, !layers[b.dataset.layer]); });
+let aiming = false;
+/** what: "hurt" to damage cells once, "pain" to cause pain as often as you like, or false. */
+function aim(what) { aiming = what; for (const [id, on, off] of [["hurt", "Now tap the body", "Damage cells"], ["pain", "Stop the pain", "Cause pain"]]) { $(id).setAttribute("aria-pressed", String(what === id)); $(id).textContent = what === id ? on : off; } canvas.classList.toggle("aim", Boolean(what)); }
+/** Any skin cell that faces you, for people who use the keyboard. */
+function any_skin() { const f = shapes.flesh; let i; do i = Math.floor(Math.random() * f.count); while (f.flesh[i * 5 + 3] || u.fates[i * 3 + 1] >= 0 || spin([f.look[i * 9 + 3], f.look[i * 9 + 4], f.look[i * 9 + 5]])[2] < .5); return i; }
+$("pain").onclick = (e) => {
+  if (!u?.beats.length) return;
+  if (aiming === "pain") { aim(false); return; }
+  for (const k of ["skin", "brain", "nerves"]) layer(k, true);
+  follow = false; cam.want = 1; pick(null);
+  if (e.detail === 0) poke(any_skin()); else aim("pain");
+};
+/** The way a pain signal takes: from the spot along the nearest nerve to the spine, and up to the brain. */
+function way_of(at) {
+  const [x, y, z] = at, s = x < 0 ? -1 : 1, ax = Math.abs(x), flip = (q) => [q[0] * s, q[1], q[2]], BRAIN = [.012 * s, 1.68, -.005], long = (l) => l.reduce((sum, q, i) => i ? sum + Math.hypot(q[0] - l[i - 1][0], q[1] - l[i - 1][1], q[2] - l[i - 1][2]) : 0, 0), time = (l) => Math.max(.7, long(l) / .36);
+  const climb = (from) => { const l = []; for (let h = from; h < 1.6; h += .04) l.push(cord(h)); return [...l, STEM, BRAIN]; };
+  if (y > 1.5) { const inward = [at, [x * .7, (y + 1.62) / 2, z * .6], [x * .25, 1.63, -.01], BRAIN]; return { place: "Head", head: true, near: "arms", inward, toSpine: time(inward) }; }
+  const limb = y < .88 ? "legs" : ax > (y > 1.3 ? .172 : .195) ? "arms" : null; let inward;
+  if (limb) {
+    const l = NERVES[limb]; let j = 0, best = 9; l.forEach((q, i) => { const d = Math.hypot(q[0] - ax, q[1] - y, q[2] - z); if (d < best) { best = d; j = i; } });
+    inward = [at]; for (let i = j; i >= 0; i--) { inward.push(flip(l[i])); if (l[i][0] < .004) break; }
+  } else {
+    const turn = Math.atan2(ax, -z), wide = Math.hypot(ax, z), end = cord(Math.min(1.46, y + .02)); inward = [];
+    for (let i = 0; i <= 9; i++) { const k = i / 9, g = turn * (1 - k), r = mix(wide * (i ? .94 : 1), -end[2], k); inward.push([Math.sin(g) * r * s, mix(y, end[1], k), -Math.cos(g) * r]); }
+  }
+  const upward = climb(inward.at(-1)[1]);
+  return { place: limb ? (limb === "arms" ? "Arm" : "Leg") : y > 1.16 ? "Chest" : "Belly", limb, near: limb ?? "gut", inward, upward, toSpine: time(inward), toBrain: time(upward) };
+}
+const spot_on = (i) => [0, 1, 2].map((j) => shapes.flesh.look[i * 9 + j]), signals = [];
+/** Hurts one skin cell without breaking it. The cell tells its nerve. */
+function poke(i) { const at = spot_on(i), way = way_of(at); state.sore = { at, when: clock() }; mail(["tissue", { tag: "poke", seat: i, near: way.near, way }]); }
+$("hurt").onclick = (e) => {
+  if (!u?.beats.length) return;
+  if (aiming === "hurt") { aim(false); return; }
+  if (state.blood < .66) { state.enough = clock(); return; }
+  layer("cells", true); layer("blood", true); follow = false; cam.want = 1; pick(null);
+  if (e.detail === 0) damage(any_skin()); else aim("hurt");
+};
+addEventListener("keydown", (e) => { if (e.key === "Escape" && aiming) aim(false); });
+/** Damages the cells around one body cell. The page works out which vessels run there, and each cell decides for itself whether it was hit. */
+function damage(i) {
+  aim(false);
+  const f = shapes.flesh.flesh, n = shapes.flesh.look, at = [0, 1, 2].map((j) => f[i * 5 + j] - n[i * 9 + 3 + j] * .012), far = [], spans = {};
+  for (const r of routes) { if (r.organ === "donor" || r.organ === "marrow") continue; const d = []; for (let j = 0; j < N; j++) { const o = (r.no * 2 * N + j) * 4; d.push(Math.hypot(table[o] - at[0], table[o + 1] - at[1], table[o + 2] - at[2])); } far.push([r, d, Math.min(...d)]); }
+  const reach = Math.max(.05, Math.min(...far.map((x) => x[2])) + .012);
+  for (const [r, d] of far) { const a = d.findIndex((x) => x < reach); let b = N - 1; while (b > a && d[b] >= reach) b--; if (a >= 0) spans[r.no] = [r.long * a / (N - 1), r.long * (b + 1) / (N - 1)]; }
+  let near = "gut", least = 9; for (const k of ["arms", "legs", "gut", "lungs"]) for (const q of NERVES[k]) { const d = Math.hypot(q[0] - Math.abs(at[0]), q[1] - at[1], q[2] - at[2]); if (d < least && (k === "arms" || k === "legs" ? q[0] > .05 : true)) { least = d; near = k; } }
+  mail(["tissue", { tag: "damage", at, spans, near, way: way_of(spot_on(i)), reach: .05, budget: Math.round(u.cells * .1) }]);
+  u.wounds = (u.wounds ?? 0) + 1; pick("wound-" + u.wounds); follow = true; card();
+}
+$("give").onclick = () => { layer("blood", true); if (u?.beats.length) mail(["marrow", { tag: "transfusion" }]); };
+const plain = () => document.body.classList.contains("patient");
+function patient(on) { document.body.classList.toggle("patient", on); numbers(); try { history.replaceState(null, "", on ? "#patient" : location.pathname + location.search); } catch { /* not allowed here */ } }
+$("patient").onchange = (e) => patient(e.target.checked);
+
+/** The people you can choose from. body: what is different in the actors. links: where the facts come from. */
+const PROFILES = {
+  healthy: { name: "Healthy body", line: "Everything works as it should. A good place to start." },
+  iron: { name: "Low on iron (anemia)", line: "The blood cells are small and pale, and carry less oxygen.", body: { missing: .12, carry: .62, marrow: .05 },
+    about: "The body needs iron to make hemoglobin, the red stuff in blood cells that holds oxygen. Without enough iron, the bone marrow makes fewer cells, and they are smaller and paler. The heart beats faster to make up for it.",
+    signs: "Tiredness, pale skin, cold hands and feet, dizziness, getting out of breath. Mild cases may have no signs.", helps: "Often iron pills for some months, and finding out why iron is low. A transfusion is for severe cases.",
+    act: ["Give iron", () => { state.iron = clock(); note("Marrow: <b>iron</b>. New cells are full again"); mail(["marrow", { tag: "iron" }]); }],
+    tales: { rest: ["Low on iron", "The cells are pale and carry less oxygen each. The heart has to send them round faster to bring the organs enough."], run: ["Running with low iron", "The cells can't bring enough oxygen for hard work, although the heart races. This is why people with anemia tire quickly."] },
+    links: [["NHLBI: iron-deficiency anemia", "https://www.nhlbi.nih.gov/health/anemia/iron-deficiency-anemia"], ["MedlinePlus", "https://medlineplus.gov/ency/article/000584.htm"]] },
+  bleed: { name: "After heavy blood loss", line: "Almost a third of the blood cells are gone. A transfusion may be needed.", body: { missing: .3, marrow: .5, volume: .68 },
+    about: "An injury, an operation or bleeding inside the body can take away many blood cells at once. The bone marrow can't replace them fast enough. The heart races to keep the organs supplied.",
+    signs: "Fast heartbeat, low blood pressure, dizziness, weakness, pale and cold skin, confusion. This is an emergency.", helps: "Stopping the bleeding, giving fluids, and often a blood transfusion. Doctors decide by blood tests, the signs and the cause.",
+    act: ["Give donor blood", () => $("give").click()],
+    tales: { rest: ["Too few blood cells", "Almost a third of the cells are missing, so the heart races. The bone marrow would need weeks to replace them. Try Blood transfusion."], until: 1e9 },
+    links: [["StatPearls: acute anemia", "https://www.ncbi.nlm.nih.gov/books/NBK537232/"], ["Cochrane review: when to transfuse", "https://pmc.ncbi.nlm.nih.gov/articles/PMC8691808/"]] },
+  heart: { name: "Narrowed heart artery", line: "The heart muscle itself gets too little blood.", narrow: ["heart", 40],
+    about: "Fatty deposits, called plaque, can narrow the arteries that feed the heart muscle. At rest, the blood may still be enough. When the heart has to work harder, it isn't.",
+    signs: "Chest pain or pressure (angina), shortness of breath, tiredness. Some people notice nothing. Chest pain that doesn't go away is an emergency.", helps: "Not smoking, moving more, and medicine. Some people need a procedure to open the artery or lead blood around it.",
+    act: ["Open the artery", () => $("reopen").click()], links: [["NHLBI: angina", "https://www.nhlbi.nih.gov/health/angina"], ["MedlinePlus: atherosclerosis", "https://medlineplus.gov/atherosclerosis.html"]] },
+  legs: { name: "Narrowed leg arteries", line: "Fine at rest, but walking or running hurts.", narrow: ["legs", 40],
+    about: "Plaque can also narrow the arteries to the legs. Doctors call this peripheral artery disease, or PAD. The leg muscles get enough blood at rest, but too little when they work.",
+    signs: "Pain, cramps or heavy legs when walking or climbing stairs, better after some rest. Many people have other signs or none.", helps: "Walking programs, not smoking, and medicine. Some people need a procedure to open the artery.",
+    act: ["Open the arteries", () => $("reopen").click()], links: [["NHLBI: peripheral artery disease", "https://www.nhlbi.nih.gov/health/peripheral-artery-disease"], ["MedlinePlus", "https://medlineplus.gov/ency/article/000170.htm"]] },
+  lungs: { name: "Weak lungs (COPD)", line: "Less air flows in and out, so the blood fills up less.", body: { best: .9, strong: .55, breaths: 19, rest: 78 },
+    about: "In COPD, the airways are narrowed and many of the tiny air sacs in the lungs are damaged. Less fresh air gets in, so the blood leaves the lungs with less oxygen. Breathing takes more effort.",
+    signs: "Shortness of breath, most of all when moving, a cough that stays, wheezing, tiredness.", helps: "Not smoking is the most important step. Inhaled medicine, exercise programs and sometimes extra oxygen help too. There is no cure so far.",
+    tales: { rest: ["The lungs are weak", "Less fresh air gets in, so blood leaves the lungs not quite full. This body breathes faster and its heart beats faster, even at rest."], run: ["Running with weak lungs", "The heart pumps fast, but the lungs can't fill the blood quickly enough. People run out of breath early."] },
+    links: [["NHLBI: COPD symptoms", "https://www.nhlbi.nih.gov/health/copd/symptoms"], ["MedlinePlus", "https://medlineplus.gov/ency/article/000091.htm"]] },
+  kidneys: { name: "Weak kidneys", line: "Waste stays in the blood, and too few blood cells are made.", body: { missing: .18, kidneys: .35, waste: 800, tight: 1.3, marrow: .1 },
+    about: "Damaged kidneys can't filter the blood well, so waste and extra water stay in the body. They also send too little EPO, so the bone marrow makes too few red cells. High blood pressure is common, both as a cause and as a result.",
+    signs: "Often none for years. Later tiredness, swollen feet, itching, and more or less urine than before. Blood and urine tests can find it early.", helps: "Controlling blood pressure and blood sugar, and medicine. If the kidneys fail, dialysis or a new kidney. EPO can be given as a medicine.",
+    act: ["Start dialysis", () => mail(["kidneys", { tag: "machine" }])],
+    tales: { rest: ["Weak kidneys", "They miss many of the yellow-green bits of waste. Some blood cells are missing too, because the kidneys send too little EPO."] },
+    links: [["NIDDK: chronic kidney disease", "https://www.niddk.nih.gov/health-information/kidney-disease/chronic-kidney-disease-ckd/what-is-chronic-kidney-disease"], ["NIDDK: anemia and the kidneys", "https://www.niddk.nih.gov/health-information/kidney-disease/anemia"]] },
+  athlete: { name: "Trained athlete", line: "A strong heart that needs fewer beats.", body: { rest: 50 },
+    about: "Years of endurance training make the heart bigger and stronger. It pumps more blood with each beat, so it needs fewer beats at rest.",
+    signs: "A resting heartbeat of 40 to 60 is common in trained people. In others, a slow heartbeat can have different reasons, and a doctor should look at it if there are signs like dizziness.", 
+    tales: { rest: ["A strong, slow heart", "Each beat pushes more blood, so about 50 beats a minute are enough."], run: ["Running with a trained heart", "The heart speeds up too, but it needs fewer beats for the same work."] },
+    links: [["Heart changes from endurance training", "https://pmc.ncbi.nlm.nih.gov/articles/PMC4771151/"], ["Sports and the heart", "https://pmc.ncbi.nlm.nih.gov/articles/PMC10861254/"]] },
+};
+$("people").innerHTML = Object.entries(PROFILES).map(([k, p]) => `<button type="button" data-who="${k}"><b>${p.name}</b><span>${p.line}</span></button>`).join("");
+$("profile").onclick = () => $("choose").showModal();
+$("enough").onclick = () => $("choose").close();
+$("choose").onclick = (e) => { const b = e.target.closest("[data-who]"); if (b) { $("choose").close(); become(b.dataset.who); } else if (e.target === $("choose")) $("choose").close(); };
+/** Starts a new body with this profile. */
+function become(k) {
+  who = k; const p = PROFILES[k]; $("profile").innerHTML = `Profile<b>: ${p.name}</b>`;
+  document.querySelectorAll("[data-who]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.who === k)));
+  $("about").hidden = !p.about; document.body.classList.toggle("with-about", Boolean(p.about));
+  if (p.about) {
+    $("about").innerHTML = `<details ${innerWidth > 760 ? "open" : ""}><summary>${p.name}</summary><p>${p.about}</p><p><b>Signs:</b> ${p.signs}</p>${p.helps ? `<p><b>What can help:</b> ${p.helps}</p>` : ""}<p class="more">Read more: ${p.links.map(([name, url]) => `<a href="${url}" target="_blank" rel="noopener">${name}</a>`).join(", ")}</p></details>${p.act ? `<button type="button" id="treat">${p.act[0]}</button>` : ""}`;
+    if (p.act) $("treat").onclick = () => { if (u?.beats.length) p.act[1](); };
+  }
+  cam.want = 1; start(Number($("many").value));
+}
+
+/** Says in plain words what is going on. */
+const TALES = {
+  rest: ["At rest", "Blood leaves the lungs bright red. Every organ takes a little oxygen, and the blood comes back darker."],
+  calm: ["Calming down", "The organs are filling up again. With fewer requests for oxygen coming in, the brain lets the heart slow down."],
+  run1: ["Starting to run", "The leg muscles suddenly use much more oxygen than the blood brings them. Watch their store drop."],
+  run2: ["The muscles ask for more", "The leg muscles run low and ask the brain for more oxygen. The brain tells the heart to beat faster."],
+  run3: ["Running", "The heart beats fast and most of the blood now goes to the leg muscles. It comes back very dark, because they take almost all they can get."],
+  hold1: ["Holding your breath", "No fresh air comes in, but the lungs still hold some oxygen. For now, the blood keeps leaving them bright."],
+  hold2: ["The lungs are running out", "Blood now leaves the lungs less and less full. The brain slows the heart down to save oxygen."],
+  hold3: ["The organs run low", "They ask for more, but there is nothing to send. The brain gets extra blood, so it holds out longest."],
+  gasp: ["The brain made you breathe", "It ran too low on oxygen, so it told the lungs to breathe. The heart speeds up to refill every organ."],
+  enough: ["That is enough damage", "A third of the blood is gone. In real life this is an emergency. Give a blood transfusion first."],
+  aim: ["Pick a spot", "Tap anywhere on the body to damage the cells there."],
+  aimpain: ["Where should it hurt?", "Tap any spot on the body, as often as you like. This causes pain but breaks no cells."],
+  fire: ["The nerves are firing", "Nerve endings in the skin noticed it. Electric signals race along the nerve towards the brain."],
+  reflex: ["The spine reacts first", "It tells the muscles to pull away before the brain even knows. The pain signal travels on, up to the brain."],
+  felt: ["Now the brain feels it", "Only here does the signal turn into pain. The heart beats a little faster for a moment. In real life, all this takes less than a second."],
+  bleed: ["Cells are damaged", "The nerve carries pain to the brain. Vessels are open, so blood leaks out until tiny platelets plug the hole."],
+  mend: ["The wound is healing", "The bleeding has stopped. Living cells at the edge now divide, and the gap closes from the outside in."],
+  healed: ["Healed", "New cells have filled the gap. In real life this takes days or weeks. The lost blood takes even longer to replace."],
+  scar: ["A scar stays", "Most tissue can grow new cells. The brain and the heart muscle hardly can, so the gray spots stay."],
+  low: ["Blood is missing", "Fewer cells carry oxygen, so the heart beats faster to make up for it. The pressure can still be normal, because the vessels squeeze tighter."],
+  iron: ["Iron is helping", "The bone marrow now makes full, red cells, and the pale ones are replaced bit by bit. In real life this takes months. Here it takes about a minute."],
+  drip: ["Blood transfusion", "Blood from a donor flows into an arm vein. It fills up the missing cells much faster than the bone marrow can."],
+  given: ["The donor blood is in", "More cells carry oxygen again, so the heart can slow down."],
+  full: ["No blood is missing", "This body has all the blood it needs, so a transfusion would not help."],
+};
+const HALTS = {
+  "eat swallow": ["Down the gullet", "Muscles push the food down to the stomach. That works even when you lie down."],
+  "eat stomach": ["In the stomach", "Acid and strong muscles turn the food into a soft mash. In real life this takes some hours."],
+  "eat small": ["In the small intestine", "Most of the good parts pass into the blood here. The pale dots are sugar. They go to the liver first, which stores some, and then to all organs."],
+  "eat large": ["In the large intestine", "Only leftovers arrive here. The body takes back water, so they get firm. Their brown color comes from old, broken-down blood cells."],
+  "eat stool": ["The leftovers leave the body", "In real life, a meal needs about one to three days for the whole way. Here it took a minute."],
+  "eat drink": ["Drinking water", "Water rushes through the stomach much faster than food."],
+  "eat sip": ["Water goes into the blood", "There is more liquid in the vessels now. If it is too much, the kidneys let it out into the bladder."],
+  "eat sweat": ["Sweating", "Water leaves the blood through the skin. The kidneys save water now and make less urine."],
+  "eat dry": ["Too little water", "There is less liquid in the vessels. They squeeze tighter and the heart beats faster, so the pressure hardly drops yet. Drink water."],
+  "eat pressure": ["The blood pressure is low", "So much liquid is missing that squeezing the vessels no longer helps. In real life this is an emergency."],
+  "eat waste": ["Waste in the blood", "Each yellow-green dot is something the body's own cells left behind. When it reaches a kidney, it is taken out and goes down to the bladder."],
+  "eat full": ["The bladder is full", "It tells the brain. Time to empty it."],
+  "eat empty": ["The bladder is empty", "The waste from the blood has left the body as urine."],
+  "stop heart": ["The heart has stopped", "It quivers but pumps no blood, so all the cells stand still. Every organ now lives on its own small store. Nothing in the body can restart the heart."],
+  "stop starved": ["The heart has given up", "It went without oxygen for too long and stopped. Now the blood stands still, and every organ lives on its own small store."],
+  "stop faint": ["The person has fainted", "The brain's store runs out first. In real life, people faint within seconds, and brain cells start to die after a few minutes. That is why quick help matters so much."],
+  "stop lungs": ["The lungs have stopped", "No oxygen gets into the blood any more. Watch it turn dark everywhere. The heart races, but it only sends empty cells around."],
+  "stop brain": ["The brain has stopped", "Breathing stops as well, because every breath is an order from the brain. The heart makes its own beat and goes on until its oxygen runs out."],
+  "stop kidneys": ["The kidneys have stopped", "Nobody cleans the blood now. Watch the yellow-green dots of waste pile up. At first nothing seems wrong. In real life this takes days."],
+  "stop waste": ["Waste makes the heart weak", "Each beat pushes less blood, so the organs slowly get less oxygen. The kidneys also no longer ask the marrow for new blood cells."],
+  "call heart": ["The doctor is here", "Helpers press on the chest and breathe for the person. Then comes an electric shock."],
+  "call lungs": ["The doctor is here", "A tube goes into the windpipe, and a machine will push air into the lungs."],
+  "call kidneys": ["The doctor is here", "The blood will be led through a machine that cleans it. This is called dialysis."],
+  "call brain": ["The doctor is here", "A machine can take over the breathing. But there is no machine for the brain."],
+  "cure heart": ["The heart beats again", "The shock stopped the chaos, so the heart's own beat could take over. A shock can't help every stopped heart."],
+  "cure lungs": ["A machine does the breathing", "A ventilator pushes fresh air in, and the blood turns bright again. It can't speed up for running the way real lungs can."],
+  "cure kidneys": ["A machine cleans the blood", "Dialysis takes out the waste. It can't make EPO, so people on dialysis often get it as a medicine."],
+  "cure brain": ["Nothing can replace the brain", "The machine breathes and the heart beats by itself, so the organs stay alive. But the person can't come back."],
+};
+const NARROW = {
+  heart: ["heart muscle", "The heart has to beat with too little oxygen of its own. People can feel this as chest pain, most of all when they move."],
+  brain: ["brain", "The brain gets less oxygen than it needs, although the body tries to serve it first."],
+  arms: ["arm muscles", "The arms tire quickly, because their store empties faster than the blood can fill it."],
+  legs: ["leg muscles", "The legs get too little oxygen. When walking, people can feel this as pain that goes away at rest."],
+  kidneys: ["kidneys", "The kidneys get less blood, so they can't do their cleaning as well."],
+  gut: ["gut and liver", "The gut gets less blood than it needs. People may notice this most after a meal."],
+};
+/** Things you did yourself come first. After a while the story goes back to the body as a whole. */
+function special(t) {
+  const w = state.wound, d = state.drip, n = state.narrow;
+  const down = state.stopped, cure = state.treated, call = state.help;
+  if (call && t - call.when < 2 && Object.keys(down).length) return `call ${down.heart ? "heart" : down.lungs ? "lungs" : down.kidneys ? "kidneys" : "brain"}`;
+  if (cure && t - cure.when < 14 && !down.heart) return `cure ${cure.name}`;
+  if (down.heart) return state.level.brain < .3 && !down.brain ? "stop faint" : down.heart.why ? "stop starved" : "stop heart";
+  if (down.lungs) return "stop lungs"; if (down.brain) return state.vent ? "cure brain" : "stop brain"; if (down.kidneys) return state.waste > .45 ? "stop waste" : "stop kidneys";
+  const g = state.signal; if (g && t - g.when < (g.leg === "felt" ? 6 : 4) && w?.phase !== "bleeding") return g.leg === "felt" ? "felt" : (g.leg === "in" ? "fire" : g.limb ? "reflex" : "fire");
+  if (aiming) return aiming === "pain" ? "aimpain" : "aim";
+  if (t - (state.enough ?? -99) < 7) return "enough";
+  if (d?.on) return "drip"; if (d && t - d.when < 8) return d.full ? "full" : "given";
+  if (w?.phase === "bleeding") return "bleed"; if (w?.phase === "healing") return w.scars ? "scar" : "mend";
+  if (w?.phase === "healed" && t - w.when < 9) return w.scars ? "scar" : "healed";
+  const since = (x) => x === undefined ? 1e9 : t - x, bp = state.bp;
+  if (picked === "kidneys" && layers.waste && !layers.blood && !layers.food && !state.stopped.kidneys) return "eat waste";
+  if (since(state.sweat) < 9) return "eat sweat"; if (since(state.emptied) < 5) return "eat empty";
+  if (since(state.drink) < 22) return since(state.drink) < 8 ? "eat drink" : "eat sip";
+  if (since(state.stool) < 7) return "eat stool";
+  if (since(state.meal) < 62) { const m = since(state.meal); return m < 4 ? "eat swallow" : m < 14 ? "eat stomach" : m < 38 ? "eat small" : "eat large"; }
+  if (state.bladder >= 1) return "eat full";
+  if (bp && bp.high < 95 && state.rate > 0 && bp.volume < .8) return "eat pressure"; if (bp && bp.volume < .9 && state.blood > .97) return "eat dry";
+  if (state.iron !== undefined && (t - state.iron < 60 || state.blood < .97) && state.mode === "rest") return "iron";
+  if (n.open < 1) return `narrow ${n.organ} ${state.level[n.organ] < (tale.endsWith("short") ? .91 : .87) ? "short" : "fine"}`;
+  const tales = PROFILES[who].tales; if (tales && state.iron === undefined && !(who === "kidneys" && state.machines.kidneys) && t - state.forced > 14) { if (state.mode === "rest" && tales.rest && (state.rate < tales.until || !tales.until)) return "who rest"; if (state.mode === "run" && tales.run && state.rate > 115) return "who run"; }
+  if (state.blood < .955 && state.mode === "rest" && t - state.forced > 14) return "low";
+}
+function tell_of(key) {
+  if (/^(stop|call|cure|eat) /.test(key)) return HALTS[key];
+  if (key.startsWith("who ")) return PROFILES[who].tales[key.slice(4)];
+  if (!key.startsWith("narrow")) return TALES[key];
+  const [, organ, how] = key.split(" "), [name, text] = NARROW[organ];
+  return how === "short" ? [`Too little blood for the ${name}`, text] : [`Narrowed artery to the ${name}`, "The small vessels behind the narrow spot open wider and make up for it. That is why people often notice nothing at first. Try Run."];
+}
+let tale = "";
+function story() {
+  const t = clock(), l = state.level, on = t - state.since, asks = Object.values(state.asked).some((a) => t - a < 3);
+  const next = !u?.beats.length ? "" : special(t) ?? (state.mode === "run" ? (state.rate > 132 ? "run3" : tale === "run3" && state.rate > 120 ? "run3" : state.asked.legs || tale === "run2" ? "run2" : "run1")
+    : state.mode === "hold" ? (asks || (tale === "hold3" && on > 3) ? "hold3" : l.lungs < .5 && on > 2 ? "hold2" : "hold1")
+    : t - state.forced < 14 ? "gasp" : state.rate > (tale === "calm" ? 74 : 80) ? "calm" : "rest");
+  if (!next || next === tale) return; tale = next;
+  const b = document.createElement("b"); const [head, text] = tell_of(next); b.textContent = head; $("story").replaceChildren(b, text);
+}
+
+// ==== The list of organs, and the card of one actor ====
+$("organs").innerHTML = ORDER.map((k) => `<li><button type="button" data-organ="${k}" aria-pressed="false"><span>${ORGANS[k].row ?? ORGANS[k].name}</span><strong></strong><i><b></b></i></button></li>`).join("");
+const lines = Object.fromEntries(ORDER.map((k) => { const b = document.querySelector(`[data-organ=${k}]`); return [k, { b, n: b.querySelector("strong"), bar: b.querySelector("i b") }]; }));
+$("organs").onclick = (e) => { const b = e.target.closest("button"); if (b) pick(picked === b.dataset.organ ? null : b.dataset.organ); };
+function numbers() {
+  story();
+  if (!u?.beats.length) return;
+  $("bpm").textContent = !plain() ? Math.round(state.rate) : state.stopped.heart ? "Stopped" : state.rate < 60 ? "Slow" : state.rate < 85 ? "Calm" : state.rate < 120 ? "Fast" : "Very fast";
+  if (state.bp) { const b = state.bp, h = Math.round(b.high), l = Math.round(b.low), odd = h < 95 || h > 135 && state.rate < 95; $("bp").innerHTML = `<b class="${odd ? "odd" : ""}">${plain() ? (h < 40 ? "None" : h < 95 ? "Low" : odd ? "High" : "Normal") : `${h}/${l}`}</b> blood pressure`; }
+  $("bladder").textContent = `Bladder: ${Math.min(100, Math.round(state.bladder * 100))}% full`;
+  $("bpm-of").innerHTML = plain() ? "heartbeat" : "heartbeats<br>a minute";
+  for (const k of ORDER) {
+    const one = lines[k];
+    const v = k === "marrow" ? state.blood : state.level[k], low = k === "lungs" ? .5 : k === "marrow" ? .95 : .9; one.show = one.show === undefined ? v : mix(one.show, v, .45);
+    one.n.textContent = state.stopped[k] ? "Stopped" : state.machines[k] && k === "kidneys" ? "Machine" : plain() ? (one.show < low * .72 ? "Very low" : one.show < low ? "Low" : "Good") : Math.round(one.show * 100) + "%"; one.bar.style.transform = `scaleX(${one.show.toFixed(3)})`; one.b.className = one.show < low ? "low" : "";
+  }
+}
+setInterval(numbers, 250);
+let before = null;
+setInterval(() => {
+  const s = u?.status.filter(Boolean); if (!s?.length) return;
+  const sum = (k) => s.reduce((a, b) => a + (b[k] || 0), 0), at = performance.now(), all = sum("handled"), alive = sum("alive"), flesh = sum("flesh");
+  const rate = before?.u === u ? Math.max(0, (all - before.all) / (at - before.at) * 1000) : 0; before = { u, all, at };
+  const awake = sum("awake"); state.blood = Math.min(1, alive / u.cells);
+  $("facts").textContent = `${num.format(alive)} blood cells and ${num.format(flesh)} body cells, ${num.format(Math.max(0, alive + flesh - awake))} of them asleep. ${num.format(Math.round(rate))} messages a second on ${u.solo ? "this page" : `${u.workers.length} worker threads`}.`;
+}, 1000);
+
+function pick(name) {
+  if (ORGANS[name] && !shown(name)) layer(LAYER[name] ?? name, true);
+  picked = name; seen = null; follow = false;
+  for (const k of ORDER) lines[k].b.setAttribute("aria-pressed", String(k === name));
+  $("card").hidden = name === null; $("log").hidden = name !== null && innerWidth > 760; document.body.classList.toggle("picking", name !== null);
+  if (!u?.workers.length) return;
+  u.workers.forEach((w, i) => w.postMessage({ watch: name !== null && where(name) === i ? name : null }));
+  if (name !== null) { card(); }
+}
+const pct = (x) => Math.round(x * 100) + "%";
+const word = (m) => !m ? "none yet" : `<code>${m.tag}</code>${m.from ? ` from ${typeof m.from === "number" ? "cell " + num.format(m.from) : m.from}` : ""}`;
+const KIND_NAMES = ["Skin cell", "Brain cell", "Lung cell", "Heart muscle cell", "Arm muscle cell", "Leg muscle cell", "Gut or liver cell", "Kidney cell"], REGROWS = ["fast", "hardly at all", "fairly well", "hardly at all", "slowly", "slowly", "well", "slowly"];
+const PHASES = { bleeding: "bleeding", healing: "closed, growing back", healed: "healed" };
+const is_flesh = (n) => typeof n === "string" && n.startsWith("t-"), is_wound = (n) => typeof n === "string" && n.startsWith("wound-"), flesh_no = (n) => Number(n.slice(2)) - 1;
+function facts_of(name, s) {
+  if (is_flesh(name)) return [["Grows back", REGROWS[s.kind]], ["Has divided", s.divided === 1 ? "once" : s.divided + " times"]];
+  if (is_wound(name)) return [["State", s.scars && s.phase === "healed" ? "closed, with a scar" : PHASES[s.phase]], ["Body cells damaged", s.damaged], ["Grown back", s.regrown], ...(s.scars ? [["Turned into scar", s.scars]] : []), ["Blood cells lost", num.format(s.bled)]];
+  if (typeof name === "number") { const r = routes[s.route], from = r.organ === "marrow" || r.organ === "donor", there = s.stage === 0;
+    const heading = from ? "to the heart, for the first time" : r.organ === "lungs" ? (there ? "to the lungs" : "from the lungs to the heart") : (there ? "to: " : "back from: ") + ORGANS[r.organ].name.toLowerCase();
+    return [["Oxygen", pct(s.has)], ["On its way", heading], ["Can carry", pct(s.carry) + " of a full cell"], ["Rounds so far", `${s.laps} of about ${s.limit}`], ...(s.donor ? [["Comes from", "a blood donor"]] : [])]; }
+  if (name === "bladder") return [["Full", pct(Math.min(1, s.fill))], ["Emptied", s.emptied === 1 ? "once" : s.emptied + " times"]];
+  const more = { gut: () => [["Bits of sugar stored", num.format(s.stored)], ["Bits of sugar used", num.format(s.sugar)]], kidneys: () => [["Bits of waste caught", num.format(s.caught)], ["Water", s.saving ? "holding it back" : "letting extra out"], ["Asks for blood cells (EPO)", s.epo > .5 ? "a lot" : s.epo > 0 ? "a little" : "no"], ...(s.machine ? [["Cleaning", "by a machine"]] : [])], heart: () => [["Beats a minute", Math.round(s.rate)], ["Told to go to", s.goal], ["Beats so far", num.format(s.beats)]], brain: () => [["Wants the heart at", s.goal], ["Being asked by", Object.keys(s.asks).map((k) => ORGANS[k].name.toLowerCase()).join(", ") || "nobody"]],
+    lungs: () => [...(s.machine ? [["Breathing", "by a machine"]] : []), ["Oxygen in the air", pct(s.air)], ["Breaths a minute", s.held ? "0, held" : Math.round(s.rate)]], marrow: () => [["Cells lost", num.format(s.lost)], ["Cells made", num.format(s.made)], ["From donors", num.format(s.donated)], ["Still missing", num.format(s.missing.length)], ["EPO from the kidneys", s.epo > .5 ? "a lot" : s.epo > 0 ? "some" : "none"]] }[name]?.() ?? [];
+  return [...(s.oxygen === undefined ? [] : [["Oxygen", pct(s.oxygen)], ["Working at", `${s.work.toFixed(1)} times rest`], ["Arteries open", `${s.width.toFixed(1)} times rest`]]), ...more];
+}
+$("card").innerHTML = `<div class="head"><h2></h2><button type="button" id="away">Close</button></div><p></p><dl></dl><button type="button" id="follow"></button>`;
+$("away").onclick = () => pick(null);
+$("follow").onclick = () => { follow = !follow; cam.want = 1; card(); };
+function card() {
+  if (picked === null) return;
+  const cell = typeof picked === "number", s = seen?.name === picked ? seen : null, box = $("card");
+  const rows = !s ? [] : s.dead ? [["State", cell ? "gone from the blood" : ORGANS[picked] ? "stopped. This actor no longer exists" : "dead"]] : facts_of(picked, s.state);
+  if (s && !s.dead) rows.push(["Mailbox", s.waiting ? s.waiting + " waiting" : "empty"], ["Last message", word(s.last)], ...(cell || is_flesh(picked) ? [["Right now", s.asleep ? `asleep, as ${cell ? 10 : 5} numbers` : "awake"]] : []));
+  box.querySelector("h2").textContent = cell ? "Blood cell " + num.format(picked) : is_flesh(picked) ? KIND_NAMES[shapes.flesh.flesh[flesh_no(picked) * 5 + 3]] : is_wound(picked) ? "Wound" : ORGANS[picked].name;
+  box.querySelector("p").textContent = cell ? "Carries oxygen around the body. It only wakes up when mail comes." : is_flesh(picked) ? "One of the cells the body is made of. It divides when a neighbor is lost." : is_wound(picked) ? "Bleeds, gets plugged, and heals from the edge inwards." : ORGANS[picked].does;
+  box.querySelector("dl").innerHTML = [["ID", `<code>${picked}</code>`], ...rows].map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("");
+  $("follow").textContent = follow ? "Zoom back out" : cell ? "Follow this cell" : "Zoom in";
+}
+
+// ==== Camera ====
+const cam = { yaw: -.32, pitch: .06, want: 1, zoom: 1, focus: [0, .9, 0], swing: 0 };
+let view = { cx: innerWidth / 2, cy: innerHeight / 2, k: 400 };
+/** The free space between the panels, where the body goes. */
+function room() {
+  const W = innerWidth, H = innerHeight, small = W <= 760, foot = $("modes").closest("footer").getBoundingClientRect().top;
+  let l = 0, r = W, t = 14, b = foot - 10;
+  if (small) { t = document.querySelector(".right").getBoundingClientRect().bottom + 4; b = $(picked === null ? "story" : "card").getBoundingClientRect().top - 4; }
+  else { l = document.querySelector(".left").getBoundingClientRect().right; r = document.querySelector(".right").getBoundingClientRect().left; const c = (l + r) / 2, half = (r - l) / 2 + 40; l = c - half; r = c + half; }
+  return { cx: (l + r) / 2, cy: (t + b) / 2, k: Math.max(60, Math.min((b - t) / 1.86, (r - l) / .9)) };
+}
+function spin(p) { let [x, y, z] = p, c = Math.cos(cam.turn), s = Math.sin(cam.turn); [x, z] = [c * x + s * z, c * z - s * x]; c = Math.cos(cam.pitch); s = Math.sin(cam.pitch); return [x, c * y - s * z, c * z + s * y]; }
+function project(p) { const [x, y, z] = spin(p.map((v, i) => v - cam.focus[i])), w = Math.max(.08, 1 - z * .2), k = view.k * cam.zoom / w; return [view.cx + x * k, view.cy - y * k, w]; }
+/** Where a cell is, worked out just like the graphics chip does it. */
+function spot_of(id, t, reached) {
+  const i = (id - 1) * ROW, r = u.rows[i]; if (r < 0) return null;
+  const s = clamp((reached - u.rows[i + 1]) / routes[r].long) * (N - 1), j = Math.min(Math.floor(s), N - 2), f = s - j, o = (r * 2 * N + j) * 4, q = o + N * 4, d = (id - 1) * 4, w = u.drift[d + 3], bedded = mix(table[q + 3], table[q + 7], f), k = [1.3, 1.7, 1.1], m = [40, 77, 53];
+  return [0, 1, 2].map((a) => mix(table[o + a], table[o + 4 + a], f) + mix(table[q + a], table[q + 4 + a], f) * (u.drift[d + a] + .16 * bedded * Math.sin(k[a] * t + w * m[a])));
+}
+function cell_at(mx, my) {
+  const t = clock(), reached = flow(t); let best = touch ? 26 : 16, id = null;
+  for (let i = 1; i <= u.cells; i++) { if (u.rows[(i - 1) * ROW + 5] >= 0) continue; const p = spot_of(i, t, reached); if (!p) continue; const [x, y] = project(p), d = Math.hypot(x - mx, y - my); if (d < best) { best = d; id = i; } }
+  return id;
+}
+const hands = new Map(); let strayed = 0, spread = 0;
+const scale_by = (k) => { cam.want = clamp(cam.want * k, .7, 9); };
+canvas.onpointerdown = (e) => { canvas.setPointerCapture(e.pointerId); hands.set(e.pointerId, [e.clientX, e.clientY]); if (hands.size === 1) strayed = 0; spread = 0; };
+canvas.onpointermove = (e) => {
+  const was = hands.get(e.pointerId); if (!was) return;
+  const dx = e.clientX - was[0], dy = e.clientY - was[1]; hands.set(e.pointerId, [e.clientX, e.clientY]); strayed += Math.abs(dx) + Math.abs(dy);
+  if (hands.size > 1) { const [a, b] = [...hands.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (spread) scale_by(d / spread); spread = d; strayed = 99; return; }
+  if (strayed > 6) { cam.yaw += dx * .008; cam.pitch = clamp(cam.pitch + dy * .005, -.9, 1.1); }
+};
+canvas.onpointerup = (e) => { hands.delete(e.pointerId); if (strayed > 6 || !u?.beats.length) return; 
+  if (aiming) { const i = flesh_at(e.clientX, e.clientY, true); if (i !== null) (aiming === "pain" ? poke : damage)(i); return; }
+  const i = layers.cells ? flesh_at(e.clientX, e.clientY) : null; pick(i !== null ? "t-" + (i + 1) : layers.blood ? cell_at(e.clientX, e.clientY) : null);
+};
+/** The body cell under the pointer, on the side that faces you. */
+function flesh_at(mx, my, skin) {
+  const f = shapes.flesh; let best = skin ? 60 : 14, found = null;
+  for (let i = 0; i < f.count; i++) { if (u.fates[i * 3 + 1] >= 0 || (skin && f.flesh[i * 5 + 3])) continue; const o = i * 9, p = [f.look[o], f.look[o + 1], f.look[o + 2]]; if (spin([f.look[o + 3], f.look[o + 4], f.look[o + 5]])[2] < .1) continue; const [x, y] = project(p), d = Math.hypot(x - mx, y - my) + (f.flesh[i * 5 + 3] ? 5 : 0); if (d < best) { best = d; found = i; } }
+  return found;
+}
+canvas.onpointercancel = (e) => hands.delete(e.pointerId);
+canvas.addEventListener("wheel", (e) => { e.preventDefault(); scale_by(Math.exp(-e.deltaY * .0012)); }, { passive: false });
+canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); u?.workers.forEach((w) => w.terminate()); u = null; $("facts").textContent = "The graphics chip gave up. Reload the page and pick fewer cells."; });
+
+// ==== Drawing ====
+let hush = 1, frame = null, last = 0, swell = 0, sharp = Math.min(2, devicePixelRatio || 1), pace = 17, slowly = 0;
+/** Room to draw in: a smooth-edged picture, and two small ones for the glow. */
+function frames(W, H) {
+  if (frame?.W === W && frame.H === H) return frame;
+  if (frame) { frame.all.forEach((a) => { gl.deleteFramebuffer(a.fb); if (a.tex) gl.deleteTexture(a.tex); }); gl.deleteRenderbuffer(frame.rb); }
+  const picture = (w, h) => { const tex = gl.createTexture(), fb = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h); for (const [k, v] of [["MIN_FILTER", "LINEAR"], ["MAG_FILTER", "LINEAR"], ["WRAP_S", "CLAMP_TO_EDGE"], ["WRAP_T", "CLAMP_TO_EDGE"]]) gl.texParameteri(gl.TEXTURE_2D, gl["TEXTURE_" + k], gl[v]); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0); return { tex, fb, w, h }; };
+  const w = Math.max(1, W >> 2), h = Math.max(1, H >> 2), full = picture(W, H), a = picture(w, h), b = picture(w, h), rb = gl.createRenderbuffer(), soft = { fb: gl.createFramebuffer() };
+  gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, Math.min(4, gl.getParameter(gl.MAX_SAMPLES)), gl.RGBA8, W, H);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, soft.fb); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, rb);
+  return frame = { W, H, full, a, b, soft, rb, all: [full, a, b, soft] };
+}
+function use(prog, set) {
+  gl.useProgram(prog.p); const at = prog.at;
+  if (at.focus) { gl.uniform3fv(at.focus, cam.focus); gl.uniform2f(at.turn, cam.turn, cam.pitch); gl.uniform2f(at.scale, 2 * view.k * cam.zoom / innerWidth, 2 * view.k * cam.zoom / innerHeight); }
+  if (at.shift) gl.uniform2f(at.shift, 2 * view.cx / innerWidth - 1, 1 - 2 * view.cy / innerHeight);
+  for (const k in set) if (at[k]) { const v = set[k]; if (typeof v === "number") gl.uniform1f(at[k], v); else if (v.length === 2) gl.uniform2fv(at[k], v); else gl["uniform" + v.n + "fv"](at[k], v.v); }
+}
+function bits_buffer() {
+  const vao = gl.createVertexArray(), buffer = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 28, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 28, 12); return { vao, buffer };
+}
+const COLD = [.34, .33, .62];
+function draw(ms) {
+  requestAnimationFrame(draw);
+  const took = ms - last, dt = Math.min(.1, took / 1000); last = ms;
+  if (!u || !shapes) return;
+  // A slow graphics chip gets fewer pixels.
+  if (took < 1000) pace += (took - pace) * .08;
+  if (++slowly > 60 && pace > 40 && sharp > .75) { sharp = Math.max(.75, sharp * .8); slowly = 0; }
+  const W = Math.round(innerWidth * sharp), H = Math.round(innerHeight * sharp), t = clock(), reached = flow(t);
+  if (!W || !H) return;
+  if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+  settle();
+  const beat = beat_at(t), since = beat ? Math.max(0, t - beat.at) : 9;
+  // Camera
+  const goal = room(), ease = calm ? 1 : 1 - Math.exp(-dt * 5); if (!view.set) view = { ...goal, set: true }; for (const k of ["cx", "cy", "k"]) view[k] = mix(view[k], goal[k], ease);
+  if ($("sway").checked && !calm && !hands.size && !aiming && !(follow && is_wound(picked))) cam.swing += dt * .22;
+  cam.turn = cam.yaw + Math.sin(cam.swing) * .55;
+  const target = !follow || picked === null ? null : typeof picked === "number" ? spot_of(picked, t, reached) : is_flesh(picked) ? [...shapes.flesh.look.subarray(flesh_no(picked) * 9, flesh_no(picked) * 9 + 3)] : is_wound(picked) ? (state.wound?.name === picked ? state.wound.at : cam.focus) : ORGANS[picked].at, k2 = calm ? 1 : 1 - Math.exp(-dt * 3);
+  const exact = typeof picked === "number" || is_flesh(picked) || is_wound(picked), aim = target ? (exact ? target : [target[0] * .6, target[1], 0]) : [0, .9, 0]; cam.focus = cam.focus.map((v, i) => mix(v, aim[i], k2)); cam.zoom = mix(cam.zoom, cam.want * (target ? (is_wound(picked) ? 4.5 : exact ? 4 : 2.6) : 1), k2);
+  if (!target && cam.want > 1.05) cam.focus[1] = mix(cam.focus[1], 1.2, k2);
+  document.querySelector("main").classList.toggle("near", cam.zoom > 1.4);
+  // How the parts look right now
+  const b = state.breath, inhale = b && !state.held && t - b.at < b.period * 1.2 ? Math.sin(Math.min(1, (t - b.at) / b.period) * Math.PI) ** 2 * (.6 + .9 * b.deep) : state.held ? 1 : 0; swell += (inhale - swell) * (1 - Math.exp(-dt * 9));
+  const mid = [], grow = [], tint = [];
+  for (const n of NAMES) {
+    const o = ORGANS[n], thump = n === "heart" ? 1 + .1 * Math.exp(-since * 9) - .05 * Math.exp(-((since - .22) ** 2) * 120) : 1; mid.push(...(o?.mid ?? [0, 1.4, 0])); grow.push(n === "bladder" ? .42 + .72 * Math.min(1.2, state.bladder) : n === "lungs" ? 1 + .055 * swell : thump);
+    if (!o) { tint.push(...(n === "ureters" ? [.95, .85, .35, .55] : n === "air" ? [.4, .7, .95, .5] : [.75, .78, .9, .22])); continue; }
+    const have = n === "marrow" || n === "bladder" ? 1 : clamp((state.level[n] - .35) / .6), flash = n === "brain" ? state.felt : state.pulled?.organ === n ? state.pulled.when : undefined, up = (picked === n ? 1.9 : 1) * (flash === undefined ? 1 : 1 + 2.2 * Math.exp(-(t - flash) * 1.3)); tint.push(...o.tint.map((v, i) => mix(COLD[i], v, have)), o.a * up * (.65 + .35 * have) * (n === "heart" ? 1 + .6 * Math.exp(-since * 6) : 1));
+  }
+  // The picture
+  const f = frames(W, H); gl.bindFramebuffer(gl.FRAMEBUFFER, f.soft.fb); gl.viewport(0, 0, W, H); gl.disable(gl.BLEND);
+  use(P.back, { wide: W / H }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 3);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  const show = (m) => { gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_INT, 0); };
+  const lone = layers.skin ? 1 : layers.blood ? 1.4 : 2.4;   // without the skin around them, the parts may shine more
+  const calmer = aiming === "pain" || signals.length ? .45 : 1; hush = mix(hush, calmer, k2);   // so that the nerves stand out
+  NAMES.forEach((n, i) => { if (n !== "brain") tint[i * 4 + 3] *= hush; tint[i * 4 + 3] *= shown(n) ? (n === "bones" && !layers.skin ? lone * 1.8 : lone) : 0; });
+  if (NAMES.some(shown)) { use(P.organs, { mid: { n: 3, v: mid }, grow: { n: 1, v: grow }, tint: { n: 4, v: tint } }); show(shapes.inner); }
+  const n = state.narrow, pinch = { n: 4, v: [...SPOTS[n.organ], n.open < 1 ? Math.max(.18, n.open * .9) : 1] };
+  use(P.tubes, { since, dim: hush, pinch, drip: state.drip && !state.drip.full && (state.drip.on || t - state.drip.when < 6) ? 1 : 0 }); if (layers.blood) show(shapes.tubes);
+  if (u.dirty) { u.dirty = false; gl.bindBuffer(gl.ARRAY_BUFFER, u.buffers[0]); gl.bufferSubData(gl.ARRAY_BUFFER, 0, u.rows); }
+  if ((layers.blood || layers.waste || layers.food) && u.rows[0] >= 0) {
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, shapes.path);
+    use(P.cells, { flow: reached, t, fade: hush, on: { n: 3, v: [layers.blood, layers.waste, layers.food].map(Number) }, px: view.k * cam.zoom * sharp, pinch, size: .0088 * Math.min(1.25, (6000 / u.cells) ** .3), longs: { n: 1, v: routes.map((r) => r.long) } });
+    gl.bindVertexArray(u.vao); gl.drawArrays(gl.POINTS, 0, u.cells + EXTRA);
+  }
+  if (layers.food && u.meals.length) {
+    const out = []; u.meals = u.meals.filter((m) => t - m.at < 66); for (const m of u.meals) bits_of(m, t, out);
+    if (out.length) { use(P.bits, { px: view.k * cam.zoom * sharp }); shapes.bits ??= bits_buffer(); gl.bindVertexArray(shapes.bits.vao); gl.bindBuffer(gl.ARRAY_BUFFER, shapes.bits.buffer); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(out), gl.DYNAMIC_DRAW); gl.drawArrays(gl.POINTS, 0, out.length / 7); }
+  }
+  if (layers.nerves) { use(P.nerves, { t, rush: packets.length ? .5 : 0 }); show(shapes.nerves); }
+  if (u.healed) { u.healed = false; gl.bindBuffer(gl.ARRAY_BUFFER, shapes.fates); gl.bufferSubData(gl.ARRAY_BUFFER, 0, u.fates); }
+  if (layers.cells) { use(P.flesh, { t, dim: Math.min(.95, .55 + .14 * cam.zoom) * clamp(view.k * cam.zoom / 340, .35, 1), px: view.k * cam.zoom * sharp, hue: { n: 3, v: [.34, .62, 1, 1, .6, .68, .45, .78, 1, 1, .4, .36, .95, .45, .5, .95, .45, .5, .95, .62, .4, .9, .5, .75] } }); gl.bindVertexArray(shapes.fleshVao); gl.drawArrays(gl.POINTS, 0, shapes.flesh.count); }
+  if (layers.skin) { use(P.body, {}); show(shapes.body); } gl.bindVertexArray(null); gl.disable(gl.BLEND);
+  // The glow
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER, f.soft.fb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, f.full.fb); gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+  const pass = (to, from, step, cut) => { gl.bindFramebuffer(gl.FRAMEBUFFER, to.fb); gl.viewport(0, 0, to.w, to.h); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, from.tex); use(P.blur, { step, cut }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 3); };
+  const g = sharp * .9; pass(f.a, f.full, [g / f.a.w, 0], .27); pass(f.b, f.a, [0, g / f.a.h], 0); pass(f.a, f.b, [2.2 * g / f.a.w, 0], 0); pass(f.b, f.a, [0, 2.2 * g / f.a.h], 0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.useProgram(P.last.p); gl.uniform1i(P.last.at.from, 0); gl.uniform1i(P.last.at.glow, 1);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, f.b.tex); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, f.full.tex); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 3);
+  wire(t, reached); trace(t);
+}
+
+// ==== Lines, labels and the pulse, on a flat canvas on top ====
+const wires = $("wires"), pen = wires.getContext("2d"), packets = [];
+function wire(t, reached) {
+  const d = Math.min(2, devicePixelRatio || 1), W = Math.round(innerWidth * d), H = Math.round(innerHeight * d);
+  if (wires.width !== W || wires.height !== H) { wires.width = W; wires.height = H; }
+  pen.setTransform(d, 0, 0, d, 0, 0); pen.clearRect(0, 0, innerWidth, innerHeight);
+  if (innerWidth > 760) for (const k of ORDER) {   // from each line of the list to its organ
+    const r = lines[k].b.getBoundingClientRect(), [x, y] = project(ORGANS[k].at), y0 = r.top + r.height / 2, x0 = r.left - 2, on = picked === k; if (!on && (cam.zoom > 1.4 || !(shown(k) || (k === "marrow" && layers.blood)))) continue;
+    pen.strokeStyle = pen.fillStyle = on ? "#ffffffd0" : "#ffffff40"; pen.lineWidth = 1; pen.beginPath(); pen.moveTo(x0, y0); pen.lineTo(Math.max(x + 12, x0 - 36), y0); pen.lineTo(x, y); pen.stroke(); pen.beginPath(); pen.arc(x, y, on ? 3.5 : 2.2, 0, 7); pen.fill();
+  }
+  for (let i = packets.length - 1; i >= 0; i--) if (t > packets[i].at + packets[i].lasts) packets.splice(i, 1);
+  if ($("show").checked) for (const m of packets) {
+    if (m.text === "DOWN" && !layers.blood) continue;
+    const end = (n) => ORGANS[n]?.at ?? [.02, 1.2, 0], line = layers.nerves && (m.from === "brain" || m.to === "brain") && NERVES[m.from === "brain" ? m.to : m.from];
+    const a = project(end(m.from)), b = project(end(m.to)), k0 = calm ? .5 : clamp((t - m.at) / m.lasts), k = k0 * k0 * (3 - 2 * k0), long = Math.hypot(b[0] - a[0], b[1] - a[1]), out = Math.min(innerWidth > 760 ? 130 : 90, 40 + long * .35);
+    const mx = (a[0] + b[0]) / 2 - out * 1.3, my = (a[1] + b[1]) / 2, at = line ? (q) => { const x = clamp(m.to === "brain" ? 1 - q : q) * (line.length - 1), i = Math.min(Math.floor(x), line.length - 2); return project([0, 1, 2].map((j) => mix(line[i][j], line[i + 1][j], x - i))).slice(0, 2); } : (q) => [(1 - q) ** 2 * a[0] + 2 * q * (1 - q) * mx + q * q * b[0], (1 - q) ** 2 * a[1] + 2 * q * (1 - q) * my + q * q * b[1]], color = m.hot ? "#ff5a48" : "#ffd98a";
+    pen.globalAlpha = .35; pen.strokeStyle = color; pen.lineWidth = 1.2; pen.setLineDash([2, 5]); if (!line) { pen.beginPath(); pen.moveTo(a[0], a[1]); pen.quadraticCurveTo(mx, my, b[0], b[1]); pen.stroke(); } pen.setLineDash([]);
+    pen.globalAlpha = 1; pen.lineWidth = 2.5; pen.beginPath(); for (let i = 0; i <= 10; i++) pen.lineTo(...at(Math.max(0, k - .22 + i / 45))); pen.stroke();
+    const p = at(k), g = pen.createRadialGradient(...p, 0, ...p, 14); g.addColorStop(0, "#fff"); g.addColorStop(.25, color); g.addColorStop(1, "transparent"); pen.fillStyle = g; pen.beginPath(); pen.arc(...p, 14, 0, 7); pen.fill();
+    pen.font = "600 13px Sora,system-ui,sans-serif"; const text = plain() ? PLAIN[m.text] : m.text, w = pen.measureText(text).width + 14, x = Math.max(4, p[0] - w - 12); pen.fillStyle = "rgba(4,4,10,.85)"; pen.beginPath(); pen.roundRect(x, p[1] - 12, w, 24, 6); pen.fill(); pen.fillStyle = color; pen.fillText(text, x + 7, p[1] + 5);
+  }
+  const tag = (text, x, y, color) => { pen.font = "600 13px Sora,system-ui,sans-serif"; const w = pen.measureText(text).width + 14; x = clamp(x, 4, innerWidth - w - 4); pen.fillStyle = "rgba(4,4,10,.85)"; pen.beginPath(); pen.roundRect(x, y - 12, w, 24, 6); pen.fill(); pen.fillStyle = color; pen.fillText(text, x + 7, y + 5); };
+  const n = state.narrow; if (n.open < 1) { const at = SPOTS[n.organ]; for (const s of n.organ === "gut" || n.organ === "heart" ? [1] : [1, -1]) { const [x, y] = project([at[0] * s, at[1], at[2]]), r = 9 + 3 * cam.zoom; pen.strokeStyle = "#ffd98a"; pen.lineWidth = 2; pen.beginPath(); pen.arc(x, y, r, 0, 7); pen.stroke(); if (s === 1) tag("narrow", x + r + 6, y, "#ffd98a"); } }
+  const bag = state.drip; if (bag && !bag.full && (bag.on || t - bag.when < 6)) {   // the bag of donor blood
+    const [x, y] = project([-.4, 1.56, .1]), k = view.k * cam.zoom * .001, w = 74 * k, h = 118 * k, left = bag.on ? clamp(1 - (t - bag.when) / 9, .12, 1) : .04;
+    pen.save(); pen.beginPath(); pen.roundRect(x - w / 2, y - h, w, h, 14 * k); pen.fillStyle = "#e8ecff18"; pen.fill(); pen.clip(); pen.fillStyle = "#d3202c"; pen.fillRect(x - w / 2, y - h * (.06 + .8 * left), w, h); pen.restore();
+    pen.strokeStyle = "#dfe6ffb0"; pen.lineWidth = 1.5; pen.beginPath(); pen.roundRect(x - w / 2, y - h, w, h, 14 * k); pen.stroke(); tag("donor blood", x - 48, y - h - 16, "#fff");
+  }
+  if (is_flesh(picked)) { const o = flesh_no(picked) * 9, l = shapes.flesh.look, [x, y] = project([l[o], l[o + 1], l[o + 2]]); pen.strokeStyle = "#fff"; pen.lineWidth = 2; pen.beginPath(); pen.arc(x, y, 9 + cam.zoom * 3, 0, 7); pen.stroke(); }
+  if (state.sore && t - state.sore.when < 1.4) { const [x, y] = project(state.sore.at), k = (t - state.sore.when) / 1.4; pen.strokeStyle = "#ff5a48"; pen.lineWidth = 2.5; for (const lag of [0, .25]) if (k > lag) { pen.globalAlpha = 1 - k; pen.beginPath(); pen.arc(x, y, 3 + (k - lag) * 38, 0, 7); pen.stroke(); } pen.globalAlpha = 1; }
+  // Nerve signals: a burst of sparks, one after the other, along the way they take.
+  for (let i = signals.length - 1; i >= 0; i--) if (t > signals[i].at + signals[i].lasts * 1.5) signals.splice(i, 1);
+  for (const g of signals) {
+    const l = g.pts.map(project), sums = [0]; for (let i = 1; i < l.length; i++) sums.push(sums[i - 1] + Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]));
+    const all = sums.at(-1) || 1, at = (q) => { const d = clamp(q) * all; let i = 1; while (i < l.length - 1 && sums[i] < d) i++; const k = (d - sums[i - 1]) / ((sums[i] - sums[i - 1]) || 1); return [mix(l[i - 1][0], l[i][0], k), mix(l[i - 1][1], l[i][1], k)]; }, color = g.cool ? "#8fe3ff" : "#ff7a5c", k = (t - g.at) / g.lasts;
+    pen.lineCap = pen.lineJoin = "round"; pen.strokeStyle = color; pen.globalAlpha = .55 * clamp((1.5 - k) * 3); pen.lineWidth = 3; pen.beginPath(); for (let i = 0; i <= 40; i++) pen.lineTo(...at(Math.min(k, 1) * i / 40)); pen.stroke(); pen.globalAlpha = 1;
+    for (let n = 0; n < 5; n++) { const q = calm ? (n + 1) / 6 : k - n * .1; if (q < 0 || q > 1) continue; const p = at(q), r = n ? 8 : 15, glow = pen.createRadialGradient(...p, 0, ...p, r); glow.addColorStop(0, "#fff"); glow.addColorStop(.3, color); glow.addColorStop(1, "transparent"); pen.fillStyle = glow; pen.beginPath(); pen.arc(...p, r, 0, 7); pen.fill(); }
+    if (k <= 1) { const p = at(k); tag(g.text, g.cool ? p[0] + 16 : p[0] - 62 - (g.text.length > 5 ? 30 : 0), p[1], color); }
+  }
+  if (typeof picked === "number") { const p = spot_of(picked, t, reached); if (p) { const [x, y] = project(p), r = 11 + cam.zoom * 2; pen.strokeStyle = "#fff"; pen.lineWidth = 2; pen.beginPath(); pen.arc(x, y, r, 0, 7); pen.stroke(); pen.font = "600 13px Sora,system-ui,sans-serif"; pen.fillStyle = "#fff"; pen.shadowColor = "#000"; pen.shadowBlur = 6; pen.fillText(`Cell ${num.format(picked)}`, x + r + 6, y + 5); pen.shadowBlur = 0; } }
+}
+const strip = $("trace"), ink = strip.getContext("2d");
+/** The last four seconds of the pulse: one wave for every beat that the heart sent. */
+const waves = [];
+function trace(t) {
+  const d = Math.min(2, devicePixelRatio || 1), w = strip.clientWidth, h = strip.clientHeight; if (!w) return;
+  if (strip.width !== Math.round(w * d)) { strip.width = Math.round(w * d); strip.height = Math.round(h * d); }
+  const newest = u.beats.at(-1); if (newest && waves.at(-1) !== newest.at) waves.push(newest.at); while (waves.length > 24 || waves[0] > t + 5) waves.shift();
+  ink.setTransform(d, 0, 0, d, 0, 0); ink.clearRect(0, 0, w, h); ink.strokeStyle = "#ff5a48"; ink.lineWidth = 2; ink.lineJoin = "round"; ink.beginPath();
+  for (let x = 0; x <= w; x += 1.5) { const at = t - (1 - x / w) * 4; let y = 0; for (const b of waves) { const s = at - b; if (s > 0 && s < 1.2) y = Math.max(y, Math.min(1, s / .07) * Math.exp(-Math.max(0, s - .07) * 6) + .22 * Math.exp(-((s - .3) ** 2) * 260)); } ink.lineTo(x, h - 3 - y * (h - 7)); }
+  ink.stroke();
+}
+
+// ==== Start ====
+addEventListener("resize", () => { $("log").hidden = picked !== null && innerWidth > 760; });
+requestAnimationFrame(() => setTimeout(() => {
+  try {
+    if (!gl) throw Error("This page needs WebGL 2, which this browser has turned off.");
+    P = programs(); build();
+    $("many").value = "6000";
+    become("healthy"); if (location.hash === "#patient") { $("patient").checked = true; patient(true); } requestAnimationFrame(draw);
+  } catch (error) { $("story").innerHTML = "<b>The body could not be drawn</b>"; $("story").append(error.message); $("facts").textContent = ""; }
+}, 30));
+}
+</script>
+</body>
+</html>

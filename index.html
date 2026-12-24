@@ -3,119 +3,182 @@
 <head>
 <meta charset="utf-8">
 <title>Actor playground</title>
-<meta name="description" content="Small browser projects that show how actors work: tiny separate programs with their own state and a mailbox.">
+<meta name="description" content="Small browser projects that show how actors work: tiny separate programs that share nothing and only send each other messages. A human body, a galaxy, and a slow walk through one message.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#10131c);--ink:light-dark(#14192b,#f1f3fa);--soft:light-dark(#4d556d,#b3bacf);--red:light-dark(#d3242f,#ff5f63);--blue:light-dark(#1c4fa8,#7fa9f5);--card:light-dark(#eef2fa,#1a1f2e)}
+:root{color-scheme:light dark;--paper:light-dark(#e8edf4,#131a2b);--ink:light-dark(#152347,#e6ecf9);--soft:light-dark(#4c5a7d,#a5b1cf);--line:light-dark(#15234733,#e6ecf92e);--mark:light-dark(#2b4a8f,#7f9fe0);--red:light-dark(#cf2a30,#ff7472)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Familjen Grotesk","Segoe UI",system-ui,sans-serif;overflow-x:clip}
-.wide{max-width:1180px;margin:0 auto;padding-inline:max(5vw,16px)}
-.air{height:14px;background:repeating-linear-gradient(115deg,var(--red) 0 26px,var(--bg) 26px 40px,var(--blue) 40px 66px,var(--bg) 66px 80px)}
-h1,h2,h3,p{margin:0}h1{font-size:clamp(40px,7vw,68px);line-height:1;letter-spacing:-.035em}h2{font-size:30px;line-height:1.1;letter-spacing:-.02em}h3{font-size:26px;line-height:1.15;letter-spacing:-.015em}
-a{color:inherit;text-underline-offset:4px;text-decoration-thickness:2px;text-decoration-color:var(--red)}
-:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.top{padding-block:clamp(28px,5vw,56px) 12px;display:grid;gap:14px}.top p{font-size:20px;line-height:1.45;max-width:36em;color:var(--soft)}
-#street{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:20px;border-bottom:4px solid var(--ink)}
-.box{border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer;display:block}
-.box svg{display:block;width:100%;height:auto;overflow:visible}.box .body{fill:var(--blue)}.box .front{fill:color-mix(in srgb,var(--blue) 78%,#000)}.box .post{fill:var(--ink)}.box .slot{fill:#0008}
-.box .flag{fill:var(--red);transform-origin:96px 62px;transform:rotate(90deg);transition:transform .25s}.box.mail .flag{transform:none}.box.read .body{fill:color-mix(in srgb,var(--blue) 65%,#fff)}
-.box text{font:700 15px "Familjen Grotesk",sans-serif;fill:#fff;text-anchor:middle}
-.letter{position:absolute;left:0;top:0;width:34px;height:23px;background:#fff;border:2px solid #14192b;border-radius:3px;pointer-events:none}.letter::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom right,#14192b00 47%,#14192b 48% 53%,#14192b00 54%) left/50% 60% no-repeat,linear-gradient(to bottom left,#14192b00 47%,#14192b 48% 53%,#14192b00 54%) right/50% 60% no-repeat}
-#told{min-height:3.2em;margin-top:12px;color:var(--soft)}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.55 "Familjen Grotesk","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0;text-wrap:balance}p{text-wrap:pretty}
+a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1.5px;text-decoration-color:var(--red)}
+a:hover{text-decoration-thickness:3px}
+:focus-visible{outline:3px solid var(--red);outline-offset:4px}
+.page{max-width:1360px;margin:0 auto;padding-inline:clamp(18px,4.5vw,72px)}
+
+/* The field of actors, with the title set into it */
+#field{position:relative;height:clamp(520px,88svh,860px);border-bottom:1px solid var(--line)}
+#marks{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:pan-y}
+#title{position:absolute;left:0;right:0;bottom:clamp(28px,6vh,64px);pointer-events:none}
+#title>div>*{width:fit-content}
+h1{font-size:clamp(54px,11.5vw,176px);line-height:.86;letter-spacing:-.055em;font-weight:500;margin-left:-.045em;padding-right:.1em}
+#lead{font-size:clamp(19px,1.9vw,25px);line-height:1.42;max-width:31em;margin-top:clamp(30px,5vh,48px)}
+#told{margin-top:12px;color:var(--soft);font-size:16px;font-variant-numeric:tabular-nums;min-height:1.6em}
+
+/* The projects */
+main{padding-block:clamp(56px,9vw,120px) clamp(48px,7vw,96px);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(56px,8vw,112px) clamp(20px,3vw,44px)}
+article img{display:block;width:100%;height:auto;background:#05060c}
+article>a{display:block}
+article h2{font-size:clamp(30px,3.2vw,48px);line-height:1.02;letter-spacing:-.035em;font-weight:500}
+article p{color:var(--soft);max-width:34em}
+.go{display:inline-block;margin-top:16px;font-weight:600;color:var(--ink)}
+#body{grid-column:1/-1}
+#body .text{display:grid;grid-template-columns:subgrid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,3vw,44px);margin-top:26px;align-items:start}
+#body h2{font-size:clamp(44px,6.6vw,104px);line-height:.92;letter-spacing:-.05em}
+#body img{aspect-ratio:1200/620;object-fit:cover;object-position:50% 30%}
+#galaxy{grid-column:1/8}#five{grid-column:8/-1;align-self:end}
+#galaxy h2,#five h2{margin:20px 0 10px}
+@media(max-width:760px){#galaxy,#five{grid-column:1/-1}#body .text{grid-template-columns:minmax(0,1fr)}#body img{aspect-ratio:1/1}}
+
+/* The guides, in reading order */
+#read{border-top:1px solid var(--line);padding-block:clamp(48px,7vw,96px)}
+#read h2{font-size:clamp(30px,3.2vw,48px);line-height:1.02;letter-spacing:-.035em;font-weight:500}
+#guides{list-style:none;margin:30px 0 0;padding:0}
+#guides a{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:4px clamp(20px,3vw,44px);padding:16px 0 18px;border-top:1px solid var(--line);text-decoration:none;align-items:baseline}
+#guides b{font-size:clamp(21px,2vw,28px);font-weight:500;letter-spacing:-.02em;line-height:1.2;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:.2em;text-decoration-thickness:2px}
+#guides a:hover b{text-decoration-color:var(--red)}#guides span{color:var(--soft)}
+@media(max-width:760px){#guides a{grid-template-columns:minmax(0,1fr)}}
+footer{border-top:1px solid var(--line);padding-block:26px 44px;color:var(--soft);font-size:16px}footer p{max-width:62em}
 </style>
 </head>
 <body>
-<div class="air"></div>
-<header class="wide top">
-  <h1>Actor playground</h1>
-  <p>Small projects about actors: tiny, separate programs that share nothing and only send each other mail. Everything runs in your browser.</p>
+<header id="field">
+  <canvas id="marks" role="img" aria-label="A field of small marks. Each one is an actor that turns when a neighbor tells it to."></canvas>
+  <div id="title"><div class="page">
+    <h1>Actor<br>playground</h1>
+    <p id="lead">Actors are small programs that share nothing. They only send each other messages. These projects show what that can do, right in your browser.</p>
+    <p id="told">Every mark here is an actor that knows only its neighbors. Click anywhere to tell one something.</p>
+  </div></div>
 </header>
-<section class="wide" aria-label="Five small actors">
-  <div id="street"></div>
-  <p id="told" aria-live="polite">Click a mailbox to send it a letter. Each one is a small actor: it reads one letter at a time, and sometimes it writes to another one.</p>
-</section>
-<style>
-#work{padding-block:36px 20px;display:grid;gap:44px}
-article{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(18px,3vw,40px);align-items:center}article:nth-of-type(even)>a{order:1}
-article>a{display:block;border:10px solid #fff;outline:1px solid #14192b30;box-shadow:0 10px 30px #0003}article img{display:block;width:100%;height:auto}
-article p{margin-top:10px}article ul{margin:12px 0 0;padding-left:20px;color:var(--soft)}article li::marker{color:var(--red)}
-.go{display:inline-block;margin-top:18px;background:var(--red);color:light-dark(#fff,#1c0304);font-weight:700;text-decoration:none;padding:12px 20px;border-radius:6px}.go:hover{filter:brightness(1.1)}
-@media(max-width:720px){article{grid-template-columns:minmax(0,1fr)}article:nth-of-type(even)>a{order:0}article>a{border-width:6px}}
-</style>
-<main class="wide" id="work">
-  <article>
-    <a href="projects/galaxy/index.html"><img src="images/galaxy.jpg" width="1200" height="720" alt="A spiral galaxy with a meteor burning a trail through it"></a>
-    <div><h3>Star Actor Galaxy</h3><p>Every star is an actor. Stir them, burn one by its ID, or launch a meteor through thousands.</p>
-      <ul><li>Millions of stars in one browser tab</li><li>A control center that shows each worker live</li><li>Stars that really crash, and a supervisor</li></ul>
-      <a class="go" href="projects/galaxy/index.html">Open the galaxy</a></div>
+
+<main class="page">
+  <article id="body">
+    <a href="projects/body/index.html"><img src="images/body.jpg" width="1200" height="720" alt="A see-through human body. Blood streams through the heart and lungs, and golden nerves branch out from the spine"></a>
+    <div class="text">
+      <h2>Body of Actors</h2>
+      <div><p>Every blood cell, organ and nerve is an actor. Start running, and the leg muscles ask for oxygen until the brain speeds up the heart. Stop an organ, and see who notices first.</p>
+        <a class="go" href="projects/body/index.html">Open the body</a></div>
+    </div>
   </article>
-  <article>
-    <a href="projects/five-stars/index.html"><img src="images/five-stars.jpg" width="1200" height="720" alt="Five stars on the left, and the rows, envelopes and waiting line of their worker on the right"></a>
-    <div><h3>Five stars, step by step</h3><p>The same idea, slowed down. Follow one message from your click to the star's mailbox.</p>
-      <ul><li>Pause, and go one step at a time</li><li>See the line of code behind each step</li><li>Start here if actors are new to you</li></ul>
-      <a class="go" href="projects/five-stars/index.html">Follow a message</a></div>
+  <article id="galaxy">
+    <a href="projects/galaxy/index.html"><img src="images/galaxy.jpg" width="1200" height="720" loading="lazy" alt="A spiral galaxy with a meteor burning a trail through it"></a>
+    <h2>Star Actor Galaxy</h2>
+    <p>Millions of stars in one browser tab, and each of them is an actor. Stir them, burn one by its ID, or launch a meteor.</p>
+    <a class="go" href="projects/galaxy/index.html">Open the galaxy</a>
+  </article>
+  <article id="five">
+    <a href="projects/five-stars/index.html"><img src="images/five-stars.jpg" width="1200" height="720" loading="lazy" alt="Five stars on the left, and what their worker is doing on the right"></a>
+    <h2>Five stars, step by step</h2>
+    <p>One message, slowed down, with the line of code behind each step. Start here if actors are new to you.</p>
+    <a class="go" href="projects/five-stars/index.html">Follow a message</a>
   </article>
 </main>
-<style>
-#read{background:var(--card);margin-top:40px;padding-block:44px 52px}#read ol{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px 32px}
-#read li a{font-size:20px;font-weight:700}#read li p{color:var(--soft);margin-top:3px}
-footer{padding-block:26px 34px;color:var(--soft)}
-</style>
-<section id="read"><div class="wide"><h2>What we learned</h2><ol id="guides"></ol></div></section>
-<footer class="wide"><p>Plain JavaScript in the style of Erlang, made with AI. The galaxy was inspired by <a href="https://github.com/govcraft/acton-reactive/tree/main/demos/noctiluca">Noctiluca</a>.</p></footer>
-<div class="air"></div>
+
+<section id="read"><div class="page"><h2>What we learned</h2><ol id="guides"></ol></div></section>
+<footer><div class="page"><p>Plain JavaScript in the style of Erlang, made with AI. The galaxy was inspired by <a href="https://github.com/govcraft/acton-reactive/tree/main/demos/noctiluca">Noctiluca</a>. The body is a simplified picture for learning, not a medical tool.</p></div></footer>
+
 <script>
 {
 // ---- The guides are Markdown files. On GitHub Pages they open in the repository, elsewhere as files. ----
 const [owner, repo] = [location.hostname.split(".")[0], location.pathname.split("/")[1]];
 const base = location.hostname.endsWith("github.io") ? `https://github.com/${owner}/${repo}/blob/main/docs/` : "docs/";
 document.getElementById("guides").innerHTML = [
-  ["what-is-an-actor.md", "What is an actor?", "State, a mailbox, and one message at a time."],
+  ["what-is-an-actor.md", "What is an actor?", "Its own state, and one message at a time."],
   ["how-the-galaxy-works.md", "How the galaxy works", "From a click to an explosion, function by function."],
   ["memory.md", "From 3.7 GB to 1 GB", "Why ten million stars crashed, and what fixed it."],
   ["supervision.md", "Let it crash", "Supervisors, and three ways to restart."],
+  ["how-the-body-works.md", "How the body works", "Many kinds of actors, and nobody in charge."],
   ["scaling.md", "Scaling up", "From one laptop to hundreds of servers."],
-].map(([file, name, text]) => `<li><a href="${base}${file}">${name}</a><p>${text}</p></li>`).join("");
+].map(([file, name, text]) => `<li><a href="${base}${file}"><b>${name}</b><span>${text}</span></a></li>`).join("");
 
-// ---- Five actors: each has a name, private state and a mailbox ----
-const street = document.getElementById("street"), told = document.getElementById("told");
-const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
-const actors = ["Ada", "Bo", "Cy", "Dee", "Eli"].map((name, i) => {
-  const b = document.createElement("button"); b.className = "box"; b.type = "button";
-  b.innerHTML = `<svg viewBox="0 0 130 150" aria-hidden="true"><rect class="post" x="54" y="92" width="14" height="60"/><path class="body" d="M14 94V58a26 26 0 0 1 26-26h52a26 26 0 0 1 26 26v36z"/><path class="front" d="M14 94V58a24 26 0 0 1 48 0v36z"/><rect class="slot" x="24" y="56" width="28" height="5" rx="2"/><path class="flag" d="M93 66V22h20v14H99v30z"/><text x="38" y="82">${name}</text></svg>`;
-  street.append(b);
-  const actor = { name, box: [], state: { read: 0 }, busy: false, b };
-  b.onclick = () => post(null, actor);
-  return actor;
+// ---- The field: every mark is an actor. It knows its neighbors, and nothing about the field as a whole. ----
+const canvas = document.getElementById("marks"), pen = canvas.getContext("2d"), field = document.getElementById("field"), told = document.getElementById("told");
+const calm = matchMedia("(prefers-reduced-motion:reduce)").matches, num = new Intl.NumberFormat("en-US");
+let actors = [], W = 0, H = 0, color = {}, running = false, count = 0, rumour = null;
+const due = [];               // messages on their way: { at, to, msg }
+
+/** What a mark does with a message: turn, and pass it on to its neighbors. It ignores what it has heard before. */
+function mark(s, msg) {
+  if (msg.id <= s.heard) return;
+  s.heard = msg.id;
+  s.aim = msg.point ? Math.atan2(msg.point[1] - s.y, msg.point[0] - s.x) : msg.angle;
+  s.lit = msg.loud ? 1 : .55;
+  if (rumour?.id === msg.id) rumour.reached++;
+  if (msg.hops > 0) for (const other of s.neighbors) send(other, { ...msg, hops: msg.hops - 1 }, 24 + Math.random() * 46);
+}
+function send(to, msg, wait = 0) { due.push({ at: performance.now() + wait, to, msg }); if (!running) { running = true; requestAnimationFrame(tick); } }
+
+/** Lays out the marks. They leave room for the words. */
+function lay() {
+  const box = field.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+  if (box.width === W && box.height === H) return;
+  W = box.width; H = box.height; canvas.width = W * d; canvas.height = H * d; pen.setTransform(d, 0, 0, d, 0, 0);
+  const words = [...document.querySelectorAll("h1,#lead,#told")].map((e) => { const r = e.getBoundingClientRect(); return [r.left - box.left - 16, r.top - box.top - 12, r.right - box.left + 16, r.bottom - box.top + 10]; });
+  words[0][3] = words[1][1];   // no marks between the title and the text
+  const gap = Math.max(19, Math.min(27, W / 52)), high = gap * .866, rows = new Map(); actors = []; due.length = 0;
+  for (let j = 0, y = high * .7; y < H; j++, y += high) for (let i = 0, x = (j % 2 ? gap : gap / 2); x < W; i++, x += gap) {
+    if (words.some(([l, t, r, b]) => x > l && x < r && y > t && y < b)) continue;
+    // At first they lie like filings in a slow current.
+    const a = Math.sin(x * .0042 + 1.2) * 1.1 + Math.cos(y * .006 - x * .0018) * .9, one = { x, y, angle: a, aim: a, lit: 0, heard: 0, neighbors: [] };
+    rows.set(`${i},${j}`, one); actors.push(one);
+  }
+  for (const [key, one] of rows) { const [i, j] = key.split(",").map(Number), s = j % 2; for (const [a, b] of [[i - 1, j], [i + 1, j], [i - 1 + s, j - 1], [i + s, j - 1], [i - 1 + s, j + 1], [i + s, j + 1]]) { const n = rows.get(`${a},${b}`); if (n) one.neighbors.push(n); } }
+  actors.gap = gap; paint();
+}
+function colours() { const c = getComputedStyle(document.documentElement), probe = document.createElement("i"); document.body.append(probe); for (const k of ["mark", "red"]) { probe.style.color = `var(--${k})`; color[k] = getComputedStyle(probe).color; } probe.remove(); }
+function paint() {
+  pen.clearRect(0, 0, W, H); pen.lineCap = "round"; const long = actors.gap * .31;
+  for (const lit of [false, true]) {
+    pen.strokeStyle = lit ? color.red : color.mark; pen.lineWidth = lit ? 2.6 : 1.6;
+    if (!lit) { pen.globalAlpha = .62; pen.beginPath(); }
+    for (const s of actors) {
+      if (s.lit > .04 !== lit) continue;
+      const x = Math.cos(s.angle) * long, y = Math.sin(s.angle) * long;
+      if (lit) { pen.globalAlpha = .3 + .7 * s.lit; pen.beginPath(); }
+      pen.moveTo(s.x - x, s.y - y); pen.lineTo(s.x + x, s.y + y); if (lit) pen.stroke();
+    }
+    if (!lit) pen.stroke();
+  }
+  pen.globalAlpha = 1;
+}
+let last = 0;
+function tick(ms) {
+  const now = performance.now(), dt = Math.min(.05, (ms - last) / 1000 || .016); last = ms; let moving = false;
+  for (let i = due.length - 1; i >= 0; i--) if (due[i].at <= now) { const one = due[i]; due[i] = due.at(-1); due.pop(); mark(one.to, one.msg); }
+  for (const s of actors) {
+    const turn = Math.atan2(Math.sin(s.aim - s.angle), Math.cos(s.aim - s.angle));
+    if (Math.abs(turn) > .004) { s.angle += turn * (calm ? 1 : 1 - Math.exp(-dt * 9)); moving = true; }
+    if (s.lit) { s.lit = Math.max(0, s.lit - dt * (calm ? 9 : 1.15)); moving = true; }
+  }
+  paint();
+  if (rumour) told.textContent = `You told one actor. ${num.format(rumour.reached)} of ${num.format(actors.length)} have heard it from a neighbor.`;
+  running = moving || due.length > 0;
+  if (running) requestAnimationFrame(tick); else rumour = null;
+}
+const nearest = (x, y) => { let best = 1e9, found = null; for (const s of actors) { const d = (s.x - x) ** 2 + (s.y - y) ** 2; if (d < best) { best = d; found = s; } } return found; };
+const spot = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+canvas.addEventListener("click", (e) => { const [x, y] = spot(e), to = nearest(x, y); if (!to) return; const id = ++count; rumour = { id, reached: 0 }; send(to, { id, point: [x, y], loud: true, hops: 400 }); });
+let was = null;
+canvas.addEventListener("pointermove", (e) => {
+  if (e.pointerType !== "mouse") return;
+  const at = spot(e); was ??= at; const dx = at[0] - was[0], dy = at[1] - was[1];
+  if (Math.hypot(dx, dy) < 34) return;
+  was = at; const to = nearest(...at); if (to && !rumour) send(to, { id: ++count, angle: Math.atan2(dy, dx), hops: 3 });
 });
-const label = (a) => { a.b.classList.toggle("mail", a.box.length > 0); a.b.setAttribute("aria-label", `Send a letter to ${a.name}. ${a.box.length} waiting, ${a.state.read} read.`); };
-actors.forEach(label);
-/** Puts a letter in a mailbox. The sender doesn't wait for an answer. */
-async function post(from, to) {
-  if (!calm) {
-    const home = street.getBoundingClientRect(), at = (a) => { const r = a.b.getBoundingClientRect(); return [r.left - home.left + r.width * 0.29 - 17, r.top - home.top + r.height * 0.36]; };
-    const q = at(to), p = from ? at(from) : [q[0], q[1] - 130], l = document.createElement("div"); l.className = "letter"; street.append(l);
-    await l.animate([p, [(p[0] + q[0]) / 2, Math.min(p[1], q[1]) - 60], q].map(([x, y]) => ({ transform: `translate(${x}px,${y}px)` })), { duration: 700, easing: "ease-in-out" }).finished;
-    l.remove();
-  }
-  to.box.push({ from: from?.name ?? "you" }); label(to);
-  if (!to.busy) work(to);
-}
-/** Reads the mail, one letter at a time. */
-async function work(a) {
-  a.busy = true;
-  while (a.box.length) {
-    a.b.classList.add("read");
-    await new Promise((go) => setTimeout(go, 900));
-    const letter = a.box.shift(); a.state.read++; a.b.classList.remove("read"); label(a);
-    const other = Math.random() < 0.55 ? actors.filter((x) => x !== a)[Math.floor(Math.random() * 4)] : null;
-    told.textContent = `${a.name} read a letter from ${letter.from}${other ? `, and wrote to ${other.name}` : ""}. ${a.box.length ? `${a.box.length} more waiting.` : `That makes ${a.state.read} so far.`}`;
-    if (other) post(a, other);
-  }
-  a.busy = false;
-}
+canvas.addEventListener("pointerleave", () => { was = null; });
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change", () => { colours(); paint(); });
+addEventListener("resize", lay);
+colours(); lay(); document.fonts?.ready.then(() => { W = 0; lay(); });
 }
 </script>
 </body>

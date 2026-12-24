@@ -8,12 +8,14 @@ The code is plain JavaScript in the style of Erlang. There is nothing to install
 
 | Project | What it shows |
 |---|---|
+| [Body of Actors](projects/body/) | A see-through human body where blood cells, organs and nerves are actors. Run, hold your breath, eat, stop an organ, or choose a profile such as low iron |
 | [Star Actor Galaxy](projects/galaxy/) | A galaxy where every star is an actor. Stir the stars, burn one by its ID, launch a meteor, and watch the workers in the control center |
 | [Five stars, step by step](projects/five-stars/) | The same idea with five stars, slowed down, so that you can follow one message |
 
 ### Ideas for later
 
-- A human body: blood cells, a heart and a brain that send each other messages
+- Follow one blood cell through the body, step by step
+- A control center for the body, in its own window
 - The three restart strategies, side by side
 
 ## Guides
@@ -22,7 +24,8 @@ The code is plain JavaScript in the style of Erlang. There is nothing to install
 2. [How the galaxy works](docs/how-the-galaxy-works.md)
 3. [From 3.7 GB to 1 GB](docs/memory.md)
 4. [Let it crash](docs/supervision.md)
-5. [Scaling up](docs/scaling.md)
+5. [How the body works](docs/how-the-body-works.md)
+6. [Scaling up](docs/scaling.md)
 
 ## Add a project
 
@@ -43,4 +46,4 @@ star-actor-galaxy.html   sends old links to the galaxy's new place
 
 ## Credits
 
-Made with AI (Claude). The galaxy was inspired by [Noctiluca](https://github.com/govcraft/acton-reactive/tree/main/demos/noctiluca), a sea of a million actors written in Rust.
+Made with AI (Claude). The body is a simplified picture for learning, not a medical tool. Its profiles link to their sources. The galaxy was inspired by [Noctiluca](https://github.com/govcraft/acton-reactive/tree/main/demos/noctiluca), a sea of a million actors written in Rust.

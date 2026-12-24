@@ -1,0 +1,44 @@
+# How the body works
+
+[Body of Actors](../projects/body/) uses the same ideas as the galaxy: IDs, private state, mailboxes, workers, and sleeping actors stored as packed numbers. What is new is that many different kinds of actors depend on each other.
+
+It is a simplified picture for learning, not a medical tool. The numbers were picked to show the idea.
+
+## The parts
+
+- **The page** draws the body and carries messages between the workers.
+- **Worker 0** has the organs, the nerves, the bone marrow, the body cells and the doctor.
+- **The other workers** share the blood cells. A sleeping blood cell is ten numbers and a flag, 41 bytes.
+
+## One cell trades its oxygen
+
+| Step | Message |
+|---|---|
+| The blood vessels see that a cell has reached an organ | `arrived` |
+| The cell wakes up and says how much oxygen it has | `offer` |
+| The organ answers how much it takes | `take` |
+| The cell lowers its own number and goes back to sleep | none |
+
+In the lungs, the same happens with `fill_me` and `fill`.
+
+## Blood moves only when the heart beats
+
+Each `beat` says how far all blood is pushed. The page and the workers work out every position from that, so thousands of cells drift while they are asleep.
+
+## Nobody is in charge
+
+The body has no supervisor at the top. It has many small ones:
+
+| Who | Looks after | What it does |
+|---|---|---|
+| Bone marrow | Blood cells | Starts a new cell under the same ID |
+| Tissue | Body cells | Asks a living neighbor to `divide` into the gap |
+| Kidneys | The number of blood cells | Send `epo`, so the marrow works faster |
+
+For whole organs there is none. If the heart crashes, nothing in the body can start it again. Only the **doctor** can, an actor that stands outside and waits until you call. See [Let it crash](supervision.md) for the ways Erlang does it.
+
+## Profiles
+
+A profile changes only a few settings. Low iron, for example, means that each new blood cell can carry less oxygen and that the marrow is slower. The faster heart is not written down anywhere. It follows from the messages.
+
+`#patient` at the end of the address opens a view with plain words instead of numbers.
