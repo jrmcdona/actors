@@ -42,3 +42,16 @@ For whole organs there is none. If the heart crashes, nothing in the body can st
 A profile changes only a few settings. Low iron, for example, means that each new blood cell can carry less oxygen and that the marrow is slower. The faster heart is not written down anywhere. It follows from the messages.
 
 `#patient` at the end of the address opens a view with plain words instead of numbers.
+
+## Links to a view
+
+The page opens with the skin, blood and heart. A link can open something else:
+
+- `?show=skin,nerves` shows only those layers. `?show=all` and `?show=none` work too.
+- `?profile=lungs` opens a profile, and you can combine the two: `?show=skin,lungs&profile=lungs`.
+
+Layers: `skin blood brain heart lungs muscles gut kidneys bones cells nerves food waste`
+
+Profiles: `iron bleed heart legs lungs kidneys dry athlete`
+
+The address changes as you click, so you can also set up a view and copy it.

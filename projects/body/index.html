@@ -58,7 +58,7 @@ footer{grid-column:1/-1;grid-row:2;pointer-events:auto;background:var(--panel);b
 #modes button[aria-pressed=true]{background:var(--blood);border-color:var(--blood);color:#1f0302}
 #facts{font-size:13px;line-height:1.3;color:var(--dim);font-variant-numeric:tabular-nums}
 #acts,#layers{display:flex;gap:7px;align-items:center}#layers{flex:1 1 100%;flex-wrap:wrap}#layers button{flex:none}#modes{align-items:center}#modes span,#acts span,#layers span{flex:none;font-size:14px;color:var(--dim);margin-right:4px}#modes,#acts{gap:7px}#modes span,#layers span{width:52px}#modes button,#acts button,#gear{height:36px;padding:0 13px;font-size:14px;border-radius:18px}#layers button{height:36px;padding:0 12px;font-size:14px}
-#layers [data-layer]{border-radius:18px}#layers #all,#layers #none{border:0;padding:0 6px;text-decoration:underline;text-underline-offset:3px}#layers #all{margin-left:auto}#layers [data-layer][aria-pressed=true]{background:#dfe6ff;border-color:#dfe6ff;color:#0a0b16}
+#layers [data-layer]{border-radius:18px}#layers #all,#layers #none{border:0;padding:0 6px;text-decoration:underline;text-underline-offset:3px}#layers #all{margin-left:auto}#tip{font-style:normal;font-size:13px;color:#ffd9a0;margin-left:6px;white-space:nowrap}@media(max-width:1270px){#tip{display:none}}#layers [data-layer][aria-pressed=true]{background:#dfe6ff;border-color:#dfe6ff;color:#0a0b16}
 #acts [aria-pressed=true],#acts .lit,#acts [aria-expanded=true]{border-color:var(--ask);color:var(--ask)}
 #pipe{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:end;border-top:1px solid var(--line);padding-top:12px}
 #breath span{font-size:14px;color:var(--dim);margin-left:8px}#breath button{height:36px;padding:0 13px;font-size:14px;border-radius:18px}#breath button:disabled{opacity:.5;cursor:default}#breath [aria-pressed=true]{border-color:#7fe3bd;color:#aef3d6}#help:not(:disabled){background:var(--ask);border-color:var(--ask);color:#1d1503}#meal .see{margin-left:auto}#meal span{font-size:14px;color:var(--dim);margin-left:8px}#meal button{height:36px;padding:0 13px;font-size:14px;border-radius:18px}#halt,#meal,#breath{flex-basis:100%;display:flex;flex-wrap:wrap;gap:7px;align-items:center;border-top:1px solid var(--line);padding-top:12px}#halt span{width:52px;font-size:14px;color:var(--dim);margin-right:4px}#halt button{height:36px;padding:0 13px;font-size:14px;border-radius:18px}#halt button:disabled{opacity:.5;cursor:default}#doctor{margin-left:14px}#doctor:not(:disabled){background:var(--ask);border-color:var(--ask);color:#1d1503}
@@ -158,17 +158,18 @@ dialog code{font:.92em ui-monospace,Consolas,monospace;color:#ffd9a0}dialog pre 
       <span>Layers</span>
       <button type="button" data-layer="skin" aria-pressed="true">Skin</button>
       <button type="button" data-layer="blood" aria-pressed="true">Blood</button>
-      <button type="button" data-layer="brain" aria-pressed="true">Brain</button>
+      <button type="button" data-layer="brain" aria-pressed="false">Brain</button>
       <button type="button" data-layer="heart" aria-pressed="true">Heart</button>
-      <button type="button" data-layer="lungs" aria-pressed="true">Lungs</button>
-      <button type="button" data-layer="muscles" aria-pressed="true">Muscles</button>
-      <button type="button" data-layer="gut" aria-pressed="true">Gut and liver</button>
-      <button type="button" data-layer="kidneys" aria-pressed="true">Kidneys</button>
-      <button type="button" data-layer="bones" aria-pressed="true">Bones</button>
+      <button type="button" data-layer="lungs" aria-pressed="false">Lungs</button>
+      <button type="button" data-layer="muscles" aria-pressed="false">Muscles</button>
+      <button type="button" data-layer="gut" aria-pressed="false">Gut and liver</button>
+      <button type="button" data-layer="kidneys" aria-pressed="false">Kidneys</button>
+      <button type="button" data-layer="bones" aria-pressed="false">Bones</button>
       <button type="button" data-layer="cells" aria-pressed="false">Cells</button>
       <button type="button" data-layer="nerves" aria-pressed="false">Nerves</button>
-      <button type="button" data-layer="food" aria-pressed="true">Food</button>
-      <button type="button" data-layer="waste" aria-pressed="true">Waste</button>
+      <button type="button" data-layer="food" aria-pressed="false">Food</button>
+      <button type="button" data-layer="waste" aria-pressed="false">Waste</button>
+      <i id="tip">Click to add a part</i>
       <button type="button" id="all">Show all</button>
       <button type="button" id="none">Hide all</button>
     </div>
@@ -216,6 +217,7 @@ dialog code{font:.92em ui-monospace,Consolas,monospace;color:#ffd9a0}dialog pre 
   <p>The percentages show how full each organ's own small store of oxygen is. For the lungs, it is the oxygen in the air they hold.</p>
 
   <p>The round buttons next to <b>Layers</b> hide and show each group of actors. To see only one, press <b>Hide all</b> and then the one you want. Hidden parts keep working.</p>
+  <p>The address of the page changes with what you show. Copy it to open the same view again, or type your own, such as <code>?show=skin,nerves</code>, <code>?show=all</code> or <code>?show=skin,lungs&amp;profile=lungs</code>.</p>
 
   <h3>Everything is an actor</h3>
   <p>An actor is a small, separate piece of a program. It has an <b>ID</b>, its own <b>private state</b> and a <b>mailbox</b>. Nobody can reach in and change it. You can only send it a message, and it decides what to do. Click a cell or an organ to see its ID, its state and its mail.</p>
@@ -1567,7 +1569,7 @@ document.querySelectorAll("[data-do]").forEach((b) => { b.onclick = () => {
     if (food && !u.meals.some((m) => !m.water && clock() - m.at < 30)) mail(["bowel", { tag: "eat" }]);
     return;
   }
-  if (what === "empty") mail(["bladder", { tag: "empty" }]);
+  if (what === "empty") layer("kidneys", true); if (what === "empty") mail(["bladder", { tag: "empty" }]);
 }; });
 document.querySelectorAll("[data-stop]").forEach((b) => { b.onclick = () => { if (u?.beats.length) { layer(LAYER[b.dataset.stop] ?? b.dataset.stop, true); mail([b.dataset.stop, { tag: "stop" }]); } }; });
 $("doctor").onclick = () => mail(["doctor", { tag: "help" }]);
@@ -1583,10 +1585,31 @@ function set_narrow() { layer("blood", true); state.narrow = { organ: $("which")
 $("open").oninput = $("which").onchange = set_narrow;
 $("reopen").onclick = () => { $("open").value = 100; set_narrow(); };
 $("again").onclick = () => { cam.want = 1; cam.yaw = -.32; cam.pitch = .06; start(Number($("many").value)); };
-const layers = { waste: true, food: true, skin: true, blood: true, brain: true, heart: true, lungs: true, muscles: true, gut: true, kidneys: true, bones: true, cells: false, nerves: false };
+const FIRST = ["skin", "blood", "heart"];   // few parts at first, so that people see what the buttons are for
+const NEEDS = { iron: ["bones"], bleed: ["bones"], legs: ["muscles"], athlete: ["muscles"], lungs: ["lungs"], kidneys: ["kidneys", "waste"], dry: ["kidneys"] };   // parts that a profile is about
+const layers = Object.fromEntries(["skin", "blood", "brain", "heart", "lungs", "muscles", "gut", "kidneys", "bones", "cells", "nerves", "food", "waste"].map((k) => [k, FIRST.includes(k)]));
 /** Which layer a part of the body belongs to. */
 const LAYER = { arms: "muscles", legs: "muscles", marrow: "bones", air: "lungs", bladder: "kidneys", ureters: "kidneys" }, shown = (part) => layers[LAYER[part] ?? part];
-function layer(k, on) { layers[k] = on; document.querySelector(`[data-layer=${k}]`).setAttribute("aria-pressed", String(on)); if (k === "blood" && !on && typeof picked === "number") pick(null); if (k === "cells" && !on && is_flesh(picked)) pick(null); }
+function layer(k, on) { layers[k] = on; document.querySelector(`[data-layer=${k}]`).setAttribute("aria-pressed", String(on)); if (k === "blood" && !on && typeof picked === "number") pick(null); if (k === "cells" && !on && is_flesh(picked)) pick(null); address(); }
+/** The address of the page always says what you see, so a view can be kept as a bookmark or sent as a link. */
+let writing;
+function address() {
+  clearTimeout(writing); writing = setTimeout(() => {
+    const on = Object.keys(layers).filter((k) => layers[k]), same = on.length === FIRST.length && FIRST.every((k) => layers[k]), parts = [];
+    if (!same) parts.push("show=" + (on.length === Object.keys(layers).length ? "all" : on.join(",") || "none"));
+    if (who !== "healthy") parts.push("profile=" + who);
+    try { history.replaceState(null, "", location.pathname + (parts.length ? "?" + parts.join("&") : "") + location.hash); } catch { /* not allowed here */ }
+  }, 300);
+}
+/** Reads the address: ?show=skin,nerves&profile=anemia */
+function asked() {
+  const q = new URLSearchParams(location.search), want = (q.get("show") ?? "").toLowerCase().split(/[ ,+]+/).filter((k) => k in layers || k === "all" || k === "none");
+  become(Object.hasOwn(PROFILES, q.get("profile") ?? "") ? q.get("profile") : "healthy");
+  const on = want.length ? want : who === "healthy" ? FIRST : [...FIRST, ...(NEEDS[who] ?? [])];
+  for (const k of Object.keys(layers)) layer(k, on.includes("all") || on.includes(k));
+  $("tip").hidden = want.length > 0;
+}
+$("layers").addEventListener("click", () => { $("tip").hidden = true; });
 $("all").onclick = () => Object.keys(layers).forEach((k) => layer(k, true));
 $("none").onclick = () => Object.keys(layers).forEach((k) => layer(k, false));
 document.querySelectorAll("[data-layer]").forEach((b) => { b.onclick = () => layer(b.dataset.layer, !layers[b.dataset.layer]); });
@@ -1694,7 +1717,7 @@ const PROFILES = {
 $("people").innerHTML = Object.entries(PROFILES).map(([k, p]) => `<button type="button" data-who="${k}"><b>${p.name}</b><span>${p.line}</span></button>`).join("");
 $("profile").onclick = () => $("choose").showModal();
 $("enough").onclick = () => $("choose").close();
-$("choose").onclick = (e) => { const b = e.target.closest("[data-who]"); if (b) { $("choose").close(); become(b.dataset.who); } else if (e.target === $("choose")) $("choose").close(); };
+$("choose").onclick = (e) => { const b = e.target.closest("[data-who]"); if (b) { $("choose").close(); become(b.dataset.who); for (const k of NEEDS[who] ?? []) layer(k, true); address(); } else if (e.target === $("choose")) $("choose").close(); };
 /** Starts a new body with this profile. */
 function become(k) {
   who = k; const p = PROFILES[k]; $("profile").innerHTML = `Profile<b>: ${p.name}</b>`;
@@ -2212,7 +2235,7 @@ requestAnimationFrame(() => setTimeout(() => {
     if (!gl) throw Error("This page needs WebGL 2, which this browser has turned off.");
     P = programs(); build();
     $("many").value = "6000";
-    become("healthy"); if (location.hash === "#patient") { $("patient").checked = true; patient(true); } requestAnimationFrame(draw);
+    asked(); if (location.hash === "#patient") { $("patient").checked = true; patient(true); } requestAnimationFrame(draw);
   } catch (error) { $("story").innerHTML = "<b>The body could not be drawn</b>"; $("story").append(error.message); $("facts").textContent = ""; }
 }, 30));
 }
