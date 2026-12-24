@@ -52,6 +52,17 @@ Two actors stand outside the body.
 
 The page only draws what these actors report. The scene is much shorter than in real life.
 
+## Emergencies
+
+**Emergency** tells two long stories. The rooms, the ambulance, the mountains and the helicopter are only drawings. What happens inside the body comes from the actors:
+
+- **Heart attack:** the arteries get `narrow`, so the heart muscle runs low. During the operation the heart gets `still`, and beats marked `machine` keep the blood moving. When the detour is open, the arteries get `narrow` once more, this time with the way wide open.
+- **Mountain rescue:** the tissue gets `damage`, and the arteries lose liquid. The pressure falls, and the brain sends the heart `faster`. The wound gets `press` when the tourniquet is tight, and the marrow gets `transfusion` during the flight.
+
+**Air**, then **Choke on food**, blocks the lungs with `choke`. A helper gives back blows and the Heimlich maneuver, and then the lungs get `clear`. If the person has fainted, the helper starts CPR.
+
+The people in these scenes are not actors in the Erlang sense, except for the doctor and the nurse. All scenes are much shorter than in real life, and they don't replace a first-aid course.
+
 ## A ride with one blood cell
 
 **Ride with a blood cell** follows one real cell actor for a whole round: heart, artery, organ, vein, heart, lungs. At each stop the page slows time down until you go on. In the organ the cell sends `offer` and gets `take`. In the lungs it sends `fill_me` and gets `fill`. The oxygen numbers are the ones the cell carries.
@@ -67,8 +78,8 @@ The page opens with only the skin. A link can open something else:
 - `?show=skin,nerves` shows only those layers. `?show=all` and `?show=none` work too.
 - `?profile=lungs` opens a profile, and you can combine the two: `?show=skin,lungs&profile=lungs`.
 
-Layers: `skin blood brain heart lungs muscles gut kidneys bones cells nerves food waste`
+Layers: `skin blood brain heart lungs muscles gut kidneys cells nerves food waste`
 
-Profiles: `iron bleed heart legs lungs kidneys dry athlete`
+Profiles: `run iron bleed heart legs lungs kidneys dry athlete`
 
 The address changes as you click, so you can also set up a view and copy it.

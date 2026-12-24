@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Body Biology</title>
-<meta name="description" content="A glowing, see-through human body in which every blood cell and every organ is an Erlang-style actor. Rest, run or hold your breath, and watch the messages, the heart rate and the oxygen.">
+<meta name="description" content="A glowing, see-through human body in which every blood cell and every organ is an Erlang-style actor. Eat, run or call an ambulance, and watch the messages, the heart rate and the oxygen.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2304040a'/><circle cx='16' cy='16' r='9' fill='%23ff4a3d'/><circle cx='16' cy='16' r='4' fill='%23b3202a'/></svg>">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600&display=swap">
@@ -34,6 +34,7 @@ button:hover{background:#ffffff14}
 .link{align-self:start;pointer-events:auto;height:32px;padding:0;border:0;text-decoration:underline;text-underline-offset:4px;text-shadow:inherit}
 .links{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0}#join-in{pointer-events:auto;text-shadow:none}#join-in .menu{left:0;right:auto;bottom:auto;top:calc(100% + 6px)}.on-stage #join-in{display:none}#full{display:none}.on-stage #full{display:block}.on-stage #how,.on-stage #desk,:fullscreen #full{display:none!important}
 @media(min-width:1000px){.on-stage main{grid-template-columns:minmax(0,23rem) minmax(0,1fr) 19rem}.on-stage #story{font-size:20px}.on-stage #story b{font-size:26px;margin-bottom:8px}}
+.does{display:flex;flex-wrap:wrap;gap:8px;flex:none}#jog{height:36px;padding:0 14px;font-size:14px;border-radius:18px}#jog[aria-pressed=true]{background:var(--blood);border-color:var(--blood);color:#1f0302}
 .link:hover{background:none;color:#fff;text-decoration-thickness:2px}
 #log{list-style:none;margin:auto 0 0;padding:0;font-size:14px;line-height:1.4;color:var(--dim)}
 #log li{margin-top:5px}#log li:first-child{color:var(--ink)}
@@ -60,13 +61,13 @@ footer{grid-column:1/-1;grid-row:2;pointer-events:auto;background:var(--panel);b
 #modes button[aria-pressed=true]{background:var(--blood);border-color:var(--blood);color:#1f0302}
 #facts{font-size:13px;line-height:1.3;color:var(--dim);font-variant-numeric:tabular-nums}
 #acts,#layers{display:flex;gap:7px;align-items:center}#layers{flex:1 1 100%;flex-wrap:wrap}#layers button{flex:none}#modes{align-items:center}#modes span,#acts span,#layers span{flex:none;font-size:14px;color:var(--dim);margin-right:4px}#modes,#acts{gap:7px}#modes span,#layers span{width:52px}#modes button,#acts button,#gear{height:36px;padding:0 13px;font-size:14px;border-radius:18px}#layers button{height:36px;padding:0 12px;font-size:14px}
-#layers [data-layer]{border-radius:18px}#layers #all,#layers #none{border:0;padding:0 6px;text-decoration:underline;text-underline-offset:3px}#layers #all{margin-left:auto}#tip{font-style:normal;font-size:13px;color:#ffd9a0;margin-left:6px;white-space:nowrap}@media(max-width:1270px){#tip{display:none}}#layers [data-layer][aria-pressed=true]{background:#dfe6ff;border-color:#dfe6ff;color:#0a0b16}
+#layers [data-layer]{border-radius:18px}#layers #all,#layers #none{border:0;padding:0 6px;text-decoration:underline;text-underline-offset:3px}#layers #all{margin-left:auto}#tip{font-style:normal;font-size:13px;color:#ffd9a0;margin-left:6px;white-space:nowrap}@media(max-width:1340px){#tip{display:none}}#layers [data-layer][aria-pressed=true]{background:#dfe6ff;border-color:#dfe6ff;color:#0a0b16}
 #acts [aria-pressed=true],#acts .lit,#acts [aria-expanded=true]{border-color:var(--ask);color:var(--ask)}
 #pipe{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
 .pick{position:relative;display:flex}.pick>button:not(.link)::after{content:"";display:inline-block;margin:0 -2px 2px 7px;border:4px solid transparent;border-top-color:currentColor;border-bottom:0;vertical-align:middle}
-.menu{position:absolute;z-index:5;left:0;bottom:calc(100% + 9px);min-width:190px;padding:6px;border-radius:12px;background:#1b1d33;border:1px solid #ffffff3d;box-shadow:0 10px 34px #000b;display:grid}.menu[hidden]{display:none}.pick:nth-last-child(-n+3) .menu{left:auto;right:0}
+.menu{position:absolute;z-index:5;left:0;bottom:calc(100% + 9px);min-width:222px;padding:6px;border-radius:12px;background:#1b1d33;border:1px solid #ffffff3d;box-shadow:0 10px 34px #000b;display:grid}.menu[hidden]{display:none}.pick:nth-last-child(-n+3) .menu{left:auto;right:0}
 .pick .menu.menu button{display:block;width:100%;height:auto;min-height:38px;padding:8px 12px;border:0;border-radius:8px;text-align:left;font-size:15px;color:var(--ink)}.pick .menu.menu button:hover,.pick .menu.menu button:focus-visible{background:#30355c}.pick .menu.menu button:disabled{opacity:.5;cursor:default;background:none}.pick .menu button small{display:block;font-size:12.5px;font-weight:400;color:#c4cbe2}.pick .menu hr{width:auto;margin:5px 8px;border:0;border-top:1px solid #ffffff26}
-#trip{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:center}#trip[hidden]{display:none}#stops{display:flex;flex-wrap:wrap;gap:4px 0;margin:0 8px 0 0;padding:0;list-style:none;font-size:14px;color:var(--dim)}#stops li{padding:5px 10px;border-radius:15px}#stops li+li{position:relative;margin-left:16px}#stops li+li::before{content:"";position:absolute;left:-13px;top:50%;width:10px;border-top:1.5px solid #ffffff4d}#stops [aria-current]{background:#dfe6ff;color:#0a0b16;font-weight:600}#next{min-width:128px;background:var(--ask);border-color:var(--ask);color:#1d1503}#next:hover{background:#ffe7b5}#next:disabled{background:none;color:var(--dim);border-color:#ffffff33;cursor:default}
+#trip,#route{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:center}#trip[hidden],#route[hidden]{display:none}#route{flex:0 1 auto}#route #legs{margin:0}#route #legs li{padding:5px 9px}#route #legs li+li{margin-left:14px}#skip.go{background:var(--ask);border-color:var(--ask);color:#1d1503}#stops,#legs{display:flex;flex-wrap:wrap;gap:4px 0;margin:0 8px 0 0;padding:0;list-style:none;font-size:14px;color:var(--dim)}#stops li,#legs li{padding:5px 10px;border-radius:15px}#stops li+li,#legs li+li{position:relative;margin-left:16px}#stops li+li::before,#legs li+li::before{content:"";position:absolute;left:-13px;top:50%;width:10px;border-top:1.5px solid #ffffff4d}#stops [aria-current],#legs [aria-current]{background:#dfe6ff;color:#0a0b16;font-weight:600}#next{min-width:128px;background:var(--ask);border-color:var(--ask);color:#1d1503}#next:hover{background:#ffe7b5}#next:disabled{background:none;color:var(--dim);border-color:#ffffff33;cursor:default}
 #rescue{order:-1;flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;border-bottom:1px solid var(--line);padding-bottom:12px}#rescue[hidden],#pipe[hidden],#rescue button[hidden]{display:none}#rescue button{height:38px;padding:0 15px;font-size:14px;border-radius:19px}#rescue span{font-size:14px;color:var(--dim)}#doctor,#help{background:var(--ask);border-color:var(--ask);color:#1d1503;height:46px!important;padding:0 24px!important;font-size:17px!important;border-radius:23px!important}#doctor:hover,#help:hover{background:#ffe7b5}
 .slide{flex:1 1 16rem;max-width:30rem}.slide b{color:var(--ink);font-weight:600}.slide input{display:block;width:100%;height:44px;margin:4px 0 0;accent-color:var(--ask)}
 #sky.aim{cursor:crosshair}
@@ -90,7 +91,7 @@ select{display:block;height:44px;margin-top:4px;background:#04040a;border:1px so
 #follow{height:38px;font-size:14px;margin-top:10px}
 
 @media(max-width:1420px){#layers button{padding:0 10px;font-size:13px}#layers{gap:5px}#modes button,#acts button,#gear{padding:0 10px;font-size:13px}#acts{gap:5px}}
-@media(max-width:1350px){#acts span{display:none}}
+@media(max-width:1060px){#acts>span{display:none}}
 @media(max-width:1000px){main{grid-template-columns:minmax(0,15rem) minmax(0,1fr) 13rem}#pulse strong{font-size:42px}}
 @media(max-width:760px){
 #water{display:none}
@@ -143,26 +144,21 @@ dialog code{font:.92em ui-monospace,Consolas,monospace;color:#ffd9a0}dialog pre 
     <ul id="organs" aria-label="Oxygen in each organ"></ul>
   </div>
   <footer>
-    <div id="modes" role="group" aria-label="Activity">
-      <span>Activity</span>
-      <button type="button" data-mode="rest" aria-pressed="true">Rest</button>
-      <button type="button" data-mode="run" aria-pressed="false">Run</button>
-      <button type="button" data-mode="hold" aria-pressed="false">Hold your breath</button>
-    </div>
     <div id="acts" role="group" aria-label="Actions">
       <span>Actions</span>
-      <div class="pick"><button type="button" id="eat" aria-haspopup="menu" aria-expanded="false" aria-controls="meal">Eat and drink</button><div class="menu" id="meal" role="menu" aria-label="Eat and drink" hidden><button type="button" role="menuitem" data-do="eat" id="eat-now">Eat a meal</button><button type="button" role="menuitem" data-do="drink" id="sip">Drink water</button><button type="button" role="menuitem" data-do="sweat">Sweat a lot</button><button type="button" role="menuitem" data-do="empty">Empty the bladder<small id="bladder"></small></button><hr><button type="button" role="menuitem" data-do="see-food">Show only food</button><button type="button" role="menuitem" data-do="see-waste">Show only waste</button></div></div>
+      <div class="pick"><button type="button" id="eat" aria-haspopup="menu" aria-expanded="false" aria-controls="meal">Eat and drink</button><div class="menu" id="meal" role="menu" aria-label="Eat and drink" hidden><button type="button" role="menuitem" data-do="eat" id="eat-now">Eat a meal</button><button type="button" role="menuitem" data-do="drink" id="sip">Drink water</button><button type="button" role="menuitem" data-do="sweat">Sweat a lot</button><button type="button" role="menuitem" data-do="empty">Empty the bladder<small id="bladder"></small></button><hr><button type="button" role="menuitem" data-do="see-food">Show only food</button><button type="button" role="menuitem" data-do="see-waste">Show only blood waste</button></div></div>
       <div class="pick"><button type="button" id="air" aria-haspopup="menu" aria-expanded="false" aria-controls="breath">Air</button><div class="menu" id="breath" role="menu" aria-label="Air" hidden><button type="button" role="menuitem" id="tank">Give oxygen</button><button type="button" role="menuitem" id="choke">Choke on food</button></div></div>
       <div class="pick"><button type="button" id="narrow" aria-haspopup="menu" aria-expanded="false" aria-controls="arteries">Narrow an artery</button><div class="menu" id="arteries" role="menu" aria-label="Narrow an artery" hidden><button type="button" role="menuitem" data-artery="heart">To the heart muscle</button><button type="button" role="menuitem" data-artery="brain">To the brain</button><button type="button" role="menuitem" data-artery="arms">To the arm muscles</button><button type="button" role="menuitem" data-artery="legs">To the leg muscles</button><button type="button" role="menuitem" data-artery="kidneys">To the kidneys</button><button type="button" role="menuitem" data-artery="gut">To the gut and liver</button></div></div>
       <button type="button" id="hurt" aria-pressed="false">Damage cells</button>
       <button type="button" id="pain" aria-pressed="false">Cause pain</button>
-      <div class="pick"><button type="button" id="stop" aria-haspopup="menu" aria-expanded="false" aria-controls="halt">Stop an organ</button><div class="menu" id="halt" role="menu" aria-label="Stop an organ" hidden><button type="button" role="menuitem" data-stop="heart">Heart</button><button type="button" role="menuitem" data-stop="lungs">Lungs</button><button type="button" role="menuitem" data-stop="kidneys">Kidneys</button><button type="button" role="menuitem" data-stop="brain">Brain</button></div></div>
+      <div class="pick"><button type="button" id="stop" aria-haspopup="menu" aria-expanded="false" aria-controls="halt">Emergency</button><div class="menu" id="halt" role="menu" aria-label="Emergency" hidden><button type="button" role="menuitem" id="attack">Heart attack<small>Ambulance and heart surgery</small></button><button type="button" role="menuitem" id="peak">Mountain rescue<small>Helicopter to the hospital</small></button><hr><button type="button" role="menuitem" data-stop="heart">Heart</button><button type="button" role="menuitem" data-stop="lungs">Lungs</button><button type="button" role="menuitem" data-stop="kidneys">Kidneys</button><button type="button" role="menuitem" data-stop="brain">Brain</button></div></div>
       <button type="button" id="give">Blood transfusion</button>
     </div>
     <div id="rescue" hidden>
+      <div id="route" hidden><ol id="legs" aria-label="Parts of the story"></ol><button type="button" id="skip">Skip ahead</button><button type="button" id="home">End the scene</button></div>
       <div id="trip" hidden><ol id="stops" aria-label="Stops of the ride"></ol><button type="button" id="next">Next stop</button><button type="button" id="auto" aria-pressed="false">By itself: off</button><button type="button" id="off">Leave the ride</button></div>
       <button type="button" id="doctor" hidden>Call the doctor</button>
-      <button type="button" id="help" hidden>Help: back blows and thrusts</button>
+      <button type="button" id="help" hidden>Help: back blows and Heimlich maneuver</button>
       <span id="aid" hidden>This is not a first-aid course. In real life, call for help.</span>
       <button type="button" id="sound" aria-pressed="true" hidden>Sound: on</button>
       <div id="pipe" hidden><span id="which-is"></span><label for="open" class="slide">How wide it is: <b id="open-is">fully open</b><input type="range" id="open" min="30" max="100" step="5" value="100"></label><button type="button" id="reopen">Open it again</button></div>
@@ -178,11 +174,10 @@ dialog code{font:.92em ui-monospace,Consolas,monospace;color:#ffd9a0}dialog pre 
       <button type="button" data-layer="muscles" aria-pressed="false">Muscles</button>
       <button type="button" data-layer="gut" aria-pressed="false">Gut and liver</button>
       <button type="button" data-layer="kidneys" aria-pressed="false">Kidneys</button>
-      <button type="button" data-layer="bones" aria-pressed="false">Bones</button>
       <button type="button" data-layer="cells" aria-pressed="false">Cells</button>
       <button type="button" data-layer="nerves" aria-pressed="false">Nerves</button>
       <button type="button" data-layer="food" aria-pressed="false">Food</button>
-      <button type="button" data-layer="waste" aria-pressed="false">Waste</button>
+      <button type="button" data-layer="waste" aria-pressed="false">Blood waste</button>
       <i id="tip">← Click to show</i>
       <button type="button" id="all">Show all</button>
       <button type="button" id="none">Hide all</button>
@@ -258,19 +253,19 @@ legs to cell 1204:  take  { amount: 0.23 }</code></pre>
   <p>The bone marrow easily replaces cells that wear out, but after bleeding it needs time. The pressure drops, and the brain makes the heart beat faster. A <b>transfusion</b> lets donor cells in through an arm vein, up to 12% of the blood at a time. In real life the donor's blood has to match the patient's blood group. That is left out here.</p>
 
   <h3>Eating, drinking and waste</h3>
-  <p>There are two kinds of waste. The <b>intestine</b> keeps what the body can't digest. The <b>kidneys</b> take out what the body's own cells leave in the blood, such as urea. That waste is drawn as yellow-green dots. Every bit is an actor that drifts with the blood. When it gets to a kidney, it sends <code>filter</code>, and the kidney answers <code>out</code>.</p>
-  <p>In <b>Eat and drink</b>, press <b>Show only food</b> or <b>Show only waste</b> to hide everything else and zoom in. <b>Show all</b> brings the rest back.</p>
+  <p>There are two kinds of waste, and they never mix. <b>Leftovers from food</b> are brown, stay in the gut and belong to the <b>Food</b> layer. <b>Blood waste</b> is yellow-green and has its own layer. The <b>intestine</b> keeps what the body can't digest. The <b>kidneys</b> take out what the body's own cells leave in the blood, such as urea. That waste is drawn as yellow-green dots. Every bit is an actor that drifts with the blood. When it gets to a kidney, it sends <code>filter</code>, and the kidney answers <code>out</code>.</p>
+  <p>In <b>Eat and drink</b>, press <b>Show only food</b> or <b>Show only blood waste</b> to hide everything else and zoom in. <b>Show all</b> brings the rest back.</p>
   <p><b>Eat a meal</b>, and the small intestine puts sugar into the blood, the pale dots. The liver stores some of it, and the organs use up the rest. <b>Drink water</b>, and the kidneys let the extra water out into the bladder. <b>Sweat a lot</b>, and they hold it back. When water runs low, the arteries tell the brain <code>thirsty</code>, and the outline of the body turns from blue to dusty brown.</p>
 
   <h3>Oxygen and choking</h3>
   <p>Under <b>Air</b>, a tank gives the lungs nearly pure oxygen. It helps weak lungs a lot, healthy lungs hardly at all, and people with too few blood cells only a little, because the cells that carry it are missing.</p>
-  <p>When food gets stuck in the windpipe, the lungs get <code>choke</code> and no breath comes in. All other actors work on until their stores run out. Only a helper from outside can send <code>clear</code>. This picture doesn't replace a first-aid course. The <a href="https://www.heart.org/en/news/2026/01/20/cpr-and-knowing-how-to-help-someone-choking-could-prevent-a-heart-crisis" style="color:#bcd2ff" target="_blank" rel="noopener">American Heart Association</a> explains what to do.</p>
+  <p>When food gets stuck in the windpipe, the lungs get <code>choke</code> and no breath comes in. All other actors work on until their stores run out. Only a helper from outside can send <code>clear</code>. The helper first gives five back blows, then five thrusts of the Heimlich maneuver. In real life you repeat both until the food is out. When somebody can't be reached around the belly, for example late in pregnancy, the thrusts go on the chest. Babies need other steps. When the person passes out, CPR starts. This picture doesn't replace a first-aid course. The <a href="https://www.heart.org/en/news/2026/01/20/cpr-and-knowing-how-to-help-someone-choking-could-prevent-a-heart-crisis" style="color:#bcd2ff" target="_blank" rel="noopener">American Heart Association</a> explains what to do.</p>
 
   <h3>Blood pressure</h3>
   <p>The arteries work it out from three things: how strongly the heart pumps, how much liquid there is, and how tight the vessels are. When liquid is lost, the vessels squeeze and the heart speeds up. That keeps the pressure up until about a quarter is gone, and then it falls. People who are low on iron have weak blood cells but enough liquid, so their pressure can be normal. The numbers are made up by the model.</p>
 
   <h3>A narrowed artery</h3>
-  <p>Blood meets two obstacles in a row: the narrow spot, and the small arteries behind it. When an organ runs low, its small arteries open wider, and at first that makes up for the narrow spot. But a pipe half as wide lets about sixteen times less through. So for a long time nothing seems wrong, then it suddenly matters, and first of all when the organ works hard. Set the leg artery to 40% and press <b>Run</b> to see it.</p>
+  <p>Blood meets two obstacles in a row: the narrow spot, and the small arteries behind it. When an organ runs low, its small arteries open wider, and at first that makes up for the narrow spot. But a pipe half as wide lets about sixteen times less through. So for a long time nothing seems wrong, then it suddenly matters, and first of all when the organ works hard. The profile <b>Narrowed leg arteries</b> shows it: press <b>Let this person run</b>.</p>
 
   <h3>Ride with a blood cell</h3>
   <p>You follow one real cell of the 6,000 for a whole round: from the heart to an organ, back to the heart, through the lungs and home again. At each stop, time almost stands still. The numbers are the ones this actor carries, and the messages are the ones it sends and gets.</p>
@@ -286,8 +281,9 @@ legs to cell 1204:  take  { amount: 0.23 }</code></pre>
 
   <h3>Who watches whom?</h3>
   <p>In Erlang, supervisors stand in a tree, with one at the top. The body has no such boss. It has many small supervisors: the bone marrow for blood cells, the tissue for body cells, and the kidneys, which send the marrow <code>epo</code> when the blood carries too little oxygen.</p>
-  <p>For whole organs there is none. <b>Stop an organ</b> makes that actor crash, and it is gone. Others may get the message <code>DOWN</code>, but none of them can start it again. Only the <b>doctor</b> can, an actor that stands outside the body and does nothing until you call. A shock restarts the heart with its old state. The lungs and the kidneys are replaced by machines. For the brain there is no replacement.</p>
+  <p>For whole organs there is none. <b>Emergency</b> can stop an organ. That makes that actor crash, and it is gone. Others may get the message <code>DOWN</code>, but none of them can start it again. Only the <b>doctor</b> can, an actor that stands outside the body and does nothing until you call. A shock restarts the heart with its old state. The lungs and the kidneys are replaced by machines. For the brain there is no replacement.</p>
   <p>When the heart stops and you call for help, the scene is much shorter than in real life. The doctor works alone here. In real life a whole team helps. They press on the chest 100 to 120 times a minute, and for about two minutes between two shocks. It often takes more than one shock. A shock only helps if the heart still quivers. Many people don't survive, but fast help makes it much more likely. See the <a href="https://cpr.heart.org/en/resources/what-is-cpr" target="_blank" rel="noopener">American Heart Association on CPR</a>. In real life, call the emergency number at once.</p>
+  <p><b>Emergency</b>, then <b>Heart attack</b>, tells the story of a bypass, from the first pain to the recovery. A minute here stands for hours and weeks. Two actors matter most: the arteries get <code>narrow</code> when the clot blocks the way, and the heart gets <code>still</code> while the heart-lung machine pumps. The facts come from the <a href="https://www.nhlbi.nih.gov/health/coronary-artery-bypass-grafting/during" target="_blank" rel="noopener">National Heart, Lung, and Blood Institute</a> and the <a href="https://www.heart.org/en/health-topics/heart-attack/warning-signs-of-a-heart-attack" target="_blank" rel="noopener">American Heart Association</a>.</p>
   <p>Watch the order in which things fail. When the heart stops, the brain faints first, then breathing stops. When the brain stops, the heart goes on for a while, because it makes its own beat.</p>
 
   <h3>The messages</h3>
@@ -311,12 +307,11 @@ legs to cell 1204:  take  { amount: 0.23 }</code></pre>
   </tbody></table></div>
   <p>The messages are real. The yellow and red lines are drawings of them, slowed down so that you can follow them. Only messages between organs are drawn, because the cells send hundreds every second.</p>
 
-  <h3>The three buttons</h3>
-  <ul>
-    <li><b>Run:</b> the leg muscles use up to 17 times as much oxygen. Their store drops, they ask, and the brain speeds up the heart and the breathing. Their small arteries open too, so that more of the blood goes there. The blood that comes back is much darker.</li>
-    <li><b>Hold your breath:</b> for a while nothing seems to happen, because the lungs still hold oxygen. Then the blood leaves the lungs less and less full. A faster heart can't help when there is no fresh air, so the brain slows it down instead, to save oxygen. When the brain itself runs low, it makes the lungs breathe.</li>
-    <li><b>Rest:</b> everything finds its way back to calm. After a run, that takes a little while.</li>
-  </ul>
+  <h3>Running</h3>
+  <p>Choose the profile <b>Running</b>, or press <b>Let this person run</b> in one of the others. The leg muscles then use up to 17 times as much oxygen. Their store drops, they ask, and the brain speeds up the heart and the breathing. Their small arteries open too, so that more of the blood goes there. The blood that comes back is much darker. After a run, it takes a little while until everything is calm again.</p>
+
+  <h3>Mountain rescue</h3>
+  <p><b>Emergency</b>, then <b>Mountain rescue</b>, shows what a torn artery does. The blood pressure falls and the heart races, until somebody stops the bleeding. The wound actor gets the message <code>press</code> when the tourniquet is tight. You can learn to stop a bleeding in a short course, see <a href="https://www.stopthebleed.org" target="_blank" rel="noopener">Stop the Bleed</a>. This picture can't replace it.</p>
 
   <h3>Profiles</h3>
   <p>The <b>Profile</b> button gives you bodies with something special about them, such as low iron or narrowed leg arteries. Only a few settings of the actors change. Low iron, for example, means that each new blood cell can carry less oxygen, and that the bone marrow makes fewer cells. All the rest follows by itself. The bodies are made up, and each profile has links to its sources.</p>
@@ -658,6 +653,11 @@ function heart(s, msg, self) {
     case "pump": {
       s.rate += (s.goal - s.rate) * .1;
       const t = now(); if (s.next < t) s.next = t;
+      if (s.still) {   // the heart-lung machine pumps instead: an even stream, without beats
+        const beat = { tag: "beat", at: s.next, period: .6, push: .052, flow: s.flow, shares: { ...shares } }; for (let i = 1; i <= lanes; i++) send("vessels-" + i, beat);
+        tell({ is: "beat", at: beat.at, period: beat.period, push: beat.push, flow: s.flow, rate: 0, machine: true }); send("arteries", { tag: "pulse", strong: .8, rate: 66 });
+        s.flow += beat.push; s.next += beat.period; sendAfter(Math.max(0, s.next - now() - .25), self, msg); return;
+      }
       const period = 60 / s.rate, stroke = .105 * (1 + .45 * Math.min(1, Math.max(0, s.rate - body.rest) / 90)) * 66 / body.rest * Math.min(1, .45 + s.oxygen) * (1 - .55 * s.waste);   // a fast heart pumps more with each beat, a starved heart pumps less
       const strong = Math.min(1, .45 + s.oxygen) * (1 - .55 * s.waste);
       const beat = { tag: "beat", at: s.next, period, push: stroke, flow: s.flow, shares: { ...shares } };
@@ -669,6 +669,7 @@ function heart(s, msg, self) {
       return;
     }
     case "faster": case "slower": s.goal = msg.rate; return;
+    case "still": s.still = msg.on; if (!msg.on) s.rate = 55; return;
     case "DOWN": s.goal = 95; return;       // without the brain, the heart keeps its own beat, a rather fast one
     case "waste": s.waste = msg.level; return;
     case "tick":
@@ -929,10 +930,10 @@ function tissue(s, msg, self) {
   switch (msg.tag) {
     case "damage": {
       const by = "wound-" + ++s.wounds;
-      spawn(by, wound, { at: msg.at, spans: msg.spans, near: msg.near, budget: msg.budget, leak: 1, age: 0, bled: 0, damaged: 0, regrown: 0, scars: 0, phase: "bleeding" });
+      spawn(by, wound, { at: msg.at, spans: msg.spans, near: msg.near, budget: msg.budget, leak: msg.leak ?? 1, age: 0, bled: 0, damaged: 0, regrown: 0, scars: 0, phase: "bleeding" });
       const hurt = { tag: "hurt", at: msg.at, reach: msg.reach, by };
       for (let i = 0, b = 0; i < fleshLife.length; i++, b += FIVE) if (fleshLife[i] === 1 && Math.abs(fleshBoard[b] - msg.at[0]) < msg.reach && Math.abs(fleshBoard[b + 1] - msg.at[1]) < msg.reach && Math.abs(fleshBoard[b + 2] - msg.at[2]) < msg.reach) send("t-" + (i + 1), hurt);
-      send(by, { tag: "clot" }); send("nerve-" + msg.near, { tag: "fire", way: msg.way });
+      send(by, { tag: "clot" });
       return;
     }
     case "poke": send("t-" + (msg.seat + 1), { tag: "poke", near: msg.near, way: msg.way }); return;
@@ -962,6 +963,7 @@ function wound(s, msg, self) {
   const news = () => tell({ is: "wound", name: self, at: s.at, phase: s.phase, bled: s.bled, damaged: s.damaged, regrown: s.regrown, scars: s.scars });
   switch (msg.tag) {
     case "bled": s.bled++; return;
+    case "press": s.budget = s.bled; return;   // somebody presses on it, or ties the leg off
     case "damaged": s.damaged++; return;
     case "regrown": case "scar":
       if (msg.tag === "scar") s.scars++; else s.regrown++;
@@ -1062,8 +1064,8 @@ const melt = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; retu
 const chain = (points, r, k = .01) => points.slice(1).map((p, i) => bone(points[i], p, r, r, k));
 
 const BODY = [
-  egg([0, 1.685, -.008], [.074, .09, .095]), egg([0, 1.612, .022], [.054, .068, .062], .04), bone([0, 1.648, .083], [0, 1.622, .1], .008, .013, .02),
-  egg([.075, 1.645, -.008], [.009, .03, .018], .008), bone([0, 1.42, -.02], [0, 1.58, -.012], .056, .05, .04),
+  egg([0, 1.685, -.008], [.074, .09, .095]), egg([0, 1.612, .022], [.054, .068, .062], .04),
+  bone([0, 1.42, -.02], [0, 1.58, -.012], .056, .05, .04),
   bone([.02, 1.49, -.03], [.15, 1.415, -.022], .035, .042, .05), egg([0, 1.33, -.008], [.162, .13, .098], .05), egg([.07, 1.325, .058], [.08, .058, .038], .04),
   egg([.178, 1.39, -.012], [.06, .062, .056], .05), egg([.105, 1.25, -.035], [.07, .13, .068], .05),
   egg([0, 1.17, .002], [.138, .16, .092], .06), egg([0, 1.04, .008], [.128, .13, .088], .06), egg([0, .935, -.004], [.158, .105, .096], .05),
@@ -1257,18 +1259,22 @@ function bits_of(meal, t, out) {
 }
 
 // ==== Shaders ====
-const VIEW = `uniform vec3 focus;uniform vec2 turn;uniform vec2 scale;uniform vec2 shift;uniform mat3 lay;uniform vec3 jolt;
+const VIEW = `uniform vec3 focus;uniform vec2 turn;uniform vec2 scale;uniform vec2 shift;uniform mat3 lay;uniform vec3 jolt;uniform vec2 bow;uniform float swing;
+vec2 lean(vec3 r){float a=bow.x*max(smoothstep(.88,1.12,r.y),smoothstep(.22,.26,abs(r.x)));return vec2(cos(a),sin(a));}
 vec3 spun(vec3 p){p=lay*p;float c=cos(turn.x),s=sin(turn.x);p=vec3(c*p.x+s*p.z,p.y,c*p.z-s*p.x);c=cos(turn.y);s=sin(turn.y);return vec3(p.x,c*p.y-s*p.z,c*p.z+s*p.y);}
 uniform mat3 armU[2];uniform mat3 armF[2];uniform vec3 armE[2];uniform float armOn[2];
 vec2 armW(vec3 q){float e=.185+max(0.,1.25-q.y)*.22,low=smoothstep(1.33,1.25,q.y);return vec2(mix(smoothstep(.13,.215,q.x),smoothstep(e-.007,e+.007,q.x),low),smoothstep(-.03,.03,dot(q-vec3(.285,1.13,-.022),vec3(.253,-.953,.163))));}
-vec3 bent(vec3 p){
-if(jolt.x!=0.&&p.y<.95&&abs(p.x)<.27){float s=p.x<0.?-jolt.x:jolt.x,b=smoothstep(.54,.44,p.y)*(.3+.9*max(0.,-s)),a=s*.62*smoothstep(.95,.8,p.y);vec2 r=vec2(p.y-.49,p.z);p.yz=vec2(.49+r.x*cos(b)-r.y*sin(b),r.y*cos(b)+r.x*sin(b));r=vec2(p.y-.92,p.z);p.yz=vec2(.92+r.x*cos(a)+r.y*sin(a),r.y*cos(a)-r.x*sin(a));}
+vec3 posed(vec3 p){
+if(bow.y>0.&&p.y<.54&&abs(p.x)<.27){float b=1.5*bow.y*smoothstep(.54,.44,p.y);vec2 r=vec2(p.y-.49,p.z);p.yz=vec2(.49+r.x*cos(b)-r.y*sin(b),r.y*cos(b)+r.x*sin(b));}
+if((jolt.x!=0.||swing!=0.)&&p.y<.95&&abs(p.x)<.27){float s=p.x<0.?-jolt.x:jolt.x,b=smoothstep(.54,.44,p.y)*(.12+1.45*max(0.,p.x<0.?-swing:swing)),a=s*.62*smoothstep(.95,.8,p.y);vec2 r=vec2(p.y-.49,p.z);p.yz=vec2(.49+r.x*cos(b)-r.y*sin(b),r.y*cos(b)+r.x*sin(b));r=vec2(p.y-.92,p.z);p.yz=vec2(.92+r.x*cos(a)+r.y*sin(a),r.y*cos(a)-r.x*sin(a));}
 if(jolt.y!=0.){vec2 d=(p.xy-vec2(0.,1.29))/vec2(.1,.12);p.z-=jolt.y*exp(-dot(d,d))*smoothstep(-.06,.09,p.z);}
 if(jolt.z!=0.){float q=(p.y-1.05)/.62;p.z+=jolt.z*max(0.,1.-q*q);}
 int i=p.x<0.?1:0;if(armOn[i]<.5||abs(p.x)<.12)return p;vec3 q=vec3(abs(p.x),p.yz);vec2 w=armW(q);const vec3 S=vec3(.19,1.385,-.012);
 vec3 a=S+armU[i]*(q-S),b=armE[i]+armF[i]*(q-vec3(.285,1.13,-.022));q=mix(q,mix(a,b,w.y),w.x);return vec3(i==1?-q.x:q.x,q.yz);}
-vec3 turned(vec3 p,vec3 n){int i=p.x<0.?1:0;if(armOn[i]<.5||abs(p.x)<.12)return n;float s=i==1?-1.:1.;vec2 w=armW(vec3(abs(p.x),p.yz));n.x*=s;n=mix(n,mix(armU[i]*n,armF[i]*n,w.y),w.x);n.x*=s;return n;}
-vec4 see(vec3 p){p=spun(bent(p)-focus);float w=max(.08,1.-p.z*.2);return vec4(p.xy*scale+shift*w,0.,w);}`;
+vec3 bent(vec3 p){vec3 q=posed(p);if(bow.x!=0.){vec2 l=lean(p),r=q.yz-vec2(.95,-.02);q.yz=vec2(.95+r.x*l.x-r.y*l.y,-.02+r.y*l.x+r.x*l.y);}return q;}
+vec3 facing(vec3 p,vec3 n){int i=p.x<0.?1:0;if(armOn[i]<.5||abs(p.x)<.12)return n;float s=i==1?-1.:1.;vec2 w=armW(vec3(abs(p.x),p.yz));n.x*=s;n=mix(n,mix(armU[i]*n,armF[i]*n,w.y),w.x);n.x*=s;return n;}
+vec3 turned(vec3 p,vec3 n){n=facing(p,n);if(bow.x!=0.){vec2 l=lean(p);n.yz=vec2(n.y*l.x-n.z*l.y,n.z*l.x+n.y*l.y);}return n;}
+vec4 see(vec3 p){p=spun(bent(p)-focus);float w=max(.08,1.-p.z*.2);return vec4(p.xy*scale+shift*w,clamp(-p.z*.06,-.95,.95)*w,w);}`;
 const HEAD = "#version 300 es\nprecision highp float;precision highp int;";
 function make(vs, fs) {
   const p = gl.createProgram();
@@ -1279,9 +1285,23 @@ function make(vs, fs) {
 }
 const COUNT = NAMES.length, QUAD = "out vec2 q;void main(){q=vec2((gl_VertexID&1)*2,(gl_VertexID&2));gl_Position=vec4(q*2.-1.,0.,1.);}";
 const programs = () => ({
-  body: make(VIEW + "layout(location=0)in vec3 p;layout(location=1)in vec3 n;out vec3 v;out float y;void main(){v=spun(turned(p,n));y=p.y;gl_Position=see(p);}",
-    `in vec3 v;in float y;uniform float dry;uniform vec4 coat;uniform float zap;out vec4 o;void main(){float r=1.-abs(normalize(v).z);float lit=.028+.5*pow(r,2.6)+.5*pow(r,9.)+zap*(.1+.5*r);
-o=vec4(mix(mix(mix(vec3(.16,.36,.95),vec3(.45,.8,1.),r*r),mix(vec3(.62,.36,.16),vec3(.95,.72,.42),r*r),dry),mix(coat.rgb*.6,mix(coat.rgb,vec3(1.),.45),r*r),coat.a)*lit*(1.-.25*dry)*(.72+.28*smoothstep(0.,1.5,y)),0.);}`),
+  body: make(VIEW + "layout(location=0)in vec3 p;layout(location=1)in vec3 n;out vec3 v;out float y;out vec3 rest;uniform float puff;void main(){vec3 m=turned(p,n);v=spun(m);y=p.y;rest=p;float quilt=abs(sin((p.y-.93)*56.))*step(.93,p.y);vec3 q=spun(bent(p)+m*puff*(.55+.75*quilt)*smoothstep(.0,.05,p.y)*smoothstep(1.53,1.5,p.y)-focus);float w=max(.08,1.-q.z*.2);gl_Position=puff>0.?vec4(q.xy*scale+shift*w,clamp(-q.z*.06,-.95,.95)*w,w):see(p);}",
+    `in vec3 v;in float y;in vec3 rest;uniform float scrubs,tone,cut;uniform float dry;uniform vec4 coat;uniform float zap,veil,back;out vec4 o;void main(){float r=1.-abs(normalize(v).z);float lit=.028+.5*pow(r,2.6)+.5*pow(r,9.)+zap*(.1+.5*r);
+o=vec4(mix(mix(mix(vec3(.16,.36,.95),vec3(.45,.8,1.),r*r),mix(vec3(.62,.36,.16),vec3(.95,.72,.42),r*r),dry),mix(coat.rgb*.6,mix(coat.rgb,vec3(1.),.45),r*r),coat.a)*lit*(1.-veil)*mix(1.,1.45*smoothstep(-.1,.14,v.z),back)*(1.-.25*dry)*(.72+.28*smoothstep(0.,1.5,y)),0.);
+if(cut>0.&&scrubs<.5&&rest.z>-.01){float w=.004+.074*cut,e=length(vec2(rest.x/w,(rest.y-1.295)/(.135+.01*cut))),in_=smoothstep(1.03,.97,e);o.rgb=o.rgb*(1.-.93*in_)+vec3(.45,.9,1.)*cut*.75*exp(-pow((e-1.)/(.05+.03*(1.-cut)),2.));}
+if(scrubs>3.5&&scrubs<4.5){vec3 n=normalize(v);float sun=max(0.,dot(n,normalize(vec3(.6,.62,.3)))),far=smoothstep(-17.,-4.,rest.z),snow=smoothstep(-2.6,-.6,rest.y+.5*sin(rest.x*2.1)*sin(rest.z*1.7))*(1.-tone);vec3 c=mix(vec3(.07,.10,.2),vec3(.5,.62,.9),snow)*(.16+.95*sun)+vec3(.02,.04,.09);c=mix(vec3(.035,.055,.13),c,.25+.75*far);o=vec4(c*mix(.62,.5,tone),.97)*(1.-veil);return;}
+if(scrubs>.5){vec3 n=normalize(v);float ax=abs(rest.x),sleeve=.185+max(0.,1.25-y)*.22,arm=smoothstep(sleeve-.004,sleeve+.004,ax)*step(y,1.33);
+float neck=1.49-.09*exp(-pow(rest.x/.055,2.))*step(0.,rest.z),cloth=smoothstep(neck+.004,neck-.004,y)*smoothstep(.085,.095,y)*(1.-arm*smoothstep(1.2,1.19,y));float cap=smoothstep(1.728,1.733,y-rest.z*.42+.012*sin(rest.x*90.)*step(1.5,scrubs)),shoe=smoothstep(.088,.084,y);if(scrubs<1.5)cloth=max(cloth,cap);
+float band=scrubs>1.5&&scrubs<2.5||scrubs>5.5?max(smoothstep(.013,.009,abs(y-1.2))*(1.-arm),max(smoothstep(.012,.008,abs(y-.36)),smoothstep(.012,.008,abs(y-1.225))*arm)):0.;
+if(n.z<=0.)discard;{float lit2=.2+.62*max(0.,dot(n,normalize(vec3(-.35,.6,.75))))+.25*pow(1.-n.z,3.);float seam=1.-.35*exp(-pow((y-.985)/.006,2.))*step(ax,.22);
+vec3 skin=mix(vec3(.88,.68,.57),vec3(.42,.26,.18),tone)*lit2*.75,dress=mix(coat.rgb*.62*seam,vec3(.8,.86,.8),band)*lit2,c=mix(skin,dress,cloth);if(scrubs>1.5)c=mix(c,mix(vec3(.2,.13,.08),vec3(.07,.06,.06),tone)*(.5+lit2),cap);c=mix(c,vec3(.12,.13,.17)*(.4+lit2),shoe);
+if(scrubs>4.5){float hand=smoothstep(.845,.838,y)*arm,boot=smoothstep(.205,.2,y)*(1.-arm),top=smoothstep(.925,.935,y),collar=smoothstep(1.565,1.558,y),snowy=step(scrubs,5.5);
+float line_=1.-.45*exp(-pow(sin((y-.93)*56.)/.16,2.))*snowy*top,hat=smoothstep(1.7,1.705,y-rest.z*.32),brim=hat*smoothstep(1.735,1.73,y-rest.z*.32);
+vec3 pants=mix(coat.rgb*.62,vec3(.1,.14,.24),snowy),wear=mix(pants,coat.rgb*.7*line_,max(top,arm));if(snowy<.5)wear=mix(wear,vec3(.82,.86,.8),band);
+wear=mix(wear,mix(vec3(.13,.14,.18),vec3(.62,.14,.13),snowy),hand);wear=mix(wear,mix(vec3(.1,.1,.12),vec3(.3,.19,.11),snowy),boot);
+c=mix(skin,wear*lit2,collar);vec3 cap_=mix(vec3(.8,.84,.9),mix(vec3(.62,.14,.13)*(.86+.14*sin(rest.x*260.)),vec3(.13,.18,.36),brim),snowy);c=mix(c,cap_*lit2*.95,hat);
+if(snowy<.5){float visor=smoothstep(.0,.012,rest.z-.03)*smoothstep(1.628,1.634,y)*smoothstep(1.71,1.704,y);c=mix(c,vec3(.1,.16,.24)+vec3(.5,.6,.7)*pow(max(0.,dot(n,normalize(vec3(-.3,.5,.8)))),12.),visor);}}
+o=vec4(c,.95)*(1.-veil);}}}`),
   organs: make(VIEW + `uniform vec3 mid[${COUNT}];uniform float grow[${COUNT}];uniform vec4 tint[${COUNT}];layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in float of;out vec3 v;out vec4 c;
 void main(){int i=int(of+.5);v=spun(turned(p,n));c=tint[i];gl_Position=see(mid[i]+(p-mid[i])*grow[i]);}`,
     `in vec3 v;in vec4 c;out vec4 o;void main(){vec3 n=normalize(v);float r=1.-abs(n.z);float lit=.07+.12*max(0.,n.y*.6+abs(n.z)*.4)+.75*pow(r,2.2);o=vec4(c.rgb*lit*c.a,.05*c.a);}`),
@@ -1464,7 +1484,7 @@ function start(cells) {
   gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, buffers[0]); gl.bufferData(gl.ARRAY_BUFFER, now.rows, gl.DYNAMIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 28, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, 16);
   gl.bindBuffer(gl.ARRAY_BUFFER, buffers[1]); gl.bufferData(gl.ARRAY_BUFFER, drift, gl.STATIC_DRAW); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
-  Object.assign(state, { mode: "rest", since: 0, forced: -99, held: false, made: 0, goal: 66, rate: 66, asked: {}, blood: 1, wound: null, drip: null, enough: undefined, stopped: {}, machines: {}, waste: 0, bladder: .15, bp: null, tank: false, choke: false, cleared: undefined, tanked: undefined, chase: undefined, meal: undefined, drink: undefined, sweat: undefined, stool: undefined, emptied: undefined, faint: false, help: undefined, treated: undefined, scene: undefined, nurse: undefined, vent: false, narrow: { organ: choice, open: 1 }, level: Object.fromEntries(ORDER.map((k) => [k, .98])) }); $("open").value = 100; aim(false); show_narrow(); stops(); airs(); state.thrust = undefined; clear_scene(); tale = ""; packets.length = signals.length = 0; state.iron = state.signal = state.sore = state.felt = state.pulled = undefined; $("log").textContent = ""; pick(null); press("rest");
+  Object.assign(state, { mode: "rest", since: 0, forced: -99, held: false, made: 0, goal: 66, rate: 66, asked: {}, blood: 1, wound: null, drip: null, enough: undefined, stopped: {}, machines: {}, waste: 0, bladder: .15, bp: null, tank: false, choke: false, cleared: undefined, tanked: undefined, chase: undefined, meal: undefined, drink: undefined, sweat: undefined, stool: undefined, emptied: undefined, faint: false, help: undefined, treated: undefined, scene: undefined, nurse: undefined, vent: false, narrow: { organ: choice, open: 1 }, level: Object.fromEntries(ORDER.map((k) => [k, .98])) }); $("open").value = 100; aim(false); show_narrow(); stops(); airs(); state.thrust = undefined; clear_scene(); tale = ""; packets.length = signals.length = 0; state.iron = state.signal = state.sore = state.felt = state.pulled = undefined; $("log").textContent = ""; pick(null);
   const retry = () => { if (u !== now || now.ran || ways.length < 2) return false; ways.shift(); start(cells); return true; };
   state.blood = 1 - (PROFILES[who].body?.missing ?? 0);
   for (let me = 0; me < (solo ? 1 : lanes + 1); me++) {
@@ -1527,7 +1547,7 @@ function event(e) {
   if (e.is === "meal") { state.meal = e.at; u.meals.push({ at: e.at }); note("Stomach: a <b>meal</b> is coming down"); return; }
   if (e.is === "drink") { state.drink = e.at; u.meals.push({ at: e.at, water: true }); note("Stomach: <b>water</b> is coming down"); return; }
   if (e.is === "tank") { state.tank = e.on; state.tanked = clock(); note(e.on ? "Lungs: <b>oxygen</b> from a tank" : "Lungs: ordinary air again"); airs(); return; }
-  if (e.is === "choke") { state.choke = e.on; if (e.on) state.choked = clock(); else state.cleared = clock(); note(e.on ? "Windpipe: <b>blocked</b>. No air gets through" : "Windpipe: free again", e.on); airs(); return; }
+  if (e.is === "choke") { state.choke = e.on; if (e.on) { state.choked = clock(); state.thrust = state.aid = undefined; } else state.cleared = clock(); note(e.on ? "Windpipe: <b>blocked</b>. No air gets through" : "Windpipe: free again", e.on); airs(); return; }
   if (e.is === "stool") { state.stool = clock(); note("Large intestine: the leftovers leave the body"); return; }
   if (e.is === "breath") { state.breath = e; return; }
   if (e.is === "held") {
@@ -1559,14 +1579,12 @@ function event(e) {
 }
 
 // ==== Buttons ====
-function press(mode) { every("#modes button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode))); }
 function set_mode(mode) {
   if (!u) return;
-  state.mode = mode; state.since = clock(); state.asked = {}; state.forced = -99; press(mode);
+  state.mode = mode; state.since = clock(); state.asked = {}; state.forced = -99; const b = $("jog"); if (b) { b.setAttribute("aria-pressed", String(mode === "run")); b.textContent = mode === "run" ? "Let this person rest" : "Let this person run"; }
   mail(["legs", { tag: "work", hard: mode === "run" }], ["arms", { tag: "work", hard: mode === "run" }], ["lungs", { tag: mode === "hold" ? "hold" : "breathe" }]);
   story();
 }
-$("modes").onclick = (e) => { const b = e.target.closest("button"); if (b) set_mode(b.dataset.mode); };
 $("how").onclick = () => { $("info").showModal(); $("info").scrollTop = 0; };
 $("shut").onclick = () => $("info").close();
 $("info").onclick = (e) => { if (e.target === $("info")) $("info").close(); };
@@ -1589,12 +1607,12 @@ mind_menus(document); for (const [b, m] of MENUS) $(b).onclick = () => menu(m);
 /** The next step is always in plain sight: calling the doctor, helping somebody who chokes, or opening the artery again. */
 function rescue() {
   const down = Object.keys(state.stopped).length > 0, busy = Boolean(state.scene && clock() < state.scene.at + state.scene.plan.treat - .3), tight = state.narrow.open < 1;
-  $("doctor").hidden = !down || busy; $("sound").hidden = !down && !busy; $("help").hidden = $("aid").hidden = !state.choke; $("trip").hidden = !ride; $("pipe").hidden = !tight && !$("open").matches(":active"); $("rescue").hidden = [...$("rescue").children].every((c) => c.hidden);
+  $("doctor").hidden = !down || busy; $("sound").hidden = !down && !busy; $("help").hidden = !state.choke || helping(clock()) >= 0; $("help").textContent = state.faint ? "Help: start CPR" : "Help: back blows and Heimlich maneuver"; $("aid").hidden = !state.choke && helping(clock()) < 0; if (!$("aid").hidden) $("sound").hidden = false; $("trip").hidden = !ride; $("route").hidden = !telling(); if (telling()) $("sound").hidden = false; $("pipe").hidden = telling() || !tight && !$("open").matches(":active"); $("rescue").hidden = [...$("rescue").children].every((c) => c.hidden);
 }
 $("gear").onclick = () => { $("set").hidden = !$("set").hidden; $("gear").setAttribute("aria-expanded", String(!$("set").hidden)); };
 $("tank").onclick = () => { layer("lungs", true); mail(["lungs", { tag: "tank", on: !state.tank }]); };
 $("choke").onclick = () => { for (const k of ["skin", "lungs"]) layer(k, true); follow = false; cam.want = 1; pick(null); mail(["lungs", { tag: "choke" }]); };
-$("help").onclick = () => { if (!state.choke) return; state.thrust = clock(); note("Helper: <b>back blows and thrusts</b>"); later(2.1, () => mail(["lungs", { tag: "clear" }])); airs(); };
+$("help").onclick = () => { if (!state.choke || helping(clock()) >= 0) return; wake_sound(); state.thrust = clock(); state.aid = state.faint ? "floor" : "stand"; note(state.aid === "floor" ? "Helper: <b>chest compressions</b>" : "Helper: <b>back blows and Heimlich maneuver</b>"); later(state.aid === "floor" ? AID.awake : AID.out, () => mail(["lungs", { tag: "clear" }])); airs(); };
 const later = (seconds, act) => { const was = u, due = clock() + seconds, look = setInterval(() => { if (u !== was) clearInterval(look); else if (clock() >= due) { clearInterval(look); act(); } }, 60); };
 function airs() { $("tank").setAttribute("aria-pressed", String(state.tank)); $("tank").textContent = state.tank ? "Take the oxygen away" : "Give oxygen"; $("choke").disabled = state.choke; $("air").classList.toggle("lit", state.tank || state.choke); rescue(); }
 document.querySelectorAll("[data-do]").forEach((b) => { b.onclick = () => {
@@ -1616,7 +1634,7 @@ $("doctor").onclick = () => { wake_sound(); mail(["doctor", { tag: "help" }]); }
 /** Which organs can still be stopped, and whether the doctor has something to do. */
 function stops() {
   const down = Object.keys(state.stopped);
-  every("[data-stop]").forEach((b) => { b.disabled = Boolean(state.stopped[b.dataset.stop] || state.machines[b.dataset.stop]); b.textContent = `${ORGANS[b.dataset.stop].short ?? ORGANS[b.dataset.stop].name}${state.stopped[b.dataset.stop] ? ": stopped" : state.machines[b.dataset.stop] ? ": by machine" : ""}`; });
+  every("[data-stop]").forEach((b) => { b.disabled = Boolean(state.stopped[b.dataset.stop] || state.machines[b.dataset.stop]); b.textContent = `${state.stopped[b.dataset.stop] || state.machines[b.dataset.stop] ? ORGANS[b.dataset.stop].short ?? ORGANS[b.dataset.stop].name : "Stop the " + (ORGANS[b.dataset.stop].short ?? ORGANS[b.dataset.stop].name).toLowerCase()}${state.stopped[b.dataset.stop] ? ": stopped" : state.machines[b.dataset.stop] ? ": by machine" : ""}`; });
   rescue(); $("stop").classList.toggle("lit", down.length > 0);
 }
 /** The slider: how wide the artery still is, compared with a healthy one. */
@@ -1627,10 +1645,10 @@ document.querySelectorAll("[data-artery]").forEach((b) => { b.onclick = () => { 
 $("reopen").onclick = () => { $("open").value = 100; set_narrow(); };
 $("again").onclick = () => { cam.want = 1; cam.yaw = -.32; cam.pitch = .06; start(Number($("many").value)); };
 const FIRST = ["skin"];   // only the skin at first, so that people see what the buttons are for
-const NEEDS = { iron: ["bones"], bleed: ["bones"], legs: ["muscles"], athlete: ["muscles"], lungs: ["lungs"], kidneys: ["kidneys", "waste"], dry: ["kidneys"] };   // parts that a profile is about
-const layers = Object.fromEntries(["skin", "blood", "brain", "heart", "lungs", "muscles", "gut", "kidneys", "bones", "cells", "nerves", "food", "waste"].map((k) => [k, FIRST.includes(k)]));
+const NEEDS = { run: ["muscles", "lungs"], legs: ["muscles"], athlete: ["muscles"], lungs: ["lungs"], kidneys: ["kidneys", "waste"], dry: ["kidneys"] };   // parts that a profile is about
+const layers = Object.fromEntries(["skin", "blood", "brain", "heart", "lungs", "muscles", "gut", "kidneys", "cells", "nerves", "food", "waste"].map((k) => [k, FIRST.includes(k)]));
 /** Which layer a part of the body belongs to. */
-const LAYER = { arms: "muscles", legs: "muscles", marrow: "bones", air: "lungs", bladder: "kidneys", ureters: "kidneys" }, shown = (part) => layers[LAYER[part] ?? part];
+const LAYER = { arms: "muscles", legs: "muscles", marrow: "blood", air: "lungs", bladder: "kidneys", ureters: "kidneys" }, shown = (part) => layers[LAYER[part] ?? part];
 function layer(k, on) { layers[k] = on; every(`[data-layer=${k}]`)[0].setAttribute("aria-pressed", String(on)); if (k === "blood" && !on && typeof picked === "number") pick(null); if (k === "cells" && !on && is_flesh(picked)) pick(null); address(); }
 /** The address of the page always says what you see, so a view can be kept as a bookmark or sent as a link. */
 let writing;
@@ -1646,6 +1664,7 @@ function address() {
 function asked() {
   const q = new URLSearchParams(location.search), want = (q.get("show") ?? "").toLowerCase().split(/[ ,+]+/).filter((k) => k in layers || k === "all" || k === "none");
   become(Object.hasOwn(PROFILES, q.get("profile") ?? "") ? q.get("profile") : "healthy");
+  if (PROFILES[who].mode) when(() => u?.beats.length > 2, () => { if (who === "run") set_mode("run"); });
   const on = want.length ? want : who === "healthy" ? FIRST : [...FIRST, "blood", "heart", ...(NEEDS[who] ?? [])];
   for (const k of Object.keys(layers)) layer(k, on.includes("all") || on.includes(k));
   $("tip").hidden = want.length > 0;
@@ -1694,15 +1713,23 @@ $("hurt").onclick = (e) => {
 };
 addEventListener("keydown", (e) => { if (e.key === "Escape" && aiming) aim(false); });
 /** Damages the cells around one body cell. The page works out which vessels run there, and each cell decides for itself whether it was hit. */
-function damage(i) {
-  aim(false);
+/** The message that tells the tissue where it is hurt, which vessels are open, and how much blood may get lost. */
+function damage_mail(i, much = .1) {
   const f = shapes.flesh.flesh, n = shapes.flesh.look, at = [0, 1, 2].map((j) => f[i * 5 + j] - n[i * 9 + 3 + j] * .012), far = [], spans = {};
   for (const r of routes) { if (r.organ === "donor" || r.organ === "marrow") continue; const d = []; for (let j = 0; j < N; j++) { const o = (r.no * 2 * N + j) * 4; d.push(Math.hypot(table[o] - at[0], table[o + 1] - at[1], table[o + 2] - at[2])); } far.push([r, d, Math.min(...d)]); }
   const reach = Math.max(.05, Math.min(...far.map((x) => x[2])) + .012);
   for (const [r, d] of far) { const a = d.findIndex((x) => x < reach); let b = N - 1; while (b > a && d[b] >= reach) b--; if (a >= 0) spans[r.no] = [r.long * a / (N - 1), r.long * (b + 1) / (N - 1)]; }
   let near = "gut", least = 9; for (const k of ["arms", "legs", "gut", "lungs"]) for (const q of NERVES[k]) { const d = Math.hypot(q[0] - Math.abs(at[0]), q[1] - at[1], q[2] - at[2]); if (d < least && (k === "arms" || k === "legs" ? q[0] > .05 : true)) { least = d; near = k; } }
-  mail(["tissue", { tag: "damage", at, spans, near, way: way_of(spot_on(i)), reach: .05, budget: Math.round(u.cells * .1) }]);
+  return { tag: "damage", at, spans, near, reach: .05, budget: Math.round(u.cells * much) };
+}
+function damage(i) {
+  aim(false); mail(["tissue", damage_mail(i)]);
   u.wounds = (u.wounds ?? 0) + 1; pick("wound-" + u.wounds); follow = true; card();
+  // First a short look at the damage from close up. Then back out, in time to see the signal run to the brain.
+  const wound = picked, spot = spot_on(i), way = way_of(spot); later(3.2, () => {
+    if (picked === wound && follow) { follow = false; cam.want = 1; card(); } for (const k of ["nerves", "brain"]) layer(k, true);
+    later(.9, () => { state.sore = { at: spot, when: clock() }; mail(["nerve-" + way.near, { tag: "fire", way }]); });
+  });
 }
 $("give").onclick = () => { layer("blood", true); if (u?.beats.length) mail(["marrow", { tag: "transfusion" }]); };
 const plain = () => document.body.classList.contains("patient");
@@ -1712,6 +1739,7 @@ $("patient").onchange = (e) => patient(e.target.checked);
 /** The people you can choose from. body: what is different in the actors. links: where the facts come from. */
 const PROFILES = {
   healthy: { name: "Healthy body", line: "Everything works as it should. A good place to start." },
+  run: { name: "Running", line: "A healthy person on a run. The heart races, and most of the blood goes to the legs.", mode: "run" },
   iron: { name: "Low on iron (anemia)", line: "The blood cells are small and pale, and carry less oxygen.", body: { missing: .12, carry: .62, marrow: .05 },
     about: "The body needs iron to make hemoglobin, the red stuff in blood cells that holds oxygen. Without enough iron, the bone marrow makes fewer cells, and they are smaller and paler. The heart beats faster to make up for it.",
     signs: "Tiredness, pale skin, cold hands and feet, dizziness, getting out of breath. Mild cases may have no signs.", helps: "Often iron pills for some months, and finding out why iron is low. A transfusion is for severe cases.",
@@ -1761,13 +1789,14 @@ $("enough").onclick = () => $("choose").close();
 $("choose").onclick = (e) => { const b = e.target.closest("[data-who]"); if (b) { $("choose").close(); take(b.dataset.who); } else if (e.target === $("choose")) $("choose").close(); };
 /** Starts a new body with this profile. */
 /** Somebody chose a profile: also show the parts it is about. */
-function take(k) { become(k); if (who !== "healthy") for (const k of ["blood", "heart", ...(NEEDS[who] ?? [])]) layer(k, true); address(); }
+function take(k) { become(k); if (PROFILES[k].mode) { waiting++; when(() => u?.beats.length > 2, () => { if (who === k) set_mode(PROFILES[k].mode); }); } if (who !== "healthy") for (const k of ["blood", "heart", ...(NEEDS[who] ?? [])]) layer(k, true); address(); }
 function become(k) {
   who = k; const p = PROFILES[k]; $("profile").innerHTML = `Profile<b>: ${p.name}</b>`;
   every("[data-who]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.who === k)));
   $("about").hidden = !p.about; document.body.classList.toggle("with-about", Boolean(p.about));
   if (p.about) {
-    $("about").innerHTML = `<details ${innerWidth > 760 ? "open" : ""}><summary>${p.name}</summary><p>${p.about}</p><p><b>Signs:</b> ${p.signs}</p>${p.helps ? `<p><b>What can help:</b> ${p.helps}</p>` : ""}<p class="more">Read more: ${p.links.map(([name, url]) => `<a href="${url}" target="_blank" rel="noopener">${name}</a>`).join(", ")}</p></details>${p.act ? `<button type="button" id="treat">${p.act[0]}</button>` : ""}`;
+    $("about").innerHTML = `<details ${innerWidth > 760 ? "open" : ""}><summary>${p.name}</summary><p>${p.about}</p><p><b>Signs:</b> ${p.signs}</p>${p.helps ? `<p><b>What can help:</b> ${p.helps}</p>` : ""}<p class="more">Read more: ${p.links.map(([name, url]) => `<a href="${url}" target="_blank" rel="noopener">${name}</a>`).join(", ")}</p></details><div class="does">${p.act ? `<button type="button" id="treat">${p.act[0]}</button>` : ""}${p.tales?.run || p.narrow ? `<button type="button" id="jog" aria-pressed="false">Let this person run</button>` : ""}</div>`;
+    if ($("jog")) $("jog").onclick = () => { if (u?.beats.length) set_mode(state.mode === "run" ? "rest" : "run"); };
     if (p.act) $("treat").onclick = () => { if (u?.beats.length) p.act[1](); };
   }
   cam.want = 1; start(Number($("many").value));
@@ -1790,7 +1819,7 @@ const TALES = {
   fire: ["The nerves are firing", "Nerve endings in the skin noticed it. Electric signals race along the nerve towards the brain."],
   reflex: ["The spine reacts first", "It tells the muscles to pull away before the brain even knows. The pain signal travels on, up to the brain."],
   felt: ["Now the brain feels it", "Only here does the signal turn into pain. The heart beats a little faster for a moment. In real life, all this takes less than a second."],
-  bleed: ["Cells are damaged", "The nerve carries pain to the brain. Vessels are open, so blood leaks out until tiny platelets plug the hole."],
+  bleed: ["Cells are damaged", "Vessels are open, so blood leaks out until tiny platelets plug the hole. The nerves here are about to report it to the brain."],
   mend: ["The wound is healing", "The bleeding has stopped. Living cells at the edge now divide, and the gap closes from the outside in."],
   healed: ["Healed", "New cells have filled the gap. In real life this takes days or weeks. The lost blood takes even longer to replace."],
   scar: ["A scar stays", "Most tissue can grow new cells. The brain and the heart muscle hardly can, so the gray spots stay."],
@@ -1803,10 +1832,13 @@ const TALES = {
 };
 const HALTS = {
   "air choke": ["Choking", "Food went into the windpipe instead of the gullet, so no air gets through. Hands at the throat are the sign for \"I am choking\". The oxygen left in the lungs lasts only a short while."],
-  "air faint": ["Fainted from choking", "The brain has run out of oxygen. In real life: call an ambulance, and start chest compressions."],
-  "air help": ["Somebody helps", "Five firm blows between the shoulder blades, then five thrusts into the belly. They push the air left in the lungs up from below, like a cork out of a bottle."],
+  "air faint": ["Fainted from choking", "The brain has run out of oxygen, and the person falls. In real life: call 911 or your local emergency number at once, and start CPR."],
+  "air help": ["Somebody helps", "In real life, one person calls 911 or the local emergency number, and another starts to help right away."],
+  "air blows": ["First: five back blows", "The helper bends the person forward, holds the chest with one hand, and hits firmly between the shoulder blades with the heel of the other."],
+  "air heimlich": ["Then: the Heimlich maneuver", "From behind, a fist goes just above the navel, and the other hand holds it. Five quick thrusts, inward and upward. The air left in the lungs pushes the food out like a cork."],
+  "air floor": ["Fainted: now it is CPR", "The person no longer responds, so the helper presses on the chest. In real life, that goes on until the ambulance takes over."],
   "air clear": ["The food is out", "Air streams in again, and the blood turns bright. In real life, see a doctor afterwards."],
-  "air tank": ["Oxygen from a tank", "Healthy blood is nearly full already, so extra oxygen changes little here. It does fill the lungs with a bigger store. Try holding your breath now."],
+  "air tank": ["Oxygen from a tank", "Healthy blood is nearly full already, so extra oxygen changes little here. It does fill the lungs with a bigger store. Weak lungs gain much more from it."],
   "air weak": ["Oxygen helps weak lungs", "Each breath brings in much more oxygen, so the blood gets fuller although the lungs are damaged. Doctors choose the amount with care, because too much can harm."],
   "air thin": ["Oxygen helps only a little", "The lungs work well. What is missing are cells that can carry the oxygen, so more of it in the air doesn't solve the problem."],
   "eat swallow": ["Eating", "Each bite is chewed. Then muscles push it down to the stomach, and that works even when you lie down."],
@@ -1855,17 +1887,17 @@ const NARROW = {
 };
 /** Things you did yourself come first. After a while the story goes back to the body as a whole. */
 function special(t) {
-  if (ride?.words) return `ride ${ride.n}`;
+  if (ride?.words) return `ride ${ride.n}`; if (state.journey && !Object.keys(state.stopped).length) return `trek ${leg_of(trek())}`; if (state.flight && !Object.keys(state.stopped).length) return `flew ${FLIGHT.findLastIndex((l) => flew() >= l[1])}`;
   const w = state.wound, d = state.drip, n = state.narrow;
   const down = state.stopped, cure = state.treated, call = state.help;
   if (state.scene?.heart && down.heart && t - state.scene.at < 10.2) return scene_says(t - state.scene.at);
   if (call && t - call.when < 4.8 && Object.keys(down).length) return `call ${down.heart ? "heart" : down.lungs ? "lungs" : down.kidneys ? "kidneys" : "brain"}`;
   if (cure && t - cure.when < 14 && !down.heart) return `cure ${cure.name}`;
-  if (state.choke && !down.heart) return state.faint ? "air faint" : t - (state.thrust ?? -99) < 3 ? "air help" : "air choke";
+  if (state.choke && !down.heart) return choke_says(t);
   if (t - (state.cleared ?? -99) < 9 && !down.heart) return "air clear";
   if (down.heart) return state.level.brain < .3 && !down.brain ? "stop faint" : down.heart.why ? "stop starved" : "stop heart";
   if (down.lungs) return "stop lungs"; if (down.brain) return state.vent ? "cure brain" : "stop brain"; if (down.kidneys) return state.waste > .45 ? "stop waste" : "stop kidneys";
-  const g = state.signal; if (g && t - g.when < (g.leg === "felt" ? 6 : 4) && w?.phase !== "bleeding") return g.leg === "felt" ? "felt" : (g.leg === "in" ? "fire" : g.limb ? "reflex" : "fire");
+  const g = state.signal; if (g && t - g.when < (g.leg === "felt" ? 6 : 4)) return g.leg === "felt" ? "felt" : (g.leg === "in" ? "fire" : g.limb ? "reflex" : "fire");
   if (aiming) return aiming === "pain" ? "aimpain" : "aim";
   if (t - (state.enough ?? -99) < 7) return "enough";
   if (state.nurse && !d?.on && t - state.nurse.at < 3) return "nurse";
@@ -1889,13 +1921,13 @@ function special(t) {
   if (state.mode === "rest" && state.rate < 80 && Object.keys(layers).every((k) => layers[k] === (k === "skin"))) return "eat bare";
 }
 function tell_of(key) {
-  if (key.startsWith("ride ")) return ride.words;
+  if (key.startsWith("ride ")) return ride.words; if (key.startsWith("trek ")) return JOURNEY_TALES[key.slice(5)]; if (key.startsWith("flew ")) return FLIGHT_TALES[key.slice(5)];
   if (key === "eat bare" && desk) return ["Look inside", "Under the skin, everything is already at work. Let's add it part by part."];
   if (/^(stop|call|cure|eat|air) /.test(key)) return HALTS[key];
   if (key.startsWith("who ")) return PROFILES[who].tales[key.slice(4)];
   if (!key.startsWith("narrow")) return TALES[key];
   const [, organ, how] = key.split(" "), [name, text] = NARROW[organ];
-  return how === "short" ? [`Too little blood for the ${name}`, text] : [`Narrowed artery to the ${name}`, "The small vessels behind the narrow spot open wider and make up for it. That is why people often notice nothing at first. Try Run."];
+  return how === "short" ? [`Too little blood for the ${name}`, text] : [`Narrowed artery to the ${name}`, "The small vessels behind the narrow spot open wider and make up for it. That is why people often notice nothing until they run or climb stairs."];
 }
 let tale = "";
 function story() {
@@ -1980,7 +2012,7 @@ const cam = { tilt: .06, yaw: -.32, pitch: .06, want: 1, zoom: 1, focus: [0, .9,
 let view = { cx: innerWidth / 2, cy: innerHeight / 2, k: 400 };
 /** The free space between the panels, where the body goes. */
 function room() {
-  const W = innerWidth, H = innerHeight, small = W <= 760, foot = desk ? H - 6 : $("modes").closest("footer").getBoundingClientRect().top;
+  const W = innerWidth, H = innerHeight, small = W <= 760, foot = desk ? H - 6 : document.querySelector("footer").getBoundingClientRect().top;
   let l = 0, r = W, t = 14, b = foot - 10;
   if (small) { t = document.querySelector(".right").getBoundingClientRect().bottom + 4; b = $(picked === null ? "story" : "card").getBoundingClientRect().top - 4; }
   else { l = document.querySelector(".left").getBoundingClientRect().right; r = document.querySelector(".right").getBoundingClientRect().left; const c = (l + r) / 2, half = (r - l) / 2 + 40; l = c - half; r = c + half; }
@@ -1988,7 +2020,7 @@ function room() {
 }
 function spin(p) { return look(by3(stage.L, p)); }
 function look(p) { let [x, y, z] = p, c = Math.cos(cam.turn), s = Math.sin(cam.turn); [x, z] = [c * x + s * z, c * z - s * x]; c = Math.cos(cam.tilt); s = Math.sin(cam.tilt); return [x, c * y - s * z, c * z + s * y]; }
-function project(p) { const [x, y, z] = spin(p.map((v, i) => v - cam.focus[i])), w = Math.max(.08, 1 - z * .2), k = view.k * cam.zoom / w; return [view.cx + x * k, view.cy - y * k, w]; }
+function project(p) { const [x, y, z] = spin(bowed(p).map((v, i) => v - cam.focus[i])), w = Math.max(.08, 1 - z * .2), k = view.k * cam.zoom / w; return [view.cx + x * k, view.cy - y * k, w]; }
 /** Where a cell is, worked out just like the graphics chip does it. */
 function spot_of(id, t, reached) {
   const i = (id - 1) * ROW, r = u.rows[i]; if (r < 0) return null;
@@ -2030,16 +2062,17 @@ let hush = 1, thirst = 0, frame = null, last = 0, swell = 0, sharp = Math.min(2,
 /** Room to draw in: a smooth-edged picture, and two small ones for the glow. */
 function frames(W, H) {
   if (frame?.W === W && frame.H === H) return frame;
-  if (frame) { frame.all.forEach((a) => { gl.deleteFramebuffer(a.fb); if (a.tex) gl.deleteTexture(a.tex); }); gl.deleteRenderbuffer(frame.rb); }
+  if (frame) { frame.all.forEach((a) => { gl.deleteFramebuffer(a.fb); if (a.tex) gl.deleteTexture(a.tex); }); gl.deleteRenderbuffer(frame.rb); gl.deleteRenderbuffer(frame.deep); }
   const picture = (w, h) => { const tex = gl.createTexture(), fb = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h); for (const [k, v] of [["MIN_FILTER", "LINEAR"], ["MAG_FILTER", "LINEAR"], ["WRAP_S", "CLAMP_TO_EDGE"], ["WRAP_T", "CLAMP_TO_EDGE"]]) gl.texParameteri(gl.TEXTURE_2D, gl["TEXTURE_" + k], gl[v]); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0); return { tex, fb, w, h }; };
   const w = Math.max(1, W >> 2), h = Math.max(1, H >> 2), full = picture(W, H), a = picture(w, h), b = picture(w, h), rb = gl.createRenderbuffer(), soft = { fb: gl.createFramebuffer() };
   gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, Math.min(4, gl.getParameter(gl.MAX_SAMPLES)), gl.RGBA8, W, H);
   gl.bindFramebuffer(gl.FRAMEBUFFER, soft.fb); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, rb);
-  return frame = { W, H, full, a, b, soft, rb, all: [full, a, b, soft] };
+  const deep = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, deep); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, Math.min(4, gl.getParameter(gl.MAX_SAMPLES)), gl.DEPTH_COMPONENT24, W, H); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, deep);   // only solid people need it
+  return frame = { W, H, full, a, b, soft, rb, deep, all: [full, a, b, soft] };
 }
 function use(prog, set) {
   gl.useProgram(prog.p); const at = prog.at;
-  const who = figure ?? stage.patient; if (at.lay) gl.uniformMatrix3fv(at.lay, false, who.L); if (at.jolt) gl.uniform3fv(at.jolt, who.jolt); if (at.coat) { gl.uniform4fv(at.coat, who.coat); gl.uniform1f(at.zap, who.zap); }
+  const who = figure ?? stage.patient; if (at.lay) gl.uniformMatrix3fv(at.lay, false, who.L); if (at.jolt) gl.uniform3fv(at.jolt, who.jolt); if (at.bow) gl.uniform2fv(at.bow, who.bow ?? NO_BOW); if (at.swing) gl.uniform1f(at.swing, who.jolt[0] ? Math.cos(who.step ?? 0) * (who.pace ?? 1) : 0); if (at.cut) gl.uniform1f(at.cut, who === stage.patient && state.journey ? spread_of(trek()) : 0); if (at.puff) gl.uniform1f(at.puff, who.look === 5 ? .017 : who.look === 6 ? .006 : 0); if (at.scrubs) { gl.uniform1f(at.scrubs, who.rock ? 4 : who.name ? who.look ?? 3 : 0); gl.uniform1f(at.tone, who.tone ?? 0); } if (at.back) gl.uniform1f(at.back, who.name ? .95 : 0); if (at.coat) { gl.uniform4fv(at.coat, who.coat); gl.uniform1f(at.zap, who.zap); gl.uniform1f(at.veil, who.veil ?? 0); }
   const arms = who.arms; if (at.focus) { gl.uniform3fv(at.focus, who.focus ?? cam.focus); gl.uniform2f(at.turn, cam.turn, cam.tilt); gl.uniform2f(at.scale, 2 * view.k * cam.zoom / innerWidth, 2 * view.k * cam.zoom / innerHeight); }
   if (at.armOn) { gl.uniform1fv(at.armOn, arms.map((a) => a.on ? 1 : 0)); gl.uniformMatrix3fv(at.armU, false, arms.flatMap((a) => a.U)); gl.uniformMatrix3fv(at.armF, false, arms.flatMap((a) => a.F)); gl.uniform3fv(at.armE, arms.flatMap((a) => a.E)); }
   if (at.shift) gl.uniform2f(at.shift, 2 * view.cx / innerWidth - 1, 1 - 2 * view.cy / innerHeight);
@@ -2104,6 +2137,9 @@ function bent(p) {
 const PLATE = [.43, 1.2, .2], BITE = 1.1, bite_from = (i) => [PLATE[0] + (i - 2) * .022, PLATE[1] + .025, PLATE[2]], NEAR_MOUTH = [.035, 1.6, .135];
 /** What the hands are doing right now: eating, drinking, or grabbing the throat. */
 function hands_want(t) {
+  if (stage.gait > .3) { const w = Math.sin(stage.patient.step) * .2; return [[.27, 1.12, .2 - w], [.27, 1.12, .2 + w]]; }
+  { const f = flew(); if (f > .9 && f < 2.9) { const w = Math.sin(t * 9) * .12; return [[.55, 1.5 + w, .1], [.55, 1.5 - w, .1]]; } }
+  { const x = trek(); if (x > .9 && x < 8.4) return [null, [.0, 1.29, .15]]; }
   { const z = stage.patient.zap; if (z > .15) return [[.46, .86, .06 + .16 * z], [.46, .86, .06 + .16 * z]]; }
   if (state.choke && !state.faint) { const w = Math.sin(t * 17) * .006; return [[.045 + w, 1.485, .085], [.045 - w, 1.475, .09]]; }
   for (const m of u.meals) { const x = t - m.at;
@@ -2116,10 +2152,10 @@ const by3 = (m, x) => [0, 1, 2].map((j) => m[j] * x[0] + m[3 + j] * x[1] + m[6 +
 const plus = (a, b) => a.map((v, i) => v + b[i]), new_arms = () => [0, 1].map(() => ({ hand: [...HAND], on: false, U: ONE, F: ONE, E: ELBOW, straight: true }));
 const MIDDLE = [0, .9, 0], NONE = [0, 0, 0, 0], AWAY = 3.6;
 const stage = { k: 0, bed: 0, lift: 0, near: 1, aim: null, L: ONE, mid: MIDDLE, last: 0, was: -1, shook: 0,
-  patient: { L: ONE, arms, jolt: [0, 0, 0], coat: NONE, zap: 0 },
-  crew: [{ name: "doctor", side: 1, coat: [.35, 1, .78, 1] }].map((c) => ({ ...c, x: c.side * AWAY, z: -.5, yaw: 0, step: 0, lean: 0, L: ONE, pos: [0, 0, 0], arms: new_arms(), jolt: [0, 0, 0], zap: 0 })) };
-let figure = null;
-const carer = { name: "nurse", coat: [1, .72, .38, 1], off: -3.2, here: false, yaw: 1.4, step: 0, L: ONE, pos: [0, 0, 0], arms: new_arms(), jolt: [0, 0, 0], zap: 0 }, STAND = [-.4, 0, .1];
+  patient: { L: ONE, arms, jolt: [0, 0, 0], bow: [0, 0], coat: NONE, zap: 0 },
+  crew: [{ name: "doctor", side: 1, coat: [.2, .78, .68, 1], tone: .15 }].map((c) => ({ ...c, x: c.side * AWAY, z: -.5, yaw: 0, step: 0, lean: 0, L: ONE, pos: [0, 0, 0], arms: new_arms(), jolt: [0, 0, 0], zap: 0 })) };
+let figure = null; const NO_BOW = [0, 0];
+const carer = { name: "nurse", coat: [.36, .6, .95, 1], tone: .55, off: -3.2, here: false, yaw: 1.4, step: 0, L: ONE, pos: [0, 0, 0], arms: new_arms(), jolt: [0, 0, 0], zap: 0 }, STAND = [-.4, 0, .1];
 /** The nurse rolls the blood in, connects it, waits, and rolls the empty bag out again. */
 function carry(t, go) {
   const n = state.nurse, c = carer, stay = n && !(n.empty && t > n.empty + 1.6), left = (stay ? 0 : -3.2) - c.off, move = clamp(left, -go * 2.3, go * 2.3), walks = go > 0 && Math.abs(move) > go * .5;
@@ -2135,7 +2171,7 @@ function stand(x, top, k) {
   const at = (dx, y, dz = 0) => place([STAND[0] - .07 + carer.off + dx, y, STAND[2] + dz]), foot = at(0, .05), head = at(0, 1.76); pen.strokeStyle = "#cfdcffa0"; pen.lineCap = "round"; pen.lineWidth = Math.max(2, 9 * k);
   pen.beginPath(); pen.moveTo(foot[0], foot[1]); pen.lineTo(head[0], head[1]); pen.lineTo(x, head[1]); pen.lineTo(x, top); pen.stroke(); pen.lineWidth = Math.max(1.5, 7 * k); for (const [a, b] of [[.13, .06], [-.13, .06], [0, -.14]]) { const e = at(a, .02, b); pen.beginPath(); pen.moveTo(foot[0], foot[1]); pen.lineTo(e[0], e[1]); pen.stroke(); pen.beginPath(); pen.arc(e[0], e[1], Math.max(2, 9 * k), 0, 7); pen.stroke(); }
 }
-function clear_scene() { state.scene = undefined; carer.off = -3.2; carer.here = false; Object.assign(stage, { k: 0, bed: 0, lift: 0, near: 1, aim: null, L: ONE, mid: MIDDLE, was: -1, last: 0 }); Object.assign(stage.patient, { L: ONE, jolt: [0, 0, 0], zap: 0 }); for (const c of stage.crew) { c.x = c.side * AWAY; c.z = -.5; c.lean = 0; } }
+function clear_scene() { state.scene = undefined; carer.off = -3.2; carer.here = false; state.journey = state.flight = undefined; friend.here = false; friend.pos = [-1.5, 0, -2.9]; friend.bow = [0, 0]; stage.patient.bow = [0, 0]; stage.patient.sway = 0; stage.side = 0; state.aid = undefined; Object.assign(stage, { k: 0, bed: 0, lift: 0, near: 1, aim: null, L: ONE, mid: MIDDLE, was: -1, last: 0 }); Object.assign(stage.patient, { L: ONE, jolt: [0, 0, 0], zap: 0 }); for (const c of stage.crew) { c.x = c.side * AWAY; c.z = -.5; c.lean = 0; } }
 function open_scene(e) {
   state.scene = { at: e.at, plan: e.plan, names: e.names, heart: e.names.includes("heart") }; stage.was = -1;
   layer("skin", true); if (state.scene.heart) for (const k of ["heart", "blood"]) layer(k, true); pick(null); follow = false; cam.want = 1; stops();
@@ -2151,11 +2187,11 @@ const glide = (v, to, most) => v + clamp(to - v, -most, most);
 /** Runs once for every picture: who stands where, and what the camera looks at. */
 function direct(t, dt) {
   const s = state.scene, down = state.stopped, x = s ? t - s.at : -1, go = clamp(t - stage.last, 0, .1), plan = s?.plan; stage.last = t; carry(t, go);
-  const done = s && x > plan.treat + (s.heart ? 8 : 9), gone = done && !(s.heart && down.heart), up = gone && !state.vent && !down.lungs && !down.brain, fell = state.faint && (down.heart || down.lungs || down.brain);
-  const lie = (s && x > .3 && !up) || fell;
+  const done = s && x > plan.treat + (s.heart ? 8 : 9), gone = done && !(s.heart && down.heart), up = gone && !state.vent && !down.lungs && !down.brain, fell = state.faint && (down.heart || down.lungs || down.brain || state.choke && state.aid !== "stand") || state.aid === "floor" && helping(t) >= 0 && helping(t) < AID.awake + 1.6;
+  const jx = trek(), fx = flew(), lie = (s && x > .3 && !up) || fell || jx > 7.6 && jx < 94.6 || fx > 2 && fx < 60.6;
   if (lie && !stage.k) stage.from = [cam.yaw, cam.pitch];
-  stage.k = clamp(stage.k + (lie ? 1 : -1) * go / 1.25); stage.bed = glide(stage.bed, s && !up ? 1 : 0, go / 1.1); stage.lift = glide(stage.lift, stage.bed > .55 ? 1 : 0, go / .7);
-  const e = smooth(0, 1, stage.k); stage.L = lying(e); stage.mid = [0, mix(.9, mix(.13, .73, smooth(0, 1, stage.lift)), e), 0];
+  stage.k = clamp(stage.k + (lie ? 1 : -1) * go / 1.25); stage.bed = glide(stage.bed, s && !up || jx > 7 && jx < 95.4 || fx > 23 && fx < 61.4 ? 1 : 0, go / 1.1); stage.lift = glide(stage.lift, stage.bed > .55 ? 1 : 0, go / .7);
+  const e = smooth(0, 1, stage.k); stage.L = lying(e); stage.mid = [0, mix(.9, mix(.13, .73, smooth(0, 1, stage.lift)), e), 0]; if (state.flight && fx < 3) stage.mid = plus(stage.mid, drop_of(fx));
   // The camera
   if (stage.k) { const [yaw, pitch] = stage.from ?? [cam.yaw, cam.pitch]; cam.turn = mix(cam.turn, .12 + Math.sin(cam.swing) * .13 + cam.yaw - yaw, e); cam.tilt = mix(cam.tilt, clamp(.36 + cam.pitch - pitch, -.2, 1.2), e); }
   const since = (list, y = x) => { let d = 99; for (const p of list) if (y >= p) d = y - p; return d; };
@@ -2163,8 +2199,10 @@ function direct(t, dt) {
   stage.near = stage.k < .5 ? 1 : tense ? 1.12 : .92; stage.aim = e > .02 ? [0, tense ? .98 : .9, stage.lift * (tense ? .32 : .26)] : null;
   // The person
   const pushed = s ? since(plan.press) : 99, deep = pushed < .5 ? Math.sin(pushed / .5 * Math.PI) ** 1.5 : 0, me = stage.patient;
+  { const jogs = state.mode === "run" && !stage.k && !telling() && !state.choke && !ride && !state.nurse && !calm ? 1 : 0; stage.gait = mix(stage.gait ?? 0, jogs, 1 - Math.exp(-go * 3)); if (stage.gait < .01) stage.gait = 0; me.pace = stage.gait; me.step = (me.step ?? 0) + go * 9.5; if (stage.gait) { stage.mid = [0, stage.mid[1] + .03 * stage.gait * Math.abs(Math.sin(me.step)), 0]; } }
   me.L = stage.L; me.zap = shock < 1.2 ? Math.exp(-shock * 3.2) * (calm ? .4 : 1) : 0;
   me.jolt = [0, .062 * deep, calm ? 0 : shock < .55 ? .15 * Math.sin(shock / .55 * Math.PI) : shock < .85 ? .025 * Math.sin((shock - .55) / .3 * Math.PI) : 0];
+  if (stage.gait) me.jolt[0] = Math.sin(me.step) * stage.gait * .9;
   stage.shook = calm || shock > .7 ? 0 : Math.exp(-shock * 6) * 11; view.cx += stage.shook * Math.sin(t * 71); view.cy += stage.shook * .7 * Math.sin(t * 57);
   // The team
   const pads = s?.heart, mouth = s && !pads && !(s.names.length === 1 && s.names[0] === "kidneys");
@@ -2185,7 +2223,370 @@ function direct(t, dt) {
     else if (still && !pads && !mouth && doc && x < plan.treat + 2) want = [to([.35, .92, .07]), to([.33, .98, .07])];
     c.arms.forEach((a, i) => { let g = want[i]; if (g && i && !(Math.abs(g[0]) > .14 && (clear || fast > .3 || g[0] === .2))) g = [-g[0], g[1], g[2]]; reach(a, g, go); });
   }
-  if (s) sounds(x, stage.was, plan, soon); if (s) stage.was = x;
+  assist(t, go); travel(t, go); fly(t, go); if (s) sounds(x, stage.was, plan, soon); if (s) stage.was = x;
+}
+// ==== Somebody who helps: back blows, then the Heimlich maneuver ====
+const AID = { blows: [0, 1, 2, 3, 4].map((i) => 1.9 + i * .5), thrusts: [0, 1, 2, 3, 4].map((i) => 5.5 + i * .55), out: 7.78, press: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => 2.1 + i * .55), awake: 7.8 };
+const HIP = [0, .95, -.02], friend = { name: "helper", coat: [.62, .42, .9, 1], tone: .3, here: false, step: 0, yaw: 0, L: ONE, pos: [-1.5, 0, -2.9], arms: new_arms(), jolt: [0, 0, 0], bow: [0, 0], zap: 0 };
+/** Bends the upper body forward at the hip by an angle, just as the graphics chip does. */
+function bowed(p, a = stage.patient.bow[0]) { if (!a) return p; const k = a * Math.max(smooth(.88, 1.12, p[1]), smooth(.22, .26, Math.abs(p[0]))), c = Math.cos(k), s = Math.sin(k), y = p[1] - HIP[1], z = p[2] - HIP[2]; return [p[0], HIP[1] + y * c - z * s, HIP[2] + z * c + y * s]; }
+/** The other way round: where a hand has to reach before the body bends. */
+function unbowed(p, a) { const c = Math.cos(a), s = Math.sin(a), y = p[1] - HIP[1], z = p[2] - HIP[2]; return [p[0], HIP[1] + y * c + z * s, HIP[2] + z * c - y * s]; }
+/** How far into the help we are, or -1. And how hard the last push still is. */
+const helping = (t) => state.thrust === undefined || t - state.thrust > 14 ? -1 : t - state.thrust;
+const kick = (list, h, long = .3) => { for (const p of list) if (h >= p - .04 && h < p + long) return Math.sin(clamp((h - p + .04) / (long + .04)) * Math.PI); return 0; };
+function choke_says(t) { const h = helping(t); if (state.aid === "floor" && h >= 0) return "air floor"; if (state.faint && h < 0) return "air faint"; return h < 0 ? "air choke" : h < 1.7 ? "air help" : h < 4.4 ? "air blows" : "air heimlich"; }
+function assist(t, go) {
+  const h = helping(t), floor = state.aid === "floor", c = friend, me = stage.patient, soft = (k) => 1 - Math.exp(-go * k); stage.side = mix(stage.side ?? 0, h >= 0 && !floor && h < AID.out + 3 ? 1 : 0, soft(3.2)); if (stage.side < .002) stage.side = 0;
+  if (stage.side) { cam.turn = mix(cam.turn, 1 + Math.sin(cam.swing) * .12, stage.side); cam.tilt = mix(cam.tilt, .1, stage.side); if (h >= 0) { stage.near = 1.22; stage.aim = [0, 1.08, 0]; } }
+  const hit = floor ? 0 : kick(AID.blows, h), pull = floor ? 0 : kick(AID.thrusts, h, .36), over = h >= AID.out;
+  me.sway = mix(me.sway ?? 0, h < .9 || floor || over ? 0 : h < 4.3 ? .5 : .14, soft(7)); if (Math.abs(me.sway) < .002) me.sway = 0; me.bow = [me.sway + (calm ? 0 : .09 * hit + .1 * pull), 0];
+  if (floor && h >= 0) me.jolt = [0, .06 * kick(AID.press, h, .4), 0];
+  if (h < 0 && Math.hypot(c.pos[0] + 1.5, c.pos[2] + 2.9) < .1) { c.here = false; return; }
+  c.here = true; const gone = h < 0 || h > (floor ? AID.awake + 2 : AID.out + 3.2), side = floor ? [-.4, 0, -.33] : [-.36, 0, -.13], behind = [0, 0, -.25], spot = gone ? [-1.5, 0, -2.9] : floor || h < 4.15 || h > AID.out + .8 ? side : behind;
+  const d = less(spot, c.pos), far = size_of([d[0], 0, d[2]]), move = Math.min(far, go * (far > .6 ? 2.8 : 1.1)), walks = far > .02; if (walks) { c.pos = [c.pos[0] + d[0] / far * move, 0, c.pos[2] + d[2] / far * move]; c.step += move * 6.2; }
+  const face = far > .5 ? Math.atan2(d[0], d[2]) : floor ? 0 : Math.atan2(-c.pos[0], -c.pos[2] + .02); let turn_by = face - c.yaw; turn_by = Math.atan2(Math.sin(turn_by), Math.cos(turn_by)); c.yaw += turn_by * soft(9);
+  const kneel = floor && !gone && far < .3 ? 1 : 0; c.bow = [mix(c.bow[0], kneel ? .72 + .06 * kick(AID.press, h, .4) : !gone && h > 1.4 && !over ? .16 : 0, soft(8)), mix(c.bow[1], kneel, soft(7))]; c.pos[1] = -.44 * c.bow[1];
+  const cy = Math.cos(c.yaw), sy = Math.sin(c.yaw); c.L = [cy, 0, -sy, 0, 1, 0, sy, 0, cy]; c.jolt = [walks && far > .06 ? Math.sin(c.step) * (far > .5 ? 1 : .35) : 0, 0, 0]; c.focus = back3(c.L, less(in_room(cam.focus), c.pos));
+  const to = (p) => unbowed(back3(c.L, less(in_room(bowed(p)), c.pos)), c.bow[0]), away = (p, q) => plus(p, q); let want = [null, null];
+  if (far > .5) { const w = Math.sin(c.step) * .2; want = [[.27, 1.12, .2 - w], [.27, 1.12, .2 + w]]; }
+  else if (gone) want = [null, null];
+  else if (floor) { if (h < AID.awake) { const deep = .05 * kick(AID.press, h, .4); want = [to([.02, 1.29, .13 - deep]), to([-.01, 1.31, .145 - deep])]; } }
+  else if (h > AID.out + .5) want = [to([.03, 1.34, -.13]), null];   // a hand on the back
+  else if (h < 4.15) { const ready = clamp((h - 1.2) / .4), wind = ready * (1 - smooth(0, .22, .22 - Math.min(.22, Math.max(0, Math.min(...AID.blows.map((p) => p - h).filter((v) => v > 0), 9))))) ; const open = h > AID.blows[4] ? .4 : hit > .3 ? 0 : wind; want = [to(away([.02, 1.36, -.105], [0, .06 * open, -.3 * open])), to([-.03, 1.27, .125])]; }
+  else { const k = pull; want = [to([.035, 1.1 + .035 * k, .125 - .045 * k]), to([-.035, 1.11 + .035 * k, .135 - .045 * k])]; }   // a fist above the navel, the other hand on top
+  c.arms.forEach((a, i) => { const g = want[i]; reach(a, g && (i && g[0] !== .27 ? [-g[0], g[1], g[2]] : g), go); });
+  const was = stage.helped ?? -1; for (const p of floor ? AID.press : [...AID.blows, ...AID.thrusts]) if (was < p && h >= p) beep(130, .09, .2, "sine", 55); if (!floor && was < AID.out && h >= AID.out) beep(420, .09, .12, "sine", 900); stage.helped = h;
+}
+/** Rings where the push lands, and a count, so that people can learn it. */
+function aid_marks(t, tag) {
+  const h = helping(t); if (h < 0) return; const floor = state.aid === "floor", rows = floor ? [[AID.press, "push", [0, 1.29, .12]]] : [[AID.blows, "back blow", [0, 1.36, -.1]], [AID.thrusts, "Heimlich thrust", [0, 1.1, .12]]];
+  for (const [list, name, at] of rows) { const i = list.findLastIndex((p) => h >= p); if (i < 0 || h > list[i] + .75) continue; const [x, y] = project(at), k = clamp((h - list[i]) / .45); if (k < 1) { pen.strokeStyle = "#ffd98a"; pen.lineWidth = 5 * (1 - k); pen.beginPath(); pen.arc(x, y, 8 + 50 * k, 0, 7); pen.stroke(); } tag(`${name} ${i + 1}${floor ? "" : " of 5"}`, name === "back blow" ? x - 150 : x + 46, y + (name === "back blow" ? -34 : 6), "#ffd98a"); }
+}
+const ease = (x, a, b) => smooth(a, b, x);
+// ==== The bypass: open the chest, let the machine take over, build a detour, start the heart again ====
+const CUT = { hold: 43.4, open: 44, machine: 51, rest: 58, vein: 65, sew: 71.5, beat: 80, close: 87, home: 93.5 };
+const GRAFT = curve([[.004, 1.318, .052], [.03, 1.325, .078], [.052, 1.295, .088], [.052, 1.262, .088], [.036, 1.238, .08]]), LEG_VEIN = curve([[.098, .1, .02], [.092, .3, .015], [.082, .5, .03], [.078, .68, .045], [.074, .84, .045]]);
+const spread_of = (x) => ease(x, 46.6, 49.4) * (1 - ease(x, 87.6, 90)), still_at = (x) => x > 60 && x < 81.4, stopping = (x) => ease(x, 58.5, 61.5) * (1 - ease(x, 80, 83)), healed_by = (x) => ease(x, 78.4, 84);
+/** Everything the operation tells the actors, and how the patient and the surgeon move. */
+function operate(x, go) {
+  const j = state.journey, still = still_at(x); if (x > CUT.hold && !j.go) { j.at = clock() - CUT.hold; x = CUT.hold; }
+  if (still !== Boolean(j.still)) { j.still = still; mail(["heart", { tag: "still", on: still }]); note(still ? "Heart-lung machine: <b>pumping</b>. The heart rests" : "Heart: <b>beating</b> on its own again"); }
+  if (x > 78.6 && !j.fixed) { j.fixed = true; choke_heart(1); note("Heart artery: blood takes the <b>detour</b>"); }
+  if (x < CUT.open) return;
+  const hands = x < 50 ? [[-.27, .93, .02], [-.45, .93, .02]] : x < 65 || x > 72 && x < 92 ? [[-.27, .94, -.02], [-.46, .94, -.02]] : null;
+  if (x < 95) pose(surgeon, [x > 65 && x < 70 ? .1 : -.37, 0, -.5], 0, .3, 0, x > 65.5 && x < 70 ? [[.45, .88, -.05], [.2, .88, -.05]] : hands, go); else pose(surgeon, [-1.05, 0, -.45], .7, .02, 0, null, go);
+  pose(theater, [x < 95 ? .5 : .95, 0, x < 95 ? -.56 : -.4], x < 95 ? 0 : -.7, .06, 0, null, go);
+}
+const SURGERY_VIEWS = (x) => x < 51 ? [.06, 1.12, 2.1, [.03, 1.26, .05]] : x < 57.6 ? [.2, .5, 1, [.1, .98, .22]] : x < 65 ? [.03, 1.36, 4.3, [.012, 1.262, .05]] : x < 70.4 ? [.04, .86, 1.05, [.02, .82, .1]] : x < 86 ? [.03, 1.36, 5.4, [.026, 1.272, .06]] : x < 92.4 ? [.06, 1.12, 2.1, [.03, 1.26, .05]] : [-.2, .07, .98, [0, .9, 0]];
+const SURGERY_TALES = [
+  ["The chest opens", "The person is fast asleep and feels nothing. The surgeon opens the chest and the breastbone, to reach the heart."],
+  ["The machine takes over", "Dark blood flows out to the heart-lung machine. It adds oxygen and pumps the blood back. A specialist watches it the whole time."],
+  ["The heart rests", "Medicine stops the heart, so the surgeon can work on it. Look at the blood: it keeps moving, because the machine pumps now."],
+  ["A vein from the leg", "The surgeon takes a piece of a long vein from the leg. The leg has other veins that do its work. Often an artery from the chest is used as well."],
+  ["The detour", "One end is sewn to the aorta, the other end to the heart artery behind the clot. The clot stays where it is. The blood simply goes around it."],
+  ["The heart beats again", "Warm blood flows back in, and the heart starts again, sometimes with a small shock. The muscle turns red, because blood comes through the detour."],
+  ["Closing the chest", "The hoses come out. Strong wires hold the breastbone together until it has healed. The real operation takes several hours."],
+  ["Recovery", "Healing takes weeks. Muscle that waited too long for blood stays behind as a scar. Medicine, exercise and not smoking help to keep the arteries open."],
+];
+/** Two halves of the rib cage, made of glass like the rest. */
+function rib_cage(side) {
+  const out = { p: [], i: [] }, list = []; for (let i = 0; i < 7; i++) { const y = 1.41 - i * .034, w = .088 + .018 * Math.sin((i + 1) / 8 * Math.PI) + i * .003, pts = [[.012, y + .03, -.075], [w * .8, y + .025, -.085], [w * 1.12, y + .01, -.02], [w * .85, y - .012, .055], [.016, y - .014 + (i > 4 ? (i - 4) * .012 : 0), .088]].map((p) => [p[0] * side, p[1], p[2]]); const line = curve(pts); for (let n = 0; n < line.length - 1; n += 4) list.push(bone(line[n], line[Math.min(line.length - 1, n + 4)], .0062, .0062, .004)); }
+  list.push(bone([.0085 * side, 1.415, .082], [.0085 * side, 1.215, .093], .0085, .0065, .006)); skin(list, false, .0052, out, 0); return mesh(out.p, out.i, [3, 3, 1]);
+}
+function surgery_picture(show) {
+  const x = trek(); if (!state.journey || x < 45.4 || x > 96) return; shapes.cage ??= [rib_cage(1), rib_cage(-1)]; const open = spread_of(x), seen = ease(x, 45.4, 46.6) * (1 - ease(x, 92, 95));
+  shapes.cage.forEach((m, i) => { const s = i ? -1 : 1; figure = { L: stage.L, arms: STILL, jolt: [0, 0, 0], coat: [.86, .9, 1, .95], zap: 0, veil: 1 - seen * mix(.85, .3, clamp((cam.zoom - 2.4) / 1.4)), focus: less(cam.focus, [s * .052 * open, 0, .006 * open]) }; use(P.body, { dry: 0 }); show(m); }); figure = null;
+}
+const at_line = (line, k) => { const f = clamp(k) * (line.length - 1), i = Math.min(line.length - 2, Math.floor(f)); return line[i].map((v, q) => mix(v, line[i + 1][q], f - i)); };
+/** The light that opens the chest, the hoses, the vein, the stitches and the new flow. */
+function surgery_lines(t, tag) {
+  const x = trek(); if (x < 43) return; const k = view.k * cam.zoom * .001, near = clamp((cam.zoom - 1.6) / 1.4), dot = (p, r, rgb, a) => { const [m, n] = project(p), g = pen.createRadialGradient(m, n, 0, m, n, r); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(.3, `rgba(${rgb},${a * .8})`); g.addColorStop(1, `rgba(${rgb},0)`); pen.fillStyle = g; pen.beginPath(); pen.arc(m, n, r, 0, 7); pen.fill(); };
+  const path = (pts, color, w, a = 1) => { pen.globalAlpha = a; pen.strokeStyle = color; pen.lineWidth = w; pen.lineCap = pen.lineJoin = "round"; pen.beginPath(); for (const p of pts) { const [m, n] = project(p); pen.lineTo(m, n); } pen.stroke(); pen.globalAlpha = 1; };
+  pen.save();
+  // the line of light on the chest: it opens, and later it closes
+  const front = (y) => [0, y, .1 + .012 * Math.sin((y - 1.15) * 11)], seam = (a, b, alpha) => { const pts = []; for (let i = 0; i <= 16; i++) pts.push(front(mix(a, b, i / 16))); path(pts, "#bff2ff", Math.max(1.5, 5 * k), alpha); };
+  if (x > 44.2 && x < 47.4) { const q = ease(x, 44.4, 46.4), y = mix(1.42, 1.16, q); seam(1.42, y, 1 - ease(x, 46.6, 47.4)); if (q < 1) dot(front(y), 60 * k + 8, "150,230,255", .95); }
+  if (x > 89.6) { const q = ease(x, 89.8, 91.8), y = mix(1.16, 1.42, q); seam(1.16, y, x < 92 ? .95 : .42); if (q < 1) dot(front(y), 60 * k + 8, "150,230,255", .95); if (x < 93) for (let i = 0; i < 5; i++) dot([0, 1.24 + i * .035, .1], 9 * k + 3, "255,236,190", ease(x, 87.8 + i * .25, 88.4 + i * .25) * (1 - ease(x, 91.5, 92.5))); }
+  // the hoses of the machine
+  const hose = ease(x, 51.4, 53.2) * (1 - ease(x, 87, 88.4));
+  if (hose > .01) for (const [from, slot, color, glow, back] of [[[-.022, 1.245, .05], -.27, "#7d1f2c", "255,120,120", 0], [[.004, 1.315, .05], .27, "#f0473c", "255,200,170", 1]]) {
+    const [a, b] = project(from), [c, d] = place([PUMP[0] + slot, 1, PUMP[2] + .1]), up = Math.min(b, d) - 150 * k - 20, at = (q) => { const u = 1 - q; return [u ** 3 * a + 3 * u * u * q * (a + (c - a) * .15) + 3 * u * q * q * (a + (c - a) * .75) + q ** 3 * c, u ** 3 * b + 3 * u * u * q * up + 3 * u * q * q * up + q ** 3 * d]; };
+    pen.lineCap = "round"; for (const [w, o, col] of [[30, .28, "#dfeaff"], [19, .95, color]]) { pen.globalAlpha = o * (1 - .62 * near); pen.strokeStyle = col; pen.lineWidth = clamp(w * k, 3, w * .72); pen.beginPath(); for (let i = 0; i <= 40 * hose; i++) pen.lineTo(...at(i / 40)); pen.stroke(); } pen.globalAlpha = 1;
+    if (x > 53.4) for (let i = 0; i < 9; i++) { const q = (i / 9 + t * .22) % 1, [m, n] = at(back ? 1 - q : q), r = clamp(11 * k, 2.5, 6); pen.fillStyle = `rgba(${glow},.85)`; pen.beginPath(); pen.arc(m, n, r, 0, 7); pen.fill(); }
+  }
+  // the vein: it lights up in the leg, comes out, and turns into the detour
+  if (x > 65.2) {
+    const out = ease(x, 67.6, 71), show = ease(x, 65.2, 66.6), pts = [], arc = Math.sin(out * Math.PI) * .3, later_dim = x > 93 ? .75 : 1; for (let i = 0; i <= 26; i++) { const a = at_line(LEG_VEIN, (i / 26) * (out > 0 ? 1 : show)), b = at_line(GRAFT, 1 - i / 26); pts.push([mix(a[0], b[0], out), mix(a[1], b[1], out), mix(a[2], b[2], out) + arc]); }
+    const thick = mix(9, 8.5, out) * k * (x > 78 ? 1.15 : 1); path(pts, "#0b1024", thick * 1.7, .55); path(pts, x > 78.4 ? "#ff5a4a" : "#a78bff", Math.max(2.5, thick), later_dim); path(pts, "#ffffff", Math.max(1, thick * .3), .55 * later_dim);
+    if (x < 67.4) { const [m, n] = project([.1, .5, .03]); tag("leg vein", m + 26, n, "#cdbcff"); }
+    if (x > 78.4 && k > .3) for (let i = 0; i < 6; i++) dot(at_line(GRAFT, (i / 6 + t * .4) % 1), 9 * k + 3, "255,150,120", .9);
+    for (const [end, start] of [[0, 72.4], [1, 75.2]]) if (x > start && x < 90) for (let i = 0; i < 8; i++) { const on = ease(x, start + i * .26, start + .2 + i * .26); if (!on) continue; const c = at_line(GRAFT, end), a = i / 8 * Math.PI * 2, r = .0085, p = [c[0] + Math.cos(a) * r, c[1] + (end ? Math.sin(a) * r : 0), c[2] + (end ? .003 : Math.sin(a) * r)]; dot(p, (x < start + .5 + i * .26 ? 17 : 7) * k + 2, "255,232,170", on); }
+  }
+  // names in the close-up
+  if (near > .5 && x > 58) {
+    const [a, b] = project(SPOTS.heart), r = 15 * k; if (x < 86) { pen.strokeStyle = "#ff9a7c"; pen.lineWidth = 2; pen.beginPath(); pen.arc(a, b, r, 0, 7); pen.stroke(); tag("clot", a - 24, b + r + 22, "#ff9a7c"); }
+    if (x > 72 && x < 86) { const [m, n] = project(GRAFT[Math.floor(GRAFT.length * .55)]); tag("the detour", m - 40, n - 34, "#ffd98a"); }
+    if (x > 61 && x < 65) tag("the heart rests", view.cx - 56, view.cy + 150, "#bfe4ff");
+  }
+  if (x > 81.6 && x < 85) { const size = Math.min(50, innerWidth * .038), word = "The heart beats again"; pen.globalAlpha = Math.min(1, (85 - x) * 1.6) * ease(x, 81.6, 82.1); pen.font = `700 ${size}px Sora,system-ui,sans-serif`; pen.fillStyle = "#8ff5c6"; pen.shadowColor = "#000"; pen.shadowBlur = 18; pen.fillText(word, view.cx - pen.measureText(word).width / 2, 128 + size); }
+  pen.restore(); pen.globalAlpha = 1;
+}
+// ==== A heart attack: from the first pain to the operating room ====
+// Everything rolls past the patient, who stays in the middle. LEGS: when each part begins, in seconds.
+const LEGS = [["Heart attack", 0], ["Ambulance", 7.5], ["The ride", 15.5], ["Hospital", 28], ["Hallway", 34], ["Operating room", 38.6], ["Chest opens", 44], ["The machine", 51], ["Heart rests", 58], ["The vein", 65], ["The detour", 71.5], ["It beats again", 80], ["Closing", 87], ["Recovery", 93.5]], OUT_THERE = [-9, 0, 0];
+const person = (name, coat, look, tone) => ({ name, coat, look, tone, here: false, step: 0, yaw: 0, L: ONE, pos: [...OUT_THERE], arms: new_arms(), jolt: [0, 0, 0], bow: [0, 0], zap: 0 });
+const medics = [person("paramedic", [.16, .27, .62, 1], 2, .8), person("paramedic", [.16, .27, .62, 1], 2, .1)], surgeon = person("surgeon", [.2, .78, .68, 1], 1, .45), theater = person("nurse", [.36, .6, .95, 1], 1, .9);
+const trek = () => state.journey ? clock() - state.journey.at : -1, leg_of = (x) => LEGS.findLastIndex((l) => x >= l[1]);
+function start_journey() {
+  waiting++; leave_ride(); aim(false); menu(); wake_sound(); if (who !== "healthy" || Object.keys(state.stopped).length || Object.keys(state.machines).length || state.choke || stage.k > 0 || state.wound || telling()) become("healthy"); else set_mode("rest");
+  for (const k of Object.keys(layers)) layer(k, ["skin", "blood", "heart"].includes(k)); $("tip").hidden = true; pick(null); follow = false; cam.want = 1;
+  when(() => u?.beats.length > 2 && clock() > 3, () => { state.journey = { at: clock(), leg: -1 }; choke_heart(.25); rescue(); });
+}
+/** How much blood still gets past the clot. It is kept so low that the muscle suffers, but the heart goes on beating. */
+function choke_heart(open) { state.journey.open = open; state.narrow = { organ: "heart", open }; mail(["arteries", { tag: "narrow", organ: "heart", open }]); }
+function end_journey() { if (telling()) become("healthy"); }
+function skip_leg() { const p = plot(); if (!p) return; const at = p.legs.findLastIndex((l) => p.x >= l[1]), next = p.legs[at + 1]; if (next) { if (state.journey && at >= 5) p.s.go = true; p.s.at = clock() - next[1] - .01; way(); } }
+function way() {
+  const p = plot(); if (!p) return; const at = p.legs.findLastIndex((l) => p.x >= l[1]), two = p.legs === LEGS; if (at === p.s.leg) return; p.s.leg = at;
+  $("legs").innerHTML = p.legs.map(([name], i) => two && (i > 5) !== (at > 5) ? "" : `<li${i === at ? ' aria-current="step"' : ""}>${name}</li>`).join(""); $("skip").hidden = at === p.legs.length - 1; $("skip").textContent = two && at === 5 ? "Start the surgery" : "Skip ahead"; $("skip").classList.toggle("go", two && at === 5);
+}
+const JOURNEY_TALES = [
+  ["A heart attack", "A clot blocks an artery of the heart, and the muscle behind it gets almost no blood. Many people feel pressure or pain in the chest, or in an arm, the back, the neck or the jaw."],
+  ["Call 911 at once", "Or your local emergency number. Paramedics can begin to help as soon as they arrive. That is better than driving to the hospital yourself."],
+  ["On the way", "The paramedics record the heart's electricity and tell the hospital what is coming. Watch the heart: it slowly loses its color, because muscle without blood begins to die."],
+  ["At the hospital", "The doors are open and the team is waiting. The faster the blood gets back to the heart, the more of the muscle can be saved."],
+  ["No time to lose", "Doctors open most blocked heart arteries with a thin tube and a small metal mesh, a stent. This person has several blocked arteries, so the surgeon plans a bypass."],
+  ["The operating room", "The lamp is on, and the heart-lung machine stands ready. During the operation it can do the work of the heart and the lungs."],
+  ...SURGERY_TALES,
+];
+/** Where the ambulance, the entrance and the operating room are, along the way. And how fast the world goes by. */
+function sets(x) {
+  const go_in = ease(x, 11, 14), leave = ease(x, 29, 31.5);
+  return { van: x < 8 ? -9 : x < 11 ? mix(-9, -3.35, 1 - (1 - (x - 8) / 3) ** 2) : x < 29 ? mix(-3.35, 0, go_in) : mix(0, -5, leave), van_dim: Math.max(1 - ease(x, 8, 9), ease(x, 29.3, 31)), door: 13 - 15 * ((k) => k * k * (1.6 - .6 * k))(clamp((x - 28.6) / 5.4)), hall: ease(x, 33.6, 35.2) * (1 - ease(x, 37.8, 39.2)), room: ease(x, 38.4, 40.6) * (1 - ease(x, 93, 95)), ride: ease(x, 15, 18) * (1 - ease(x, 25.5, 28.3)), run: x > 30.5 && x < 38.8 ? 1 : 0 };
+}
+/** Puts a helper in place: where the feet are, which way they look, and what the hands touch in the room. */
+function pose(c, pos, yaw, lean, running, hands, go, kneel = 0) {
+  const far = Math.hypot(pos[0] - c.pos[0], pos[2] - c.pos[2]), down = mix(c.bow[1], kneel, 1 - Math.exp(-go * 7)); c.pos = far > 5 ? [...pos] : c.pos.map((v, i) => i === 1 ? pos[1] : mix(v, pos[i], 1 - Math.exp(-go * 6))); const moving = Math.max(running, clamp(far * 1.6 - .1)); c.step += go * 11 * moving;
+  let d = yaw - c.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); c.yaw += d * (1 - Math.exp(-go * 7)); c.bow = [mix(c.bow[0], lean, 1 - Math.exp(-go * 7)), down]; const cy = Math.cos(c.yaw), sy = Math.sin(c.yaw); c.L = [cy, 0, -sy, 0, 1, 0, sy, 0, cy];
+  c.pos[1] = pos[1] - .44 * down + (calm ? 0 : .03 * moving * Math.abs(Math.sin(c.step))); c.pace = moving; c.jolt = [Math.sin(c.step) * moving * .95, 0, 0]; c.focus = back3(c.L, less(in_room(cam.focus), c.pos)); c.here = true;
+  const w = Math.sin(c.step) * .2 * moving; c.arms.forEach((a, i) => { const h = hands?.[i]; let g = h ? unbowed(back3(c.L, less(h, c.pos)), c.bow[0]) : moving > .3 ? [.27, 1.1, .18 + (i ? w : -w)] : null; if (h && i) g = [-g[0], g[1], g[2]]; reach(a, g, go); });
+}
+function travel(t, go) {
+  const j = state.journey, all = [...medics, surgeon, theater]; if (!j) { if (!state.flight && (medics[0].here || theater.here)) for (const c of all) { c.here = false; c.pos = [...OUT_THERE]; } return; }
+  operate(trek(), go); const x = trek(), s = sets(x), sway = calm ? 0 : Math.sin(t * 2.3) * .012 * s.ride; way();
+  if (j.fixed) { /* the detour is open */ } else if (state.level.heart < .24 && j.open < .5) choke_heart(.55); else if (state.level.heart > .32 && j.open > .5) choke_heart(.3);
+  j.went = (j.went ?? 0) + go * (6 * s.ride + 2.6 * s.run * (1 - s.room));
+  stage.patient.bow = [x < 7.5 ? .2 * ease(x, .8, 2) + (calm ? 0 : .03 * Math.sin(t * 3)) * ease(x, 1, 2) : mix(stage.patient.bow[0], 0, 1 - Math.exp(-go * 4)), 0]; if (Math.abs(stage.patient.bow[0]) < .003) stage.patient.bow[0] = 0;
+  // The camera of this film
+  const [turn, tilt, near, aim] = x < 3.6 ? [-.25, .08, 1.75, [.02, 1.22, .03]] : x < 7.5 ? [-.4, .08, 1, [0, .9, 0]] : x < 15.5 ? [-.52, .2, .47, [.3, 1.5, .3]] : x < 20.5 ? [-.66, .16, .47, [.3, 1.45, .4]] : x < 27.8 ? [.14, .32, .84, [0, .95, .34]] : x < 38.6 ? [1.4, .13, .62, [0, .9, .72]] : x < CUT.open ? [.16, .32, .8, [.02, .9, .42]] : SURGERY_VIEWS(x);
+  j.view ??= [cam.turn, cam.tilt]; const k = 1 - Math.exp(-go * 2.2), drift = Math.sin(t * .3) * .04; j.view = [mix(j.view[0], turn + drift, k), mix(j.view[1], tilt, k)]; cam.turn = j.view[0] + cam.yaw + .32; cam.tilt = clamp(j.view[1] + cam.pitch - .06, -.3, 1.5); stage.near = near; stage.aim = aim; view.cy += sway * 260;
+  // The people
+  const rail = (px, side) => [[px + .16, .82, side * .36], [px - .16, .82, side * .36]], A = Math.PI / 2;
+  if (x > 8.6 && x < 41.1) {
+    const [a, b] = medics, out = ease(x, 38.8, 41), side = [.62, -.62];
+    if (x < 11) { const p = ease(x, 8.8, 10.4); pose(a, [mix(-2.2, -.45, p), 0, .62], x < 10.2 ? A : Math.PI, x > 10.3 ? .22 : .08, 0, x > 10.3 ? [[-.55, .8, .2], [-.3, .8, .2]] : null, go); pose(b, [mix(-2.6, .4, p), 0, -.6], x < 10.2 ? A : 0, x > 10.3 ? .22 : .08, 0, x > 10.3 ? [[.5, .8, -.2], [.25, .8, -.2]] : null, go); }
+    else if (x < 14.4) { pose(a, [.75, 0, .5], -A, .18, .8, null, go); pose(b, [.75, 0, -.55], -A, .18, .8, null, go); }
+    else if (x < 28.6) { pose(a, [.62, 0, -.56], -.3, .12, 0, [null, [.5, .86, -.1]], go); pose(b, [-.35, 0, -.52], 0, .3, 0, [[-.28, .86, -.05], [-.5, .86, -.02]], go); }
+    else [a, b].forEach((c, i) => { const h = rail(-.55, side[i] > 0 ? 1 : -1), z = side[i] * (1 + out * 1.4), away = -out * 2.6; pose(c, [-.62 + away, 0, z], out > .1 ? -A : A, .16, x > 30 && x < 38.6 ? 1 : 0, out > .1 ? null : i ? [null, h[0]] : [h[0], null], go); });
+  } else for (const c of medics) c.here = false;
+  if (x > 34.8 && x < CUT.open) { if (x < 38.6) pose(surgeon, [mix(3.4, .55, ease(x, 34.8, 37)), 0, -.66], x < 36.2 ? -A : A, .12, 1, null, go); else pose(surgeon, [-.38, 0, -.52], 0, .16, 0, x > 41.1 ? [[-.2, 1.05, -.12], [-.52, 1.05, -.12]] : null, go); }
+  if (x > 39 && x < CUT.open) pose(theater, [mix(2.6, .42, ease(x, 39, 41)), 0, -.55], x < 40.6 ? -A : 0, .1, 0, null, go);
+  // The sounds
+  const was = j.was ?? x; j.was = x; const beat = Math.floor(x / 1.15); if (x > 8 && x < 28.5 && beat !== Math.floor(was / 1.15)) beep(beat % 2 ? 560 : 740, .95, x > 20.5 ? .012 : .028, "sine", beat % 2 ? 740 : 560);
+  if (was < 39.6 && x >= 39.6) beep(95, .25, .2, "sine", 60);
+}
+const solid = (coat, at, veil = 0) => ({ L: ONE, arms: STILL, jolt: [0, 0, 0], coat, zap: 0, veil, focus: less(in_room(cam.focus), at) }), STILL = [0, 1].map(() => ({ on: false, U: ONE, F: ONE, E: ELBOW }));
+/** The ambulance, the hospital entrance and the machine, as meshes made once. */
+function build_sets() {
+  const van = { p: [], i: [] }, wall = { p: [], i: [] }, leaf = { p: [], i: [] }, pump = { p: [], i: [] }, lamp = { p: [], i: [] };
+  crate(van, [-.05, 1.2, 0], [1.75, .97, .86], .13); crate(van, [-2.2, .86, 0], [.62, .62, .8], .3); crate(van, [-2.05, 1.42, 0], [.42, .34, .72], .24); crate(van, [-2.8, .42, 0], [.1, .1, .82], .09); for (const x of [-2.15, 1.05]) for (const z of [-.8, .8]) crate(van, [x, .3, z], [.3, .3, .09], .088); crate(van, [-1.45, 2.24, 0], [.12, .07, .6], .06);
+  for (const z of [-2.1, 2.1]) crate(wall, [0, 1.35, z], [.12, 1.35, .75], .06); crate(wall, [0, 2.95, 0], [.16, .3, 2.85], .08); crate(leaf, [0, 1.3, 0], [.035, 1.28, .64], .03);
+  crate(pump, [0, .55, 0], [.42, .3, .26], .05); crate(pump, [0, .13, 0], [.4, .03, .25], .025); crate(pump, [0, 1.12, -.14], [.34, .24, .05], .04); for (const x of [-.27, 0, .27]) crate(pump, [x, .92, .04], [.115, .05, .115], .049);
+  crate(lamp, [0, 0, 0], [.42, .05, .42], .049); crate(lamp, [.62, .12, 0], [.32, .022, .022], .02); crate(lamp, [.94, .7, 0], [.022, .6, .022], .02);
+  return { van: mesh(van.p, van.i, [3, 3, 1]), wall: mesh(wall.p, wall.i, [3, 3, 1]), leaf: mesh(leaf.p, leaf.i, [3, 3, 1]), pump: mesh(pump.p, pump.i, [3, 3, 1]), lamp: mesh(lamp.p, lamp.i, [3, 3, 1]) };
+}
+const PUMP = [1, 0, -.7], LAMP = [-.36, 2.16, -.1];
+/** Draws the big glass things and the lights of the world outside. */
+function world_picture(show, t) {
+  if (!state.journey) return; const x = trek(), s = sets(x), m = shapes.sets ??= build_sets(), put = (coat, at, what, veil) => { if (veil > .98) return; figure = solid(coat, at, veil); use(P.body, { dry: 0 }); show(what); };
+  if (x > 8 && x < 31.2) put([.8, .88, 1, 1], [s.van, 0, 0], m.van, Math.max(s.van_dim, .8 * ease(x, 20.3, 22) * (1 - ease(x, 27.2, 28.6))));
+  if (x > 28.4 && x < 34.6) { const far = ease(-s.door, -.6, 1), open = ease(-s.door, -6.5, -3), veil = Math.max(far, 1 - ease(x, 28.4, 29.6)); put([.55, .9, 1, 1], [s.door, 0, 0], m.wall, veil); for (const side of [-1, 1]) put([.7, .95, 1, 1], [s.door, 0, side * (.66 + 1.05 * open)], m.leaf, veil); }
+  if (s.room > .01) { put([.62, .74, 1, 1], PUMP, m.pump, 1 - s.room); put([.9, .97, 1, 1], [LAMP[0], LAMP[1] + (1 - s.room) * .6, LAMP[2]], m.lamp, 1 - s.room * (1 - clamp((cam.zoom - 1.2) / .5))); }
+  // Lights: streets, the light bar, ceilings, the big lamp. Every light is a few glowing points.
+  const out = [], dot = (p, c, w, k = 1) => out.push(p[0], p[1], p[2], c[0] * k, c[1] * k, c[2] * k, w), went = state.journey.went ?? 0;
+  if (x > 8 && x < 31) { const k = (1 - s.van_dim) * .9, a = calm ? .6 : .5 + .5 * Math.sin(t * 4.4); for (const [z, c, p] of [[-.42, [1, .16, .14], a], [.42, [.2, .4, 1], 1 - a]]) for (let n = 0; n < 5; n++) dot([s.van - 1.45, 2.33, z + (n - 2) * .07], c, .2, k * (.15 + .85 * p) * .5); for (const z of [-.6, .6]) dot([s.van - 2.9, .72, z], [1, .95, .8], .2, k * .7); }
+  if (out.length) { figure = solid(NONE, [0, 0, 0]); use(P.bits, { px: view.k * cam.zoom * sharp }); shapes.bits ??= bits_buffer(); gl.bindVertexArray(shapes.bits.vao); gl.bindBuffer(gl.ARRAY_BUFFER, shapes.bits.buffer); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(out), gl.DYNAMIC_DRAW); gl.drawArrays(gl.POINTS, 0, out.length / 7); }
+  figure = null;
+}
+/** The heartbeat of a heart attack: after each peak, the line stays high. */
+function hurt_ecg(t) { let y = 0; for (const b of waves) { const d = t - b; if (d < -.2 || d > .7 || pressed.has(b)) continue; y += .1 * Math.exp(-(((d + .1) / .03) ** 2)) + .95 * Math.exp(-(((d - .02) / .014) ** 2)) - .12 * Math.exp(-(((d - .055) / .014) ** 2)) + mix(.5 * smooth(.05, .1, d) * (1 - smooth(.22, .42, d)), .22 * Math.exp(-(((d - .27) / .05) ** 2)), state.flight ? 1 : healed_by(trek())); } return y; }
+/** Lines and words over the glass: walls, signs, the monitor, the hoses of the machine. */
+function world_lines(t, tag) {
+  if (!state.journey) return; const x = trek(), s = sets(x), went = state.journey.went ?? 0, line = (a, b, color, w) => { const p = place(a), q = place(b); if (p[2] < .3 || q[2] < .3) return; pen.strokeStyle = color; pen.lineWidth = w; pen.beginPath(); pen.moveTo(p[0], p[1]); pen.lineTo(q[0], q[1]); pen.stroke(); }, word = (text, at, size, color, k = 1) => { const [a, b, w] = place(at); if (w < .35) return; pen.globalAlpha = k; pen.font = `600 ${Math.max(9, size * view.k * cam.zoom * .001 / w)}px Sora,system-ui,sans-serif`; pen.fillStyle = color; pen.fillText(text, a - pen.measureText(text).width / 2, b); pen.globalAlpha = 1; };
+  pen.save(); pen.globalCompositeOperation = "lighter"; pen.lineCap = "round";
+  if (s.ride > .01) for (let i = 0; i < 84; i++) {   // the city rushes past
+    const z = i < 72 ? -1.7 - 6 * ((i * .377) % 1) : 1.5 + .6 * (i % 2), y = i < 72 ? .3 + 3.4 * ((i * .7549) % 1) : .01, q = (((i * .618034) % 1 * 18 + went * 1.15) % 18) - 9, k = s.ride * Math.max(0, 1 - Math.abs(q) / 9), long = .15 + 1.5 * s.ride; if (y > .5 && y < 1.9 && z > 0) continue;
+    const a = place([q, y, z]), b = place([q - long, y, z]); if (a[2] < .35 || b[2] < .35) continue; const c = i % 5 === 0 ? "255,90,70" : i % 3 ? "255,196,120" : "130,175,255", g = pen.createLinearGradient(a[0], a[1], b[0], b[1]); g.addColorStop(0, `rgba(${c},${.85 * k})`); g.addColorStop(1, `rgba(${c},0)`); pen.strokeStyle = g; pen.lineWidth = Math.max(1.5, 26 * view.k * cam.zoom * .001 / a[2]); pen.beginPath(); pen.moveTo(a[0], a[1]); pen.lineTo(b[0], b[1]); pen.stroke();
+  }
+  if (s.hall > .01) for (let i = 0; i < 10; i++) {   // ceiling lights
+    const q = 13 - ((i * 1.6 + went) % 16); if (q < -.3) continue; const a = place([q, 2.7, -.42]), b = place([q, 2.7, .42]), c = place([q + .4, 2.7, 0]); if (a[2] < .4 || b[2] < .4) continue; const k = s.hall * ease(q, -.3, .8) * (1 - ease(q, 9, 13)), w = Math.max(2, 120 * view.k * cam.zoom * .001 / c[2]);
+    for (const [m, o] of [[3.2, .1], [1.7, .22], [.8, .8]]) { pen.strokeStyle = `rgba(214,234,255,${o * k})`; pen.lineWidth = w * m; pen.beginPath(); pen.moveTo(a[0], a[1]); pen.lineTo(b[0], b[1]); pen.stroke(); }
+  }
+  if (s.room > .01 && cam.zoom < 1.5) for (let n = 0; n < 7; n++) { const a = n * Math.PI / 3, d = n < 6 ? .27 : 0, [m, o, w] = place([LAMP[0] + Math.cos(a) * d, LAMP[1] - .05 + (1 - s.room) * .6, LAMP[2] + Math.sin(a) * d]), z = 150 * view.k * cam.zoom * .001 / w, g = pen.createRadialGradient(m, o, 0, m, o, z); g.addColorStop(0, `rgba(255,252,240,${s.room})`); g.addColorStop(.3, `rgba(235,244,255,${.55 * s.room})`); g.addColorStop(1, "transparent"); pen.fillStyle = g; pen.beginPath(); pen.arc(m, o, z, 0, 7); pen.fill(); }
+  pen.restore();
+  if (x < 7.5) { const [a, b] = project(SPOTS.heart), r = 12 + 6 * Math.sin(t * 3); pen.strokeStyle = "#ff9a7c"; pen.lineWidth = 2; pen.beginPath(); pen.arc(a, b, r, 0, 7); pen.stroke(); tag("clot", a + 24, b - 4, "#ff9a7c"); }
+  if (x > 8.4 && x < 30.6 && x < 21) word("AMBULANCE", [s.van - .1, 1.92, .9], 150, "#dfe8ff", (1 - s.van_dim) * .9);
+  if (x > 28.4 && x < 34.4 && s.door > -.8) {   // the entrance, outlined in light
+    const k = ease(x, 28.4, 29.4) * ease(s.door, -.8, .8), open = ease(-s.door, -6.5, -3), box = (z0, z1, y0, y1, color, w) => { line([s.door, y0, z0], [s.door, y1, z0], color, w); line([s.door, y1, z0], [s.door, y1, z1], color, w); line([s.door, y1, z1], [s.door, y0, z1], color, w); };
+    const c = place([s.door, 1.2, 0]); pen.globalAlpha = k; if (c[2] > .3) { const z = 1.9 * view.k * cam.zoom / c[2], g = pen.createRadialGradient(c[0], c[1], 0, c[0], c[1], z); g.addColorStop(0, `rgba(210,240,255,${.16 + .34 * open})`); g.addColorStop(1, "transparent"); pen.fillStyle = g; pen.beginPath(); pen.arc(c[0], c[1], z, 0, 7); pen.fill(); }
+    box(-2.9, 2.9, 0, 3.3, "#a8ccffb0", 2); box(-1.36, 1.36, 0, 2.62, "#d8ecff", 3); for (const side of [-1, 1]) { const m = side * (.66 + 1.05 * open); box(m - .62, m + .62, .02, 2.55, "#9fe0ffcc", 2); } pen.globalAlpha = 1; word("EMERGENCY", [s.door, 2.86, 0], 300, "#ff8a7a", k);
+  }
+  if (s.hall > .02) { pen.globalAlpha = s.hall; for (const z of [-1.5, 1.5]) for (const y of [0, 2.75]) line([-.4, y, z], [12, y, z], "#9fc0ff55", 1.5); for (let i = 0; i < 7; i++) { const q = 12 - ((i * 2 + went) % 14); if (q < -.6) continue; pen.globalAlpha = s.hall * ease(q, -.6, .6) * (1 - ease(q, 9, 12)); line([q, 0, -1.5], [q, 2.05, -1.5], "#9fc0ff88", 1.5); line([q, 2.05, -1.5], [q + .9, 2.05, -1.5], "#9fc0ff88", 1.5); line([q + .9, 0, -1.5], [q + .9, 2.05, -1.5], "#9fc0ff88", 1.5); line([q + .5, 0, -.45], [q + 1.1, 0, -.45], "#9fc0ff40", 2); line([q + .5, 0, .75], [q + 1.1, 0, .75], "#9fc0ff40", 2); } pen.globalAlpha = 1; }
+  const wide = 1 - clamp((cam.zoom - 1.2) / .5); if (s.room > .02 && wide > .02) {
+    const [a, b] = place(LAMP), [c, d] = place([-.36, .8, 0]), k = view.k * cam.zoom, g = pen.createLinearGradient(a, b, c, d); g.addColorStop(0, `rgba(235,245,255,${.2 * s.room * wide})`); g.addColorStop(1, "rgba(235,245,255,0)"); pen.fillStyle = g; pen.beginPath(); pen.moveTo(a - .3 * k, b); pen.lineTo(a + .3 * k, b); pen.lineTo(c + .62 * k, d); pen.lineTo(c - .62 * k, d); pen.fill();
+    pen.globalAlpha = s.room; for (const [i, q] of [-.27, 0, .27].entries()) { const [m, n, w] = place([PUMP[0] + q, .985, PUMP[2] + .04]), r = .1 * k / w; pen.strokeStyle = i === 1 ? "#6fb8ff" : "#ff7a6a"; pen.lineWidth = 2; pen.beginPath(); pen.ellipse(m, n, r, r * .42, 0, 0, 7); const roll = x > 53.4 && x < 87 ? t * 3 : 0; for (const o of [roll, roll + Math.PI]) { pen.moveTo(m, n); pen.lineTo(m + Math.cos(o) * r, n + Math.sin(o) * r * .42); } pen.stroke(); } word("heart-lung machine", [PUMP[0], 1.45, PUMP[2]], 46, "#cfe0ff", s.room); pen.globalAlpha = 1;
+  }
+  if (x > 11 && x < 94) {   // the heart monitor on the stretcher
+    const spot = place([.98, 1.5, -.3]), k = view.k * cam.zoom * .001, w = clamp(350 * k, 104, 172), h = w * .6, right = innerWidth > 760 ? document.querySelector(".right").getBoundingClientRect().left - w / 2 - 14 : innerWidth, close = cam.zoom > 1.5 || x > 57 && x < 93, mx = close ? right : s.room > .5 ? place([-1.12, 1.45, -.2])[0] : Math.min(spot[0], right), my = close ? h / 2 + 18 : spot[1];
+    pen.globalAlpha = ease(x, 11, 12); pen.fillStyle = "#070a16ee"; pen.strokeStyle = "#a9bcf5b0"; pen.lineWidth = 1.5; pen.beginPath(); pen.roundRect(mx - w / 2, my - h / 2, w, h, 9); pen.fill(); pen.stroke(); pen.strokeStyle = "#ffb46a"; pen.lineWidth = 2; pen.lineJoin = "round"; pen.beginPath(); for (let i = 0; i <= 80; i++) pen.lineTo(mx - w / 2 + 7 + i / 80 * (w - 14), my + h * .24 - hurt_ecg(t - (1 - i / 80) * 2.8) * h * .36); pen.stroke();
+    pen.font = "600 12px Sora,system-ui,sans-serif"; pen.fillStyle = "#ffcf9a"; pen.fillText(still_at(x) ? "Heart: resting" : `Heart ${Math.round(state.rate)}`, mx - w / 2 + 9, my - h / 2 + 17); pen.globalAlpha = 1;
+  }
+}
+// ==== A rescue in the mountains: the fall, the helicopter, the flight, the hospital ====
+const FLIGHT = [["The fall", 0], ["First aid", 7], ["Helicopter", 15], ["The flight", 24], ["Landing", 36], ["Hospital", 43], ["The bone", 51], ["Recovery", 60]];
+const flew = () => state.flight ? clock() - state.flight.at : -1, telling = () => Boolean(state.journey || state.flight), THIGH = [-.1, .7, .07];
+const buddy = person("climbing partner", [1, .66, .16, 1], 5, .55), flyer = person("flight medic", [.9, .3, .16, 1], 6, .25);
+/** The story that runs right now: its parts, and how far it has come. */
+const plot = () => state.journey ? { legs: LEGS, x: trek(), s: state.journey } : state.flight ? { legs: FLIGHT, x: flew(), s: state.flight } : null;
+const FLIGHT_TALES = [
+  ["A fall in the mountains", "The climber slips and falls. The thigh bone breaks, and an artery in the leg is torn. Blood leaks out fast."],
+  ["Press, and press hard", "The partner calls for help, pushes on the wound with both hands and then ties a tourniquet above it. This saves lives, because a person can bleed to death within minutes."],
+  ["The helicopter", "No road leads up here. The helicopter hovers, a medic comes down on a cable, and both are pulled up together."],
+  ["The flight", "The heart races, because there is too little blood to pump. Many rescue helicopters carry donor blood, so it can start to flow long before the hospital."],
+  ["Landing on the roof", "The hospital knows what is coming. The trauma team is waiting next to the landing pad."],
+  ["In the hospital", "The team checks the whole body for other injuries, closes the torn artery and gives more blood if it is needed."],
+  ["Mending the bone", "The surgeon puts the two pieces back in line and slides a metal rod into the hollow bone. It holds the bone while it grows together."],
+  ["Recovery", "The bone needs some months to heal, and the rod can often stay inside for good. The blood cells come back faster: the bone marrow replaces them within weeks."],
+];
+function start_flight() {
+  waiting++; leave_ride(); aim(false); menu(); wake_sound(); if (who !== "healthy" || Object.keys(state.stopped).length || Object.keys(state.machines).length || state.choke || stage.k > 0 || state.wound || state.drip || telling()) become("healthy"); else set_mode("rest");
+  for (const k of Object.keys(layers)) layer(k, ["skin", "blood", "heart"].includes(k)); $("tip").hidden = true; pick(null); follow = false; cam.want = 1;
+  when(() => u?.beats.length > 2 && clock() > 3, () => { state.flight = { at: clock(), leg: -1, went: 0 }; rescue(); });
+}
+/** How high we are, where the helicopter is, and what is around us. */
+function skies(x) {
+  const come = ease(x, 15, 18.6), up = ease(x, 19.7, 22.9), alt = 4.7 * up + 2.4 * ease(x, 23.5, 27), down = ease(x, 36.4, 41);
+  return { alt: alt * (1 - down), heli: [mix(11, 0, come) - 5 * ease(x, 42.2, 45), mix(7, 4.7, come) * (1 - up), mix(-13, 0, come)], heli_dim: Math.max(1 - ease(x, 15, 16.2), ease(x, 42.2, 44.2)), here: x > 15 && x < 44.4, rocks: 1 - ease(x, 35.4, 37.4), city: ease(x, 35.6, 38) * (1 - ease(x, 43, 44.6)), room: ease(x, 43.4, 45.4) * (1 - ease(x, 58.6, 60.4)), speed: ease(x, 23.6, 26.6) * (1 - ease(x, 36, 40)), ledge: 1 - ease(x, 21, 24) };
+}
+/** The fall itself: from the top of the rock down to the ledge. */
+const drop_of = (x) => { const p = clamp((x - 2) / .8); return [0, 1.74 * (1 - p * p), -.95 * (1 - p)]; };
+const FLIGHT_VIEWS = (x) => x < 3.1 ? [-.3, .1, .46, [.3, .75, 0]] : x < 7 ? [-.24, .3, .8, [0, .85, .25]] : x < 15 ? [.06, .5, 1.12, [0, .82, .12]] : x < 19.4 ? [-.42, .04, .235, [0, .82, 3.1]] : x < 23.6 ? [-.5, .08, .27, [0, .8, 1.7]] : x < 30 ? [-.55, .13, .29, [0, .62, 1]] : x < 36 ? [.1, .3, .88, [0, .9, .36]] : x < 43 ? [-.5, .3, .34, [0, .9, .5]] : x < 51 ? [.16, .32, .8, [.02, .9, .42]] : x < 59.6 ? [.1, .98, 2.2, [-.06, .72, .04]] : [-.2, .07, .98, [0, .9, 0]];
+function fly(t, go) {
+  const f = state.flight; if (!f) { for (const c of [buddy, flyer]) if (c.here) { c.here = false; c.pos = [...OUT_THERE]; } return; }
+  const x = flew(), s = skies(x), me = stage.patient; way(); f.went += go * 4.2 * s.speed;
+  // What the actors have to know
+  if (x >= 2.8 && !f.hurt) { f.hurt = true; const i = cell_near(THIGH), m = { ...damage_mail(i, .24), leak: 3.4, reach: .062 }; mail(["tissue", m]); u.wounds = (u.wounds ?? 0) + 1; f.wound = "wound-" + u.wounds; f.hit = t; layer("nerves", false); beep(90, .22, .3, "sine", 45); note("Leg: the thigh bone is <b>broken</b>", true); }
+  if (x >= 11.4 && !f.tied) { f.tied = true; mail([f.wound, { tag: "press" }]); note("Partner: the <b>tourniquet</b> is tight. The bleeding stops"); }
+  // A torn artery loses much more than the few cells that are drawn. The arteries feel it, and the pressure falls. Donor blood fills them up again.
+  const lost = x < 3 ? 0 : x < 28.5 ? .25 * clamp((x - 3) / 8.4) : .25 * (1 - clamp((x - 28.5) / 13)); if (Math.abs(lost - (f.lost ?? 0)) > .012 || lost === 0 && f.lost) { mail(["arteries", { tag: "water", amount: (f.lost ?? 0) - lost }]); f.lost = lost; }
+  if (x >= 28.5 && !f.fed) { f.fed = true; mail(["marrow", { tag: "transfusion" }]); }
+  // The climber
+  me.bow = [x < 2 ? .1 * Math.sin(t * 5) * ease(x, .8, 1.6) : 0, 0]; const j = t - (f.hit ?? -99); if (!calm && j < .5) { view.cx += 9 * Math.exp(-j * 9) * Math.sin(t * 70); view.cy += 9 * Math.exp(-j * 9) * Math.sin(t * 57); }
+  if (!calm && s.speed > .1) view.cy += Math.sin(t * 9) * .8 * s.speed + Math.sin(t * 1.3) * 3 * s.speed;
+  const [turn, tilt, near, look_at] = FLIGHT_VIEWS(x), k = 1 - Math.exp(-go * (x > 2 && x < 4 ? 3.4 : 1.9)); f.view ??= [cam.turn, cam.tilt]; f.view = [mix(f.view[0], turn + Math.sin(t * .3) * .04, k), mix(f.view[1], tilt, k)]; cam.turn = f.view[0] + cam.yaw + .32; cam.tilt = clamp(f.view[1] + cam.pitch - .06, -.3, 1.5); stage.near = near; stage.aim = look_at;
+  // The partner
+  const A = Math.PI / 2, on = (p) => in_room(p);
+  if (x < 24) {
+    if (x < 3.4) pose(buddy, [1.5, 0, -.35], -A, 0, 0, null, go); else if (x < 17.4) { const near_by = ease(x, 3.4, 5), push = .02 * Math.max(0, Math.sin(t * 4)); pose(buddy, [mix(1.5, .2, near_by), 0, mix(-.35, -.34, near_by)], x < 4.6 ? -A : 0, x > 5.2 ? .66 : .1, 0, x > 5.4 ? [on([-.085, .69, .12 - push]), on([-.12, .72, .12 - push])] : null, go, x > 4.9 ? 1 : 0); }
+    else pose(buddy, [1.45, -s.alt, -.5], -.5, 0, 0, x > 20 ? [[1.3, 1.95 - s.alt + .1 * Math.sin(t * 6), -.3], [1.75, 1.95 - s.alt - .1 * Math.sin(t * 6), -.3]] : null, go);
+  } else buddy.here = false;
+  // The medic: down on the cable, up with the patient, and along on the flight
+  if (x > 17.2 && x < 45.4) { const down = ease(x, 17.2, 19), off = ease(x, 43, 45.4); pose(flyer, [x < 24 ? -.42 : -.3 - off * 2.4, x < 19.2 ? mix(4.9, 0, down) : x > 23 && x < 42 ? .1 : 0, -.5 - off * .4], off > .05 ? -A : 0, x > 19.2 && off < .05 ? .24 : 0, 0, off > .05 ? null : x > 24 && x < 28.4 ? [on([-.06, 1.3, .13]), on([-.2, 1.2, .1])] : x > 19.2 ? [[-.25, stage.mid[1] + .12, -.12], [-.6, stage.mid[1] + .12, -.12]] : [[-.36, 6.6 * (1 - down) + 1.9, -.4], [-.46, 6.6 * (1 - down) + 1.7, -.4]], go); } else flyer.here = false;
+  // The team in the hospital
+  if (x > 43.6) {
+    const done = x > 60; pose(surgeon, done ? [-1.05, 0, -.45] : [x < 51 ? mix(-2.6, -.36, ease(x, 43.6, 45.4)) : .24, 0, -.52], done ? .7 : x < 45.2 ? A : 0, done ? 0 : x > 46 ? .3 : .1, 0, done ? null : x > 51.4 ? [on([-.02, .62, .1]), on([-.02, .82, .1])] : x > 46 ? [on([.02, 1.1, .12]), on([-.02, 1.25, .12])] : null, go);
+    pose(theater, done ? [.95, 0, -.4] : [mix(2.8, x < 51 ? .3 : .95, ease(x, 43.6, 45.4)), 0, -.55], done ? -.7 : x < 45.2 ? -A : 0, .08, 0, null, go);
+  }
+  if (x > 15.6 && x < 42.6) { const beat = Math.floor(x / .13); if (beat !== f.chop) { f.chop = beat; beep(74, .05, .055 * (1 - .6 * ease(x, 29, 31) * (1 - ease(x, 36, 37))), "triangle", 48); } }
+}
+/** A ball that can be stretched, for the helicopter and the rocks. */
+function ball(out, c, r, bumps = 0) {
+  const base = out.p.length / 7, m = 30, n = 18, f = (a, b) => { const v = [Math.cos(a) * Math.cos(b), Math.sin(b), Math.sin(a) * Math.cos(b)], k = 1 + bumps * (Math.sin(v[0] * 7 + 1) * Math.sin(v[1] * 6 + 2) + .6 * Math.sin(v[2] * 11 + v[0] * 5)); return v.map((q, i) => c[i] + q * r[i] * k); };
+  for (let j = 0; j <= n; j++) for (let i = 0; i < m; i++) { const a = i / m * Math.PI * 2, b = mix(-1.55, 1.55, j / n), p = f(a, b), q = less(f(a + .02, b), p), w = less(f(a, b + .02), p); let nn = unit([w[1] * q[2] - w[2] * q[1], w[2] * q[0] - w[0] * q[2], w[0] * q[1] - w[1] * q[0]]); if (nn[0] * (p[0] - c[0]) + nn[1] * (p[1] - c[1]) + nn[2] * (p[2] - c[2]) < 0) nn = nn.map((v) => -v); out.p.push(...p, ...nn, 0); }
+  for (let j = 0; j < n; j++) for (let i = 0; i < m; i++) { const a = base + j * m + i, b = base + j * m + (i + 1) % m; out.i.push(a, b, a + m, b, b + m, a + m); }
+}
+/** A pipe that gets thinner. */
+function cone(out, a, b, r0, r1) {
+  const base = out.p.length / 7, m = 24, n = 12; for (let j = 0; j <= n; j++) for (let i = 0; i < m; i++) { const k = j / n, g = i / m * Math.PI * 2, r = mix(r0, r1, k ** .8), y = Math.cos(g), z = Math.sin(g); out.p.push(mix(a[0], b[0], k), mix(a[1], b[1], k) + y * r, z * r, .1, y, z, 0); }
+  for (let j = 0; j < n; j++) for (let i = 0; i < m; i++) { const q = base + j * m + i, w = base + j * m + (i + 1) % m; out.i.push(q, w, q + m, w, w + m, q + m); }
+}
+const WIDE_WORLD = 30;
+/** Mountains that repeat, so that the flight can go on. */
+function mountains() {
+  const out = { p: [], i: [] }, nx = 210, nz = 64, seed = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+  const noise = (x, z, n) => { const i = Math.floor(x), j = Math.floor(z), a = x - i, b = z - j, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b), g = (q, w) => seed(((q % n) + n) % n + n * 13, w); return mix(mix(g(i, j), g(i + 1, j), u), mix(g(i, j + 1), g(i + 1, j + 1), u), v); };
+  const high = (x, z) => { let h = 0, amp = 1, k = 0; for (const n of [4, 8, 16, 32]) { const q = 1 - Math.abs(2 * noise(x / WIDE_WORLD * n + n * .37, z / WIDE_WORLD * n + n, n) - 1); h += amp * (n < 9 ? q * q : q); k += amp; amp *= n < 9 ? .42 : .3; } h /= k; const back = clamp((-z - 3.2) / 10); return -6.6 + 11.5 * h * (.22 + .78 * back) + 1.4 * back; };
+  for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const x = (i / nx - .5) * WIDE_WORLD, z = -3.2 - 14.6 * (j / nz) ** 1.25, y = high(x, z), n = unit([y - high(x + .16, z), .16, y - high(x, z + .16)]); out.p.push(x, y, z, ...n, 0); }
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i; out.i.push(a, a + 1, a + nx + 1, a + 1, a + nx + 2, a + nx + 1); }
+  return mesh(out.p, out.i, [3, 3, 1]);
+}
+function build_flight() {
+  const h = { p: [], i: [] }, ledge = { p: [], i: [] }, pad = { p: [], i: [] };
+  ball(h, [-.1, 1.22, 0], [1.72, 1.08, .98]); ball(h, [-1.45, .98, 0], [.82, .66, .74]); crate(h, [.15, 2.24, 0], [.8, .17, .36], .13); crate(h, [.05, 2.48, 0], [.05, .1, .05], .04);
+  cone(h, [1.15, 1.5, 0], [4.35, 2.05, 0], .5, .1); crate(h, [4.3, 2.42, 0], [.16, .5, .035], .03); crate(h, [3.9, 2.02, 0], [.17, .022, .6], .02);
+  for (const z of [-.82, .82]) { crate(h, [-.1, .05, z], [1.55, .04, .04], .036); for (const x of [-.8, .7]) crate(h, [x, .22, z * .93], [.03, .17, .03], .028); }
+  ball(ledge, [.1, -.86, -.25], [3.3, .86, 1.75], .02); ball(ledge, [0, .1, -1.2], [1.0, 1.66, .62], .07); ball(ledge, [2.3, -.1, -1], [.8, .7, .5], .09); ball(ledge, [-2, -.2, -.9], [.7, .6, .5], .09);
+  crate(pad, [0, -.17, 0], [3.7, .15, 2.9], .1); for (const x of [-3, 3]) for (const z of [-2.3, 2.3]) crate(pad, [x, -1.6, z], [.08, 1.35, .08], .06);
+  const half = (a, b) => { const o = { p: [], i: [] }; skin([bone(a, b, .0155, .0145, .01), egg(a[1] > .75 ? a : b, [.024, .026, .024], .012)], false, .005, o, 0); return mesh(o.p, o.i, [3, 3, 1]); };
+  return { land: mountains(), heli: mesh(h.p, h.i, [3, 3, 1]), ledge: mesh(ledge.p, ledge.i, [3, 3, 1]), pad: mesh(pad.p, pad.i, [3, 3, 1]), upper: half([-.095, .86, .004], [-.1, .7, .01]), lower: half([-.1, .69, .01], [-.102, .52, .004]) };
+}
+/** Rocks are solid, so they are drawn first of all. */
+function land_picture(show) {
+  if (!state.flight) return; const x = flew(), s = skies(x), m = shapes.flight ??= build_flight(); if (s.rocks < .02) return;
+  gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); const put = (at, what, veil, tone) => { figure = { ...solid([1, 1, 1, 1], at, veil), rock: 1, tone }; use(P.body, { dry: 0 }); show(what); };
+  const w = ((state.flight.went % WIDE_WORLD) + WIDE_WORLD) % WIDE_WORLD; for (const o of [-WIDE_WORLD, 0]) put([w + o, -s.alt * .62, 0], m.land, 1 - s.rocks, 0); if (s.ledge > .02) put([0, -s.alt, 0], m.ledge, 1 - s.ledge, 1);
+  gl.disable(gl.DEPTH_TEST); figure = null;
+}
+function flight_picture(show, t) {
+  if (!state.flight) return; const x = flew(), s = skies(x), m = shapes.flight ??= build_flight(), put = (coat, at, what, veil) => { if (veil > .98) return; figure = solid(coat, at, veil); use(P.body, { dry: 0 }); show(what); };
+  if (s.city > .01) put([.55, .75, 1, 1], [0, -s.alt, 0], m.pad, 1 - s.city);
+  if (s.here) put([1, .8, .7, 1], s.heli, m.heli, Math.max(s.heli_dim, .74 * ease(x, 29.6, 31.4) * (1 - ease(x, 35.6, 37))));
+  if (s.room > .01) { shapes.sets ??= build_sets(); put([.9, .97, 1, 1], [LAMP[0], LAMP[1] + (1 - s.room) * .6, LAMP[2]], shapes.sets.lamp, 1 - s.room * (1 - clamp((cam.zoom - 1.2) / .5))); }
+  // the broken bone, inside the leg
+  if (x > 2.8) { const apart = 1 - ease(x, 51.6, 53.4), glow = x > 60 ? .55 : x < 24 || x > 46 ? .95 : .6; for (const [what, o] of [[m.upper, [0, 0, 0]], [m.lower, [-.022 * apart, .026 * apart, -.016 * apart]]]) { figure = { L: stage.L, arms: STILL, jolt: [0, 0, 0], coat: [1, .93, .8, 1], zap: .5 * glow, veil: 1 - glow, focus: less(cam.focus, o) }; use(P.body, { dry: 0 }); show(what); } }
+  // small lights: the helicopter's own, and the city below
+  const out = [], dot = (p, c, w, k) => out.push(...p, c[0] * k, c[1] * k, c[2] * k, w), blink = calm ? .6 : .5 + .5 * Math.sin(t * 3.4);
+  if (s.here) { const [a, b, c] = s.heli, k = 1 - s.heli_dim; dot([a - 2.1, b + .8, c], [1, .97, .85], .26, k); dot([a + 4.3, b + 2.95, c], [1, .2, .15], .16, k * blink); dot([a - .1, b + .1, c + .95], [.25, 1, .45], .12, k); }
+  if (s.city > .01) for (let i = 0; i < 190; i++) { const q = (n) => { const v = Math.sin(i * 91.7 + n * 47.3) * 43758.5; return v - Math.floor(v); }; dot([(q(1) - .5) * 26, -3.4 - s.alt - 2.4 * q(2), -3 - 13 * q(3)], i % 4 ? [1, .78, .45] : [.6, .78, 1], .05 + .05 * q(4), s.city * (.35 + .5 * q(5))); }
+  if (s.city > .01) for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; dot([Math.cos(a) * 2.7, .02 - s.alt, Math.sin(a) * 2.2], [.4, 1, .7], .1, s.city); }
+  if (out.length) { figure = solid(NONE, [0, 0, 0]); use(P.bits, { px: view.k * cam.zoom * sharp }); shapes.bits ??= bits_buffer(); gl.bindVertexArray(shapes.bits.vao); gl.bindBuffer(gl.ARRAY_BUFFER, shapes.bits.buffer); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(out), gl.DYNAMIC_DRAW); gl.drawArrays(gl.POINTS, 0, out.length / 7); }
+  figure = null;
+}
+/** Everything flat: the rotor, the cable, the tourniquet, the rod, and words. */
+function flight_lines(t, tag) {
+  if (!state.flight) return; const x = flew(), s = skies(x), k = view.k * cam.zoom * .001, go = (pts, color, w, a = 1, shut) => { const l = pts.map(place); if (l.some((p) => p[2] < .3)) return; pen.globalAlpha = a; pen.strokeStyle = color; pen.lineWidth = w; pen.lineCap = pen.lineJoin = "round"; pen.beginPath(); for (const p of l) pen.lineTo(p[0], p[1]); if (shut) pen.closePath(); pen.stroke(); pen.globalAlpha = 1; };
+  const ring = (c, r, flat = 1, n = 40) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2; return [c[0] + Math.cos(a) * r, c[1], c[2] + Math.sin(a) * r * flat]; }); pen.save();
+  if (s.here) {   // the rotor
+    const [a, b, c] = s.heli, seen = (1 - s.heli_dim) * (1 - .8 * ease(x, 29.6, 31.4) * (1 - ease(x, 35.6, 37))), hub = [a + .05, b + 2.6, c], l = ring(hub, 3.5).map(place); if (l.every((p) => p[2] > .3)) { pen.globalAlpha = seen; pen.fillStyle = "rgba(190,214,255,.09)"; pen.beginPath(); for (const p of l) pen.lineTo(p[0], p[1]); pen.fill(); pen.globalAlpha = 1; go(ring(hub, 3.5), "#cfe0ff55", 1.5, seen, true); }
+    for (let i = 0; i < 4; i++) for (let q = 0; q < 4; q++) { const g = (calm ? .4 : t * 15) - q * .09 + i * Math.PI / 2; go([hub, [hub[0] + Math.cos(g) * 3.45, hub[1], hub[2] + Math.sin(g) * 3.45]], "#e6efff", Math.max(1.5, 60 * k), seen * [.5, .28, .16, .08][q]); }
+    const tail = [a + 4.32, b + 2.3, c + .06]; for (let i = 0; i < 2; i++) { const g = t * 23 + i * Math.PI / 2; go([[tail[0] - Math.cos(g) * .55, tail[1] - Math.sin(g) * .55, tail[2]], [tail[0] + Math.cos(g) * .55, tail[1] + Math.sin(g) * .55, tail[2]]], "#e6efff", Math.max(1, 30 * k), seen * .5); }
+    if (x > 16.6 && x < 22) for (let i = 0; i < 3; i++) { const r = ((t * .9 + i / 3) % 1); go(ring([0, .03 - s.alt, 0], .8 + 2.4 * r, .7), "#d8e6ff", 1.5, .35 * (1 - r) * ease(x, 16.6, 18) * (1 - ease(x, 20.4, 22)), true); }
+  }
+  if (x > 17.2 && x < 23.2) {   // the cable, and the basket with the patient
+    const top = [s.heli[0], s.heli[1] + .3, s.heli[2]], c = stage.mid, hang = [0, c[1] + 1.5, 0]; if (x < 19.4) go([top, [flyer.pos[0], flyer.pos[1] + 1.35, flyer.pos[2] + .1]], "#ffe2a8", 2);
+    else { go([top, hang], "#ffe2a8", 2.2); const box = [[-1.02, c[1] - .1, -.3], [1.02, c[1] - .1, -.3], [1.02, c[1] - .1, .3], [-1.02, c[1] - .1, .3]]; go(box, "#ffb27a", Math.max(2, 16 * k), .95, true); go(box.map((p) => [p[0], p[1] + .14, p[2]]), "#ffb27a", Math.max(1.5, 9 * k), .8, true); for (const p of box) go([hang, [p[0], p[1] + .14, p[2]]], "#ffe2a8", 1.4, .8); go([hang, [flyer.pos[0], flyer.pos[1] + 1.35, flyer.pos[2] + .1]], "#ffe2a8", 1.4, .8); }
+  }
+  if (s.city > .02 && x > 36) { go(ring([0, .02 - s.alt, 0], 1.9, .85), "#9ff0c8", Math.max(2, 30 * k), s.city * .8, true); for (const l of [[[-.5, -.7], [-.5, .7]], [[.5, -.7], [.5, .7]], [[-.5, 0], [.5, 0]]]) go(l.map(([a, b]) => [a, .02 - s.alt, b]), "#9ff0c8", Math.max(2, 60 * k), s.city * .8); }
+  if (s.room > .01 && cam.zoom < 1.5) { for (let n = 0; n < 7; n++) { const a = n * Math.PI / 3, d = n < 6 ? .27 : 0, [m, o, w] = place([LAMP[0] + Math.cos(a) * d, LAMP[1] - .05 + (1 - s.room) * .6, LAMP[2] + Math.sin(a) * d]), z = 150 * k / w, g = pen.createRadialGradient(m, o, 0, m, o, z); g.addColorStop(0, `rgba(255,252,240,${s.room})`); g.addColorStop(.3, `rgba(235,244,255,${.55 * s.room})`); g.addColorStop(1, "transparent"); pen.fillStyle = g; pen.beginPath(); pen.arc(m, o, z, 0, 7); pen.fill(); } }
+  const body = (pts, color, w, a = 1) => { pen.globalAlpha = a; pen.strokeStyle = color; pen.lineWidth = w; pen.lineCap = pen.lineJoin = "round"; pen.beginPath(); for (const p of pts) { const [m, n] = project(p); pen.lineTo(m, n); } pen.stroke(); pen.globalAlpha = 1; };
+  if (x > 11 && x < 51.5) { const on = ease(x, 11, 11.8), c = Array.from({ length: 25 }, (_, i) => { const a = i / 24 * Math.PI * 2 * on; return [-.094 + Math.cos(a) * .094, .79, .004 + Math.sin(a) * .096]; }); body(c, "#1a1d30", Math.max(5, 40 * k)); body(c, "#ff9d3c", Math.max(3, 25 * k)); if (x < 15) { const [m, n] = project([-.1, .79, .11]); tag("tourniquet", m - 50, n + 58 * k + 26, "#ffb86a"); } }
+  if (x > 3 && x < 11 || x > 45 && x < 51.4) { const [m, n] = project([-.1, .69, .03]); pen.strokeStyle = "#ff8a6a"; pen.lineWidth = 2; pen.beginPath(); pen.arc(m, n, 40 * k + 8 + 3 * Math.sin(t * 4), 0, 7); pen.stroke(); tag("broken thigh bone", m + 40 * k + 18, n + 4, "#ff9a7c"); }
+  if (x > 53.4) { const q = ease(x, 53.6, 56.4), pts = Array.from({ length: 12 }, (_, i) => [-.099, mix(.875, mix(.875, .53, q), i / 11), .007]); body(pts, "#7fd4ff", Math.max(3, 17 * k), x > 60 ? .6 : .9); body(pts, "#ffffff", Math.max(1.2, 6 * k), x > 60 ? .7 : 1); if (q < 1 || x < 59.4) { const [m, n] = project([-.1, .6, .03]); tag("metal rod", m + 20, n - 40 * k - 14, "#bfe9ff"); } }
+  if (x > 24.5 && x < 59.6) {   // the monitor
+    const w = clamp(350 * k, 118, 172), h = w * .62, right = innerWidth > 760 ? document.querySelector(".right").getBoundingClientRect().left - w / 2 - 14 : innerWidth - w / 2 - 8, mx = right, my = h / 2 + 18, low = (state.bp?.high ?? 120) < 95; pen.globalAlpha = ease(x, 24.5, 25.5); pen.fillStyle = "#070a16ee"; pen.strokeStyle = "#a9bcf5b0"; pen.lineWidth = 1.5; pen.beginPath(); pen.roundRect(mx - w / 2, my - h / 2, w, h, 9); pen.fill(); pen.stroke(); pen.strokeStyle = low ? "#ffb46a" : "#6ff0b4"; pen.lineWidth = 2; pen.lineJoin = "round"; pen.beginPath(); for (let i = 0; i <= 80; i++) pen.lineTo(mx - w / 2 + 7 + i / 80 * (w - 14), my + h * .26 - hurt_ecg(t - (1 - i / 80) * 2.8) * h * .34); pen.stroke(); pen.font = "600 12px Sora,system-ui,sans-serif"; pen.fillStyle = low ? "#ffcf9a" : "#a5f5cf"; pen.fillText(`Heart ${Math.round(state.rate)}   ${state.bp ? `${Math.round(state.bp.high)}/${Math.round(state.bp.low)}` : ""}`, mx - w / 2 + 9, my - h / 2 + 17); pen.globalAlpha = 1;
+  }
+  pen.restore(); pen.globalAlpha = 1;
 }
 /** A box with round edges. */
 function crate(out, c, h, r) {
@@ -2200,15 +2601,15 @@ function stretcher() {
   crate(o, [-.4, .245, -.5], [.2, .07, .13], .02);   // a step for the one who presses
   return mesh(o.p, o.i, [3, 3, 1]);
 }
-const bed_at = () => (1 - smooth(0, 1, stage.bed)) * 3.4;
+const bed_at = () => state.flight ? 0 : (1 - smooth(0, 1, stage.bed)) * 3.4;
 function team_picture(show) {
-  if (stage.bed > .01) { figure = { L: ONE, arms: arms.map(() => ({ on: false, U: ONE, F: ONE, E: ELBOW })), jolt: [0, 0, 0], coat: [.34, .44, .7, .85], zap: 0, focus: less(in_room(cam.focus), [bed_at(), -.17, 0]) }; use(P.body, { dry: 0 }); show(shapes.bed); }
-  for (const c of [...stage.crew, carer]) if (c.here) { figure = c; use(P.body, { dry: 0 }); show(shapes.body); }
+  if (stage.bed > .01) { figure = { L: ONE, arms: arms.map(() => ({ on: false, U: ONE, F: ONE, E: ELBOW })), jolt: [0, 0, 0], coat: [.34, .44, .7, .85], zap: 0, veil: state.flight ? 1 - stage.bed : 0, focus: less(in_room(cam.focus), [bed_at(), -.17, 0]) }; use(P.body, { dry: 0 }); show(shapes.bed); }
+  const team = [...stage.crew, carer, friend, ...medics, surgeon, theater, buddy, flyer].filter((c) => c.here); if (team.length) { gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); for (const c of team) { figure = c; use(P.body, { dry: 0 }); show(shapes.body); } gl.disable(gl.DEPTH_TEST); }
   figure = null;
 }
 /** Who is who, above the heads. */
 function names() {
-  for (const c of [...stage.crew, carer]) if (c.here) { const [a, b] = place(plus(by3(c.L, [0, 1.9, 0]), c.pos)); pen.font = "600 13px Sora,system-ui,sans-serif"; pen.fillStyle = `rgb(${c.coat.slice(0, 3).map((v) => Math.round(150 + 105 * v)).join()})`; pen.fillText(c.name, a - pen.measureText(c.name).width / 2, Math.max(16, b)); }
+  for (const c of [...stage.crew, carer, friend, ...medics, surgeon, theater, buddy, flyer]) if (c.here) { const [a, b] = place(plus(by3(c.L, [0, 1.9, 0]), c.pos)); pen.font = "600 13px Sora,system-ui,sans-serif"; pen.fillStyle = `rgb(${c.coat.slice(0, 3).map((v) => Math.round(150 + 105 * v)).join()})`; pen.fillText(c.name, a - pen.measureText(c.name).width / 2, Math.max(16, b)); }
 }
 const PADS = [[-.075, 1.375, .1], [.135, 1.17, .075]];
 /** What the heart's electricity looks like on the machine, at some moment. */
@@ -2289,15 +2690,15 @@ function draw(ms) {
   if (cam.spin) { const d = cam.spin * (1 - Math.exp(-dt * 4)); cam.yaw += d; cam.spin -= d; }
   cam.turn = cam.yaw + Math.sin(cam.swing) * .55; cam.tilt = cam.pitch; direct(t, dt);
   const target = !follow || picked === null ? null : typeof picked === "number" ? spot_of(picked, t, reached) : is_flesh(picked) ? [...shapes.flesh.look.subarray(flesh_no(picked) * 9, flesh_no(picked) * 9 + 3)] : is_wound(picked) ? (state.wound?.name === picked ? state.wound.at : cam.focus) : mouthful(t) ? [.2, 1.44, .05] : ORGANS[picked].at, k2 = calm ? 1 : 1 - Math.exp(-dt * 3);
-  const exact = typeof picked === "number" || is_flesh(picked) || is_wound(picked), aim = target ? (exact ? target : [target[0] * .6, target[1], 0]) : stage.aim ?? [0, .9, 0]; cam.focus = cam.focus.map((v, i) => mix(v, aim[i], k2)); { const j = t - (state.thrust ?? -99); if (j > 0 && j < 2.1 && !calm) cam.focus[2] -= .0, cam.focus[1] -= .012 * Math.max(0, Math.sin(j * 15)) * k2 * 6; }
+  const exact = typeof picked === "number" || is_flesh(picked) || is_wound(picked), aim = target ? (exact ? target : [target[0] * .6, target[1], 0]) : stage.aim ?? [0, .9, 0]; cam.focus = cam.focus.map((v, i) => mix(v, aim[i], k2));
   cam.zoom = mix(cam.zoom, cam.want * (target ? (is_wound(picked) ? 4.5 : exact ? 4 : 2.6) : stage.near), k2);
   if (!target && !stage.aim && cam.want > 1.05) cam.focus[1] = mix(cam.focus[1], 1.2, k2);
-  document.querySelector("main").classList.toggle("near", cam.zoom > 1.4);
+  document.querySelector("main").classList.toggle("near", cam.zoom > 1.4 || trek() > 8 || Boolean(state.flight));
   // How the parts look right now
   const b = state.breath, inhale = b && !state.held && t - b.at < b.period * 1.2 ? Math.sin(Math.min(1, (t - b.at) / b.period) * Math.PI) ** 2 * (.6 + .9 * b.deep) : state.held ? 1 : 0; swell += (inhale - swell) * (1 - Math.exp(-dt * 9));
   const mid = [], grow = [], tint = [];
   for (const n of NAMES) {
-    const o = ORGANS[n], thump = n === "heart" ? 1 + .1 * Math.exp(-since * 9) - .05 * Math.exp(-((since - .22) ** 2) * 120) : 1; mid.push(...(o?.mid ?? [0, 1.4, 0])); grow.push(n === "bladder" ? .42 + .72 * Math.min(1.2, state.bladder) : n === "lungs" ? 1 + .055 * swell : thump);
+    const o = ORGANS[n], thump = n === "heart" ? still_at(trek()) ? .97 : 1 + .1 * Math.exp(-since * 9) - .05 * Math.exp(-((since - .22) ** 2) * 120) : 1; mid.push(...(o?.mid ?? [0, 1.4, 0])); grow.push(n === "bladder" ? .42 + .72 * Math.min(1.2, state.bladder) : n === "lungs" ? 1 + .055 * swell : thump);
     if (!o) { tint.push(...(n === "ureters" ? [.95, .85, .35, .55] : n === "air" ? [.4, .7, .95, .5] : [.75, .78, .9, .22])); continue; }
     const have = n === "marrow" || n === "bladder" ? 1 : clamp((state.level[n] - .35) / .6), flash = n === "brain" ? state.felt : state.pulled?.organ === n ? state.pulled.when : undefined, up = (picked === n ? 1.9 : 1) * (flash === undefined ? 1 : 1 + 2.2 * Math.exp(-(t - flash) * 1.3)); tint.push(...o.tint.map((v, i) => mix(COLD[i], v, have)), o.a * up * (.65 + .35 * have) * (n === "heart" ? 1 + .6 * Math.exp(-since * 6) : 1));
   }
@@ -2307,8 +2708,9 @@ function draw(ms) {
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   const show = (m) => { gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_INT, 0); };
   const lone = layers.skin ? 1 : layers.blood ? 1.4 : 2.4;   // without the skin around them, the parts may shine more
-  const calmer = aiming === "pain" || signals.length ? .45 : 1; hush = mix(hush, calmer, k2);   // so that the nerves stand out
-  NAMES.forEach((n, i) => { if (n !== "brain") tint[i * 4 + 3] *= hush; tint[i * 4 + 3] *= shown(n) ? (n === "bones" && !layers.skin ? lone * 1.8 : lone) : 0; if (n === "bones" && stage.patient.zap > .02) tint[i * 4 + 3] = Math.max(tint[i * 4 + 3], stage.patient.zap * 1.1); });
+  const calmer = trek() > 58 && trek() < 87 ? .3 : aiming === "pain" || signals.length ? .45 : 1; hush = mix(hush, calmer, k2);   // so that the nerves stand out
+  NAMES.forEach((n, i) => { if (n !== "brain" && !(n === "heart" && state.journey)) tint[i * 4 + 3] *= hush; if (n === "heart" && state.journey) { const c = stopping(trek()); for (let q = 0; q < 3; q++) tint[i * 4 + q] = mix(tint[i * 4 + q], [.55, .62, .95][q], c * .75); if (trek() > 46) tint[i * 4 + 3] *= 1 + 1.5 * clamp((cam.zoom - 1.4) / 2); } tint[i * 4 + 3] *= n === "marrow" ? Number(picked === n) : shown(n) ? (n === "bones" && !layers.skin ? lone * 1.8 : lone) : 0; if (n === "bones" && stage.patient.zap > .02) tint[i * 4 + 3] = Math.max(tint[i * 4 + 3], stage.patient.zap * 1.1); });
+  land_picture(show); world_picture(show, t); flight_picture(show, t); team_picture(show); surgery_picture(show);
   if (NAMES.some(shown)) { use(P.organs, { mid: { n: 3, v: mid }, grow: { n: 1, v: grow }, tint: { n: 4, v: tint } }); show(shapes.inner); }
   const n = state.narrow, pinch = { n: 4, v: [...SPOTS[n.organ], n.open < 1 ? Math.max(.18, n.open * .9) : 1] };
   use(P.tubes, { since, dim: hush, pinch, drip: state.drip && !state.drip.full && (state.drip.on || t - state.drip.when < 1.5) ? 1 : 0 }); if (layers.blood) show(shapes.tubes);
@@ -2327,7 +2729,7 @@ function draw(ms) {
   if (u.healed) { u.healed = false; gl.bindBuffer(gl.ARRAY_BUFFER, shapes.fates); gl.bufferSubData(gl.ARRAY_BUFFER, 0, u.fates); }
   if (layers.cells) { use(P.flesh, { t, dim: Math.min(.95, .55 + .14 * cam.zoom) * clamp(view.k * cam.zoom / 340, .35, 1), px: view.k * cam.zoom * sharp, hue: { n: 3, v: [.34, .62, 1, 1, .6, .68, .45, .78, 1, 1, .4, .36, .95, .45, .5, .95, .45, .5, .95, .62, .4, .9, .5, .75] } }); gl.bindVertexArray(shapes.fleshVao); gl.drawArrays(gl.POINTS, 0, shapes.flesh.count); }
   thirst = mix(thirst, clamp((.97 - (state.bp?.volume ?? 1)) / .22), k2);
-  if (layers.skin) { use(P.body, { dry: thirst }); show(shapes.body); } team_picture(show); gl.bindVertexArray(null); gl.disable(gl.BLEND);
+  if (layers.skin) { use(P.body, { dry: state.flight ? 0 : thirst }); show(shapes.body); } gl.bindVertexArray(null); gl.disable(gl.BLEND);
   // The glow
   gl.bindFramebuffer(gl.READ_FRAMEBUFFER, f.soft.fb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, f.full.fb); gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST);
   const pass = (to, from, step, cut) => { gl.bindFramebuffer(gl.FRAMEBUFFER, to.fb); gl.viewport(0, 0, to.w, to.h); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, from.tex); use(P.blur, { step, cut }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 3); };
@@ -2344,12 +2746,12 @@ function wire(t, reached) {
   if (wires.width !== W || wires.height !== H) { wires.width = W; wires.height = H; }
   pen.setTransform(d, 0, 0, d, 0, 0); pen.clearRect(0, 0, innerWidth, innerHeight);
   scenery(t);
-  if (innerWidth > 760 && stage.k < .05) for (const k of ORDER) {   // from each line of the list to its organ
+  if (innerWidth > 760 && stage.k < .05 && !state.flight) for (const k of ORDER) {   // from each line of the list to its organ
     const r = lines[k].b.getBoundingClientRect(), [x, y] = project(ORGANS[k].at), y0 = r.top + r.height / 2, x0 = r.left - 2, on = picked === k; if (!on && (cam.zoom > 1.4 || !(shown(k) || (k === "marrow" && layers.blood)))) continue;
     pen.strokeStyle = pen.fillStyle = on ? "#ffffffd0" : "#ffffff40"; pen.lineWidth = 1; pen.beginPath(); pen.moveTo(x0, y0); pen.lineTo(Math.max(x + 12, x0 - 36), y0); pen.lineTo(x, y); pen.stroke(); pen.beginPath(); pen.arc(x, y, on ? 3.5 : 2.2, 0, 7); pen.fill();
   }
   for (let i = packets.length - 1; i >= 0; i--) if (t > packets[i].at + packets[i].lasts) packets.splice(i, 1);
-  if ($("show").checked && !(state.scene && stage.k > .3)) for (const m of packets) {
+  if ($("show").checked && !(state.scene && stage.k > .3) && !telling() && helping(t) < 0) for (const m of packets) {
     if (m.text === "DOWN" && !layers.blood) continue;
     const end = (n) => ORGANS[n]?.at ?? [.02, 1.2, 0], line = layers.nerves && (m.from === "brain" || m.to === "brain") && NERVES[m.from === "brain" ? m.to : m.from];
     const a = project(end(m.from)), b = project(end(m.to)), k0 = calm ? .5 : clamp((t - m.at) / m.lasts), k = k0 * k0 * (3 - 2 * k0), long = Math.hypot(b[0] - a[0], b[1] - a[1]), out = Math.min(innerWidth > 760 ? 130 : 90, 40 + long * .35);
@@ -2360,16 +2762,16 @@ function wire(t, reached) {
     pen.font = "600 13px Sora,system-ui,sans-serif"; const text = plain() ? PLAIN[m.text] : m.text, w = pen.measureText(text).width + 14, x = Math.max(4, p[0] - w - 12); pen.fillStyle = "rgba(4,4,10,.85)"; pen.beginPath(); pen.roundRect(x, p[1] - 12, w, 24, 6); pen.fill(); pen.fillStyle = color; pen.fillText(text, x + 7, p[1] + 5);
   }
   const tag = (text, x, y, color) => { pen.font = "600 13px Sora,system-ui,sans-serif"; const w = pen.measureText(text).width + 14; x = clamp(x, 4, innerWidth - w - 4); pen.fillStyle = "rgba(4,4,10,.85)"; pen.beginPath(); pen.roundRect(x, y - 12, w, 24, 6); pen.fill(); pen.fillStyle = color; pen.fillText(text, x + 7, y + 5); };
-  const n = state.narrow; if (n.open < 1) { const at = SPOTS[n.organ]; for (const s of n.organ === "gut" || n.organ === "heart" ? [1] : [1, -1]) { const [x, y] = project([at[0] * s, at[1], at[2]]), r = 9 + 3 * cam.zoom; pen.strokeStyle = "#ffd98a"; pen.lineWidth = 2; pen.beginPath(); pen.arc(x, y, r, 0, 7); pen.stroke(); if (s === 1) tag("narrow", x + r + 6, y, "#ffd98a"); } }
+  const n = state.narrow; if (n.open < 1 && !state.journey) { const at = SPOTS[n.organ]; for (const s of n.organ === "gut" || n.organ === "heart" ? [1] : [1, -1]) { const [x, y] = project([at[0] * s, at[1], at[2]]), r = 9 + 3 * cam.zoom; pen.strokeStyle = "#ffd98a"; pen.lineWidth = 2; pen.beginPath(); pen.arc(x, y, r, 0, 7); pen.stroke(); if (s === 1) tag("narrow", x + r + 6, y, "#ffd98a"); } }
   const bag = state.drip?.on || !carer.here ? state.drip : { on: false, fresh: !state.nurse?.empty }; if (carer.here || bag && !bag.full && bag.on) {   // the bag of donor blood, on its stand
-    const upright = stage.k < .05, [x, y] = upright ? place([STAND[0] + carer.off, 1.56, STAND[2]]) : project([-.4, 1.56, .1]), k = view.k * cam.zoom * .001, w = 74 * k, h = 118 * k, left = bag.on ? clamp(1 - (t - bag.when) / 9, .12, 1) : bag.fresh ? 1 : .04;
-    if (upright) stand(x, y - h, k);
+    const upright = stage.k < .05, [x, y] = upright ? place([STAND[0] + carer.off, 1.56, STAND[2]]) : state.flight ? place([-.62, 1.52, .34]) : project([-.4, 1.56, .1]), k = view.k * cam.zoom * .001, w = 74 * k, h = 118 * k, left = bag.on ? clamp(1 - (t - bag.when) / 9, .12, 1) : bag.fresh ? 1 : .04;
+    if (upright) stand(x, y - h, k); else if (state.flight) { const [a, b] = project([-.4, 1.56, .1]); pen.strokeStyle = "#e0505a"; pen.lineWidth = 2; pen.beginPath(); pen.moveTo(x, y); pen.quadraticCurveTo(x + 14, (y + b) / 2, a, b); pen.stroke(); }
     pen.save(); pen.beginPath(); pen.roundRect(x - w / 2, y - h, w, h, 14 * k); pen.fillStyle = "#e8ecff18"; pen.fill(); pen.clip(); pen.fillStyle = "#d3202c"; pen.fillRect(x - w / 2, y - h * (.06 + .8 * left), w, h); pen.restore();
     pen.strokeStyle = "#dfe6ffb0"; pen.lineWidth = 1.5; pen.beginPath(); pen.roundRect(x - w / 2, y - h, w, h, 14 * k); pen.stroke(); if (!upright || carer.off > -.35) tag("donor blood", x - 48, y - h - 16, "#fff");
   }
   if (state.tank) oxygen(t, tag);
-  if (state.choke) { const [x, y] = project([0, 1.5, .01]); tag("stuck", x + 16, y, "#ff9a7c"); if (!state.faint) lips(.7 + .3 * Math.sin(t * 9)); }
-  { const j = t - (state.thrust ?? -99); if (j > 0 && j < 2.2) { const first = j < 1.1, [x, y] = project(first ? [0, 1.3, -.1] : [0, 1.07, .11]), k = (j * 2.4) % 1; pen.strokeStyle = "#ffd98a"; pen.lineWidth = 4 * (1 - k); pen.beginPath(); pen.arc(x, y, 8 + 46 * k, 0, 7); pen.stroke(); tag(first ? "back blows" : "belly thrusts", x + 50, y, "#ffd98a"); } }
+  if (state.choke) { const [x, y] = project([0, 1.5, .01]); tag("stuck", x + 16, y + 26, "#ff9a7c"); if (!state.faint) lips(.7 + .3 * Math.sin(t * 9)); }
+  aid_marks(t, tag); world_lines(t, tag); surgery_lines(t, tag); flight_lines(t, tag);
   for (const m of u.meals) if (layers.food && t - m.at < 7) (m.water ? glass : plate)(t - m.at, tag);
   if (is_flesh(picked)) { const o = flesh_no(picked) * 9, l = shapes.flesh.look, [x, y] = project([l[o], l[o + 1], l[o + 2]]); pen.strokeStyle = "#fff"; pen.lineWidth = 2; pen.beginPath(); pen.arc(x, y, 9 + cam.zoom * 3, 0, 7); pen.stroke(); }
   if (state.sore && t - state.sore.when < 1.4) { const [x, y] = project(state.sore.at), k = (t - state.sore.when) / 1.4; pen.strokeStyle = "#ff5a48"; pen.lineWidth = 2.5; for (const lag of [0, .25]) if (k > lag) { pen.globalAlpha = 1 - k; pen.beginPath(); pen.arc(x, y, 3 + (k - lag) * 38, 0, 7); pen.stroke(); } pen.globalAlpha = 1; }
@@ -2444,7 +2846,7 @@ const pressed = new Set();
 function trace(t) {
   const d = Math.min(2, devicePixelRatio || 1), w = strip.clientWidth, h = strip.clientHeight; if (!w) return;
   if (strip.width !== Math.round(w * d)) { strip.width = Math.round(w * d); strip.height = Math.round(h * d); }
-  const newest = u.beats.at(-1); if (newest && waves.at(-1) !== newest.at) { waves.push(newest.at); if (newest.press) pressed.add(newest.at); else if (state.scene) beep(880, .09, .12); } while (waves.length > 24 || waves[0] > t + 5) waves.shift();
+  const newest = u.beats.at(-1); if (newest && waves.at(-1) !== newest.at) { waves.push(newest.at); if (newest.press || newest.machine) pressed.add(newest.at); else if (state.scene || trek() > 11 || flew() > 25) beep(880, .09, .12); } while (waves.length > 24 || waves[0] > t + 5) waves.shift();
   ink.setTransform(d, 0, 0, d, 0, 0); ink.clearRect(0, 0, w, h); ink.strokeStyle = "#ff5a48"; ink.lineWidth = 2; ink.lineJoin = "round"; ink.beginPath();
   for (let x = 0; x <= w; x += 1.5) { const at = t - (1 - x / w) * 4; let y = 0; for (const b of waves) { const s = at - b; if (s > 0 && s < 1.2) y = Math.max(y, (pressed.has(b) ? .4 : 1) * Math.min(1, s / .07) * Math.exp(-Math.max(0, s - .07) * 6) + .22 * Math.exp(-((s - .3) ** 2) * 260)); } ink.lineTo(x, h - 3 - y * (h - 7)); }
   ink.stroke();
@@ -2511,8 +2913,8 @@ function trip() {
   $("stops").innerHTML = STOPS.map((s, i) => i === 3 && ride.organ === "heart" ? "" : `<li${i === at ? ' aria-current="step"' : ""}>${s || name}</li>`).join("");
   $("next").disabled = ride.stop === null; $("next").textContent = ride.gone ? "Ride with a new cell" : ride.stop === null ? "On the way" : "Next stop"; $("auto").setAttribute("aria-pressed", String(Boolean(ride.auto))); $("auto").textContent = ride.auto ? "By itself: on" : "By itself: off";
 }
-document.querySelector("footer").addEventListener("click", (e) => { if (ride && e.target.closest("#acts button:not([aria-haspopup]),#modes button")) leave_ride(); }, true);   // anything else you do ends the ride
-$("next").onclick = go_on; $("auto").onclick = () => { if (ride) { ride.auto = !ride.auto; ride.since = performance.now(); trip(); } }; $("off").onclick = leave_ride;
+document.querySelector("footer").addEventListener("click", (e) => { if (telling() && e.target.closest("#acts button:not([aria-haspopup]):not(#attack):not(#peak)")) end_journey(); if (ride && e.target.closest("#acts button:not([aria-haspopup])")) leave_ride(); }, true);   // anything else you do ends the ride
+$("next").onclick = go_on; $("auto").onclick = () => { if (ride) { ride.auto = !ride.auto; ride.since = performance.now(); trip(); } }; $("off").onclick = leave_ride; $("attack").onclick = start_journey; $("peak").onclick = start_flight; $("skip").onclick = skip_leg; $("home").onclick = end_journey;
 document.querySelectorAll("[data-ride]").forEach((b) => { b.onclick = () => start_ride(b.dataset.ride); });
 /** The cell you ride with, drawn large: a disc with a dent, colored by its oxygen, and the messages it trades. */
 function rider(t, reached, tag) {
@@ -2537,7 +2939,10 @@ const SCENES = [
   ["A meal", "From the plate to the last bit", ["skin", "gut", "food"], () => $("eat-now").click()],
   ["Pain in the hand", "The signal to the brain and back", ["skin", "brain", "nerves"], () => poke(cell_near(SPOT.Hand))],
   ["The heart stops", "Collapse, then the doctor runs in", ["skin", "heart", "blood"], () => { mail(["heart", { tag: "stop" }]); when(() => state.faint && stage.k >= 1, () => $("doctor").click(), 25); }],
+  ["Choking", "A helper does the Heimlich maneuver", ["skin", "lungs"], () => { $("choke").click(); when(() => state.choke && clock() - state.choked > 4, () => $("help").click()); }],
   ["Ride with a blood cell", "To the brain, the lungs and on", ["skin", "blood", "heart", "lungs", "brain"], () => start_ride("brain")],
+  ["Heart attack", "Ambulance, hospital, heart surgery", ["skin", "blood", "heart"], () => start_journey()],
+  ["Mountain rescue", "A fall, a helicopter, a hospital", ["skin", "blood", "heart"], () => start_flight()],
   ["Blood loss", "The nurse brings donor blood", ["skin", "heart", "blood"], () => $("give").click(), "bleed"],
 ];
 const SPOT = { Head: [.05, 1.72, .08], Chest: [.07, 1.33, .1], Belly: [0, 1.05, .1], Hand: [.385, .78, .06], Knee: [.1, .5, .05] };
@@ -2548,7 +2953,7 @@ let waiting = 0;
 function when(ready, then, most = 12) { const me = ++waiting, from = Date.now(); (function look_again() { if (me !== waiting || Date.now() - from > most * 1000) return; if (ready()) then(); else setTimeout(look_again, 150); })(); }
 function play([, , parts, act, profile = "healthy"]) {
   waiting++; aim(false); pick(null); follow = false; cam.want = 1;
-  const fresh = act || who !== "healthy" || Object.keys(state.stopped).length || Object.keys(state.machines).length || state.choke || stage.k > 0;
+  const fresh = act || who !== "healthy" || Object.keys(state.stopped).length || Object.keys(state.machines).length || state.choke || stage.k > 0 || helping(clock()) >= 0 || telling();
   if (fresh) become(profile); for (const k of Object.keys(layers)) layer(k, !parts || parts.includes(k)); $("tip").hidden = true;
   if (act) when(() => u?.beats.length > 2 && clock() > 3, act);
 }
