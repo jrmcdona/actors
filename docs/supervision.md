@@ -17,8 +17,6 @@ The galaxy uses **one for one**, if restarting is switched on. Its stars don't d
 - **A limit.** Erlang's supervisor gives up after too many crashes in a short time, and passes the problem to the supervisor above it.
 - **Layers.** Each worker has one supervisor, with nobody above it.
 
-[Regrowth](https://govcraft.github.io/acton-reactive/docs/demos/regrowth) shows all three strategies as living tissue.
-
 ## The same ideas for AI agents
 
 - **One for one:** five agents research five companies. One fails, so only that one runs again.
