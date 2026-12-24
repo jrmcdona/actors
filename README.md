@@ -46,4 +46,4 @@ star-actor-galaxy.html   sends old links to the galaxy's new place
 
 ## Credits
 
-Made with AI (Claude). The body is a simplified picture for learning, not a medical tool. Its profiles link to their sources. The rocket is made up, and not connected to NASA. The galaxy was inspired by [Noctiluca](https://github.com/govcraft/acton-reactive/tree/main/demos/noctiluca), a sea of a million actors written in Rust.
+Made with AI (Claude). The body is a simplified picture for learning, not a medical tool. Its profiles link to their sources. The rocket is made up, and not connected to NASA.
