@@ -8,7 +8,7 @@ The code is plain JavaScript in the style of Erlang. There is nothing to install
 
 | Project | What it shows |
 |---|---|
-| [Body of Actors](projects/body/) | A see-through human body where blood cells, organs and nerves are actors. Run, hold your breath, eat, stop an organ, or choose a profile such as low iron |
+| [Body of Actors](projects/body/) | A see-through human body where blood cells, organs and nerves are actors. Run, eat, drink, choke, stop an organ, or choose a profile such as low iron |
 | [Star Actor Galaxy](projects/galaxy/) | A galaxy where every star is an actor. Stir the stars, burn one by its ID, launch a meteor, and watch the workers in the control center |
 | [Five stars, step by step](projects/five-stars/) | The same idea with five stars, slowed down, so that you can follow one message |
 

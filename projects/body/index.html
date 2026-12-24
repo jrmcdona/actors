@@ -62,7 +62,7 @@ footer{grid-column:1/-1;grid-row:2;pointer-events:auto;background:var(--panel);b
 #layers [data-layer]{border-radius:18px}#layers #all,#layers #none{border:0;padding:0 6px;text-decoration:underline;text-underline-offset:3px}#layers #all{margin-left:auto}#layers [data-layer][aria-pressed=true]{background:#dfe6ff;border-color:#dfe6ff;color:#0a0b16}
 #acts [aria-pressed=true],#acts .lit,#acts [aria-expanded=true]{border-color:var(--ask);color:var(--ask)}
 #pipe{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:end;border-top:1px solid var(--line);padding-top:12px}
-#meal .see{margin-left:auto}#meal span{font-size:14px;color:var(--dim);margin-left:8px}#meal button{height:36px;padding:0 13px;font-size:14px;border-radius:18px}#halt,#meal{flex-basis:100%;display:flex;flex-wrap:wrap;gap:7px;align-items:center;border-top:1px solid var(--line);padding-top:12px}#halt span{width:52px;font-size:14px;color:var(--dim);margin-right:4px}#halt button{height:36px;padding:0 13px;font-size:14px;border-radius:18px}#halt button:disabled{opacity:.5;cursor:default}#doctor{margin-left:14px}#doctor:not(:disabled){background:var(--ask);border-color:var(--ask);color:#1d1503}
+#breath span{font-size:14px;color:var(--dim);margin-left:8px}#breath button{height:36px;padding:0 13px;font-size:14px;border-radius:18px}#breath button:disabled{opacity:.5;cursor:default}#breath [aria-pressed=true]{border-color:#7fe3bd;color:#aef3d6}#help:not(:disabled){background:var(--ask);border-color:var(--ask);color:#1d1503}#meal .see{margin-left:auto}#meal span{font-size:14px;color:var(--dim);margin-left:8px}#meal button{height:36px;padding:0 13px;font-size:14px;border-radius:18px}#halt,#meal,#breath{flex-basis:100%;display:flex;flex-wrap:wrap;gap:7px;align-items:center;border-top:1px solid var(--line);padding-top:12px}#halt span{width:52px;font-size:14px;color:var(--dim);margin-right:4px}#halt button{height:36px;padding:0 13px;font-size:14px;border-radius:18px}#halt button:disabled{opacity:.5;cursor:default}#doctor{margin-left:14px}#doctor:not(:disabled){background:var(--ask);border-color:var(--ask);color:#1d1503}
 .slide{flex:1 1 16rem;max-width:30rem}.slide b{color:var(--ink);font-weight:600}.slide input{display:block;width:100%;height:44px;margin:4px 0 0;accent-color:var(--ask)}
 #sky.aim{cursor:crosshair}
 #only{display:none;font-size:14px;color:var(--dim);margin-top:auto}
@@ -84,8 +84,8 @@ select{display:block;height:44px;margin-top:4px;background:#04040a;border:1px so
 #card code{font:13px ui-monospace,Consolas,monospace;color:#ffd9a0}
 #follow{height:38px;font-size:14px;margin-top:10px}
 
-@media(max-width:1420px){#modes button,#acts button,#gear{padding:0 10px;font-size:13px}#acts{gap:5px}}
-@media(max-width:1120px){#acts span{display:none}}
+@media(max-width:1420px){#layers button{padding:0 10px;font-size:13px}#layers{gap:5px}#modes button,#acts button,#gear{padding:0 10px;font-size:13px}#acts{gap:5px}}
+@media(max-width:1350px){#acts span{display:none}}
 @media(max-width:1000px){main{grid-template-columns:minmax(0,15rem) minmax(0,1fr) 13rem}#pulse strong{font-size:42px}}
 @media(max-width:760px){
 #water{display:none}
@@ -102,8 +102,8 @@ main{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);padding:12px;gap:8
 #log{display:none}
 #card{grid-column:1;grid-row:3/5;align-self:end;margin:0;max-height:100%;z-index:2;background:#0c0d1a}
 main{grid-template-rows:auto auto minmax(0,1fr) auto auto auto}footer{grid-row:6;padding:10px;gap:8px;position:relative}
-#modes,#acts{flex:1 1 100%;gap:6px}#modes button{flex:1 1 auto;padding:0 8px;font-size:15px;height:44px}#acts{flex-wrap:wrap}#acts button{flex:1 1 40%;height:36px;padding:0 6px;font-size:13px}#layers{order:1;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0;-webkit-mask:linear-gradient(90deg,#000 88%,transparent);mask:linear-gradient(90deg,#000 88%,transparent)}#layers span{display:none}#layers button{flex:none;height:38px;font-size:13px}#layers #all,#layers #none{order:-1;margin:0;padding:0 4px}#gear{position:fixed;top:9px;right:112px;height:32px;border:0;padding:0;font-size:14px;text-decoration:underline;text-underline-offset:4px}#pipe,#set,#halt,#meal{order:3}#facts{display:none}.patient #only{display:none}#pipe{gap:6px 12px}#pipe .slide{flex-basis:100%;order:3}#pipe .slide input{height:34px;margin:0}#pipe label:first-child{flex:1}#pipe select{width:100%;height:40px;margin-top:2px}#reopen{height:40px;font-size:14px}footer:has(#pipe:not([hidden])) #layers{display:none}.patient footer:not(:has(#pipe:not([hidden])))::after{content:'Simplified picture. It does not show your own body.';font-size:13px;color:var(--dim)}.patient #story{font-size:15px;line-height:1.4}.patient #story b{font-size:17px}.patient #organs button{font-size:14px}}
-@media(max-height:760px) and (min-width:761px){#log li:nth-child(n+4){display:none}#organs button{padding:4px 10px 6px}#pulse strong{font-size:42px}}
+#modes,#acts{flex:1 1 100%;gap:6px}#modes button{flex:1 1 auto;padding:0 8px;font-size:15px;height:44px}#acts{flex-wrap:wrap}#acts button{flex:1 1 40%;height:36px;padding:0 6px;font-size:13px}#layers{order:1;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0;-webkit-mask:linear-gradient(90deg,#000 88%,transparent);mask:linear-gradient(90deg,#000 88%,transparent)}#layers span{display:none}#layers button{flex:none;height:38px;font-size:13px}#layers #all,#layers #none{order:-1;margin:0;padding:0 4px}#gear{position:fixed;top:9px;right:112px;height:32px;border:0;padding:0;font-size:14px;text-decoration:underline;text-underline-offset:4px}#pipe,#set,#halt,#meal,#breath{order:3}#facts{display:none}.patient #only{display:none}#pipe{gap:6px 12px}#pipe .slide{flex-basis:100%;order:3}#pipe .slide input{height:34px;margin:0}#pipe label:first-child{flex:1}#pipe select{width:100%;height:40px;margin-top:2px}#reopen{height:40px;font-size:14px}footer:has(#pipe:not([hidden])) #layers{display:none}.patient footer:not(:has(#pipe:not([hidden])))::after{content:'Simplified picture. It does not show your own body.';font-size:13px;color:var(--dim)}.patient #story{font-size:15px;line-height:1.4}.patient #story b{font-size:17px}.patient #organs button{font-size:14px}}
+@media(max-height:760px) and (min-width:761px){#facts{display:none}#organs button{font-size:14px;padding:2px 10px 5px!important}#water{margin-bottom:0}#log li:nth-child(n+4){display:none}#organs button{padding:4px 10px 6px}#pulse strong{font-size:42px}}
 
 dialog{width:min(780px,calc(100vw - 24px));max-height:calc(100dvh - 32px);padding:0;border:1px solid #ffffff40;border-radius:16px;background:#0c0d1a;color:var(--ink);overflow:auto;overscroll-behavior:contain}
 dialog::backdrop{background:rgb(0 0 0/.65)}
@@ -147,6 +147,7 @@ dialog code{font:.92em ui-monospace,Consolas,monospace;color:#ffd9a0}dialog pre 
     <div id="acts" role="group" aria-label="Actions">
       <span>Actions</span>
       <button type="button" id="eat" aria-expanded="false" aria-controls="meal">Eat and drink</button>
+      <button type="button" id="air" aria-expanded="false" aria-controls="breath">Air</button>
       <button type="button" id="narrow" aria-expanded="false" aria-controls="pipe">Narrow an artery</button>
       <button type="button" id="hurt" aria-pressed="false">Damage cells</button>
       <button type="button" id="pain" aria-pressed="false">Cause pain</button>
@@ -181,6 +182,10 @@ dialog code{font:.92em ui-monospace,Consolas,monospace;color:#ffd9a0}dialog pre 
       <button type="button" data-do="eat">Eat a meal</button><button type="button" data-do="drink" id="sip">Drink water</button><button type="button" data-do="sweat">Sweat a lot</button><button type="button" data-do="empty">Empty the bladder</button>
       <span id="bladder"></span>
       <button type="button" data-do="see-food" class="see">Show only food</button><button type="button" data-do="see-waste">Show only waste</button>
+    </div>
+    <div id="breath" hidden>
+      <button type="button" id="tank" aria-pressed="false">Give oxygen</button><button type="button" id="choke">Choke on food</button><button type="button" id="help" disabled>Help: back blows and thrusts</button>
+      <span>This is not a first-aid course. In real life, call for help.</span>
     </div>
     <div id="halt" hidden>
       <span>Stop</span>
@@ -260,6 +265,10 @@ legs to cell 1204:  take  { amount: 0.23 }</code></pre>
   <p>There are two kinds of waste. The <b>intestine</b> keeps what the body can't digest. The <b>kidneys</b> take out what the body's own cells leave in the blood, such as urea. That waste is drawn as yellow-green dots. Every bit is an actor that drifts with the blood. When it gets to a kidney, it sends <code>filter</code>, and the kidney answers <code>out</code>.</p>
   <p>In <b>Eat and drink</b>, press <b>Show only food</b> or <b>Show only waste</b> to hide everything else and zoom in. <b>Show all</b> brings the rest back.</p>
   <p><b>Eat a meal</b>, and the small intestine puts sugar into the blood, the pale dots. The liver stores some of it, and the organs use up the rest. <b>Drink water</b>, and the kidneys let the extra water out into the bladder. <b>Sweat a lot</b>, and they hold it back. When water runs low, the arteries tell the brain <code>thirsty</code>, and the outline of the body turns from blue to dusty brown.</p>
+
+  <h3>Oxygen and choking</h3>
+  <p>Under <b>Air</b>, a tank gives the lungs nearly pure oxygen. It helps weak lungs a lot, healthy lungs hardly at all, and people with too few blood cells only a little, because the cells that carry it are missing.</p>
+  <p>When food gets stuck in the windpipe, the lungs get <code>choke</code> and no breath comes in. All other actors work on until their stores run out. Only a helper from outside can send <code>clear</code>. This picture doesn't replace a first-aid course. The <a href="https://www.heart.org/en/news/2026/01/20/cpr-and-knowing-how-to-help-someone-choking-could-prevent-a-heart-crisis" style="color:#bcd2ff" target="_blank" rel="noopener">American Heart Association</a> explains what to do.</p>
 
   <h3>Blood pressure</h3>
   <p>The arteries work it out from three things: how strongly the heart pumps, how much liquid there is, and how tight the vessels are. When liquid is lost, the vessels squeeze and the heart speeds up. That keeps the pressure up until about a quarter is gone, and then it falls. People who are low on iron have weak blood cells but enough liquid, so their pressure can be normal. The numbers are made up by the model.</p>
@@ -697,22 +706,25 @@ function brain(s, msg, self) {
 function lungs(s, msg, self) {
   switch (msg.tag) {
     case "fill_me": {         // the fuller the air is of oxygen, the fuller the cell gets. This curve is flat at the top and then drops steeply.
-      const a = Math.max(0, s.air) ** 3, can = a / (a + .022) * s.best, amount = Math.max(0, can - msg.oxygen);
+      const a = Math.max(0, s.air) ** 3, can = Math.min(1, a / (a + .022) * Math.min(1, s.best + (s.tank ? .085 : 0))), amount = Math.max(0, can - msg.oxygen);
       s.air = Math.max(0, s.air - amount * msg.carry / cells / s.holds);
       send(msg.from, { tag: "fill", amount, stretch: msg.stretch });
       return;
     }
     case "breath": {
       const deep = Math.min(1, (s.rate - 14) / 20), period = 60 / s.rate;
-      if (!s.held) { s.air += (.98 - s.air) * (.6 + .25 * deep) * s.strong; tell({ is: "breath", at: now(), period, deep }); }
+      if (!s.held && !s.blocked) { s.air += ((s.tank ? 1.6 : .98) - s.air) * (.6 + .25 * deep) * s.strong; tell({ is: "breath", at: now(), period, deep }); }
       s.shown += (s.air - s.shown) * .6;
-      tell({ is: "organ", name: self, oxygen: s.shown, rate: s.held ? 0 : s.rate, machine: s.machine });
-      sendAfter(s.held ? .3 : period, self, msg);
+      tell({ is: "organ", name: self, oxygen: Math.min(1, s.shown), rate: s.held || s.blocked ? 0 : s.rate, machine: s.machine });
+      sendAfter(s.held || s.blocked ? .3 : period, self, msg);
       return;
     }
     case "pace": if (!s.machine) s.rate += (msg.rate - s.rate) * .3; return;
     case "stop": throw new Error("stopped");
     case "DOWN": case "silence": if (s.helped) s.machine = true; if (!s.machine) { s.held = true; tell({ is: "held", on: true, quiet: true }); } return;   // every breath is an order from the brain
+    case "tank": s.tank = msg.on; tell({ is: "tank", on: msg.on }); return;          // pure oxygen instead of air
+    case "choke": if (s.blocked) return; s.blocked = true; tell({ is: "choke", on: true }); return;   // something is stuck, and no breath gets past it
+    case "clear": if (!s.blocked) return; s.blocked = false; if (s.held) { s.helped = s.machine = true; s.held = false; s.rate = 16; tell({ is: "held", on: false }); } tell({ is: "choke", on: false }); return;
     case "machine": s.helped = true; if (!s.held) return; s.machine = true; s.held = false; s.rate = 16; tell({ is: "held", on: false }); return;
     case "hold": if (s.machine) return; s.held = true; tell({ is: "held", on: true }); say(self, "brain", { tag: "holding", on: true }); return;
     case "breathe": case "breathe_now":
@@ -960,7 +972,7 @@ onmessage = ({ data }) => {
         ...(name === "heart" && { rate: body.rest, goal: body.rest, flow: 0, next: now() + .1, beats: 0, waste: 0, starved: 0 }), ...(name === "kidneys" && { rich: .97, missing: 0, volume: body.volume, caught: 0, saving: false, epo: 0, sent: 0, asking: false, machine: false }), ...(name === "brain" && { asks: {}, fainted: false, silent: false, pain: 0, low: 0, effort: 0, goal: body.rest, holding: false }) });
       send(name, { tag: "tick" });
     }
-    spawn("lungs", lungs, { machine: false, helped: false, broken: false, air: .95, shown: .95, rate: body.breaths, best: body.best, strong: body.strong, held: false, holds: turnover * .25 * 21 });
+    spawn("lungs", lungs, { tank: false, blocked: false, machine: false, helped: false, broken: false, air: .95, shown: .95, rate: body.breaths, best: body.best, strong: body.strong, held: false, holds: turnover * .25 * 21 });
     spawn("arteries", arteries, { width: {}, hard: 0, holding: false, narrow: {}, told: -9, dry: -9, missing: body.missing, counts: {}, volume: body.volume, sweat: 0, strong: 1, rate: body.rest, felt: now(), tight: body.tight, mean: 92 * body.tight, wide: 40, hurry: false, cleaned: now() });
     spawn("marrow", marrow, { lost: 0, made: 0, donated: 0, missing: Array.from({ length: cells }, (_, i) => i + 1).filter(absent), ready: 0, bag: 0, quality: body.carry, speed: body.marrow, epo: 0 });
     spawn("bladder", bladder, { fill: .15, told: .15, emptied: 0, full: false }); spawn("bowel", bowel, { meals: 0, drinks: 0, left: 0 }); send("arteries", { tag: "tick" });
@@ -1205,7 +1217,7 @@ const BITS = Array.from({ length: 150 }, (_, i) => { const r = () => Math.random
 function bits_of(meal, t, out) {
   const water = meal.water, n = water ? 70 : 150;
   for (let i = 0; i < n; i++) {
-    const b = BITS[i]; let x = t - meal.at - (water ? .9 : 1.1) - b.lag * (water ? 3 : 5); if (x < 0) continue;
+    const b = BITS[i]; let x = t - meal.at - (water ? .9 : 1.05) - b.lag * (water ? 3 : 5); if (x < 0) continue;
     let p, wide, size = water ? .0075 : .0105, c = water ? [.35, .75, 1] : b.hue;
     const stay = water ? 2.5 : 9 + b.off[0] * 2, small = water ? 10 : 20;
     if (x < 2.2) { p = along(GULLET, x / 2.2); wide = .003; }
@@ -1224,7 +1236,12 @@ function bits_of(meal, t, out) {
 // ==== Shaders ====
 const VIEW = `uniform vec3 focus;uniform vec2 turn;uniform vec2 scale;uniform vec2 shift;
 vec3 spun(vec3 p){float c=cos(turn.x),s=sin(turn.x);p=vec3(c*p.x+s*p.z,p.y,c*p.z-s*p.x);c=cos(turn.y);s=sin(turn.y);return vec3(p.x,c*p.y-s*p.z,c*p.z+s*p.y);}
-vec4 see(vec3 p){p=spun(p-focus);float w=max(.08,1.-p.z*.2);return vec4(p.xy*scale+shift*w,0.,w);}`;
+uniform mat3 armU[2];uniform mat3 armF[2];uniform vec3 armE[2];uniform float armOn[2];
+vec2 armW(vec3 q){float e=.185+max(0.,1.25-q.y)*.22,low=smoothstep(1.33,1.25,q.y);return vec2(mix(smoothstep(.13,.215,q.x),smoothstep(e-.007,e+.007,q.x),low),smoothstep(-.03,.03,dot(q-vec3(.285,1.13,-.022),vec3(.253,-.953,.163))));}
+vec3 bent(vec3 p){int i=p.x<0.?1:0;if(armOn[i]<.5||abs(p.x)<.12)return p;vec3 q=vec3(abs(p.x),p.yz);vec2 w=armW(q);const vec3 S=vec3(.19,1.385,-.012);
+vec3 a=S+armU[i]*(q-S),b=armE[i]+armF[i]*(q-vec3(.285,1.13,-.022));q=mix(q,mix(a,b,w.y),w.x);return vec3(i==1?-q.x:q.x,q.yz);}
+vec3 turned(vec3 p,vec3 n){int i=p.x<0.?1:0;if(armOn[i]<.5||abs(p.x)<.12)return n;float s=i==1?-1.:1.;vec2 w=armW(vec3(abs(p.x),p.yz));n.x*=s;n=mix(n,mix(armU[i]*n,armF[i]*n,w.y),w.x);n.x*=s;return n;}
+vec4 see(vec3 p){p=spun(bent(p)-focus);float w=max(.08,1.-p.z*.2);return vec4(p.xy*scale+shift*w,0.,w);}`;
 const HEAD = "#version 300 es\nprecision highp float;precision highp int;";
 function make(vs, fs) {
   const p = gl.createProgram();
@@ -1235,13 +1252,13 @@ function make(vs, fs) {
 }
 const COUNT = NAMES.length, QUAD = "out vec2 q;void main(){q=vec2((gl_VertexID&1)*2,(gl_VertexID&2));gl_Position=vec4(q*2.-1.,0.,1.);}";
 const programs = () => ({
-  body: make(VIEW + "layout(location=0)in vec3 p;layout(location=1)in vec3 n;out vec3 v;out float y;void main(){v=spun(n);y=p.y;gl_Position=see(p);}",
+  body: make(VIEW + "layout(location=0)in vec3 p;layout(location=1)in vec3 n;out vec3 v;out float y;void main(){v=spun(turned(p,n));y=p.y;gl_Position=see(p);}",
     `in vec3 v;in float y;uniform float dry;out vec4 o;void main(){float r=1.-abs(normalize(v).z);float lit=.028+.5*pow(r,2.6)+.5*pow(r,9.);
 o=vec4(mix(mix(vec3(.16,.36,.95),vec3(.45,.8,1.),r*r),mix(vec3(.62,.36,.16),vec3(.95,.72,.42),r*r),dry)*lit*(1.-.25*dry)*(.72+.28*smoothstep(0.,1.5,y)),0.);}`),
   organs: make(VIEW + `uniform vec3 mid[${COUNT}];uniform float grow[${COUNT}];uniform vec4 tint[${COUNT}];layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in float of;out vec3 v;out vec4 c;
-void main(){int i=int(of+.5);v=spun(n);c=tint[i];gl_Position=see(mid[i]+(p-mid[i])*grow[i]);}`,
+void main(){int i=int(of+.5);v=spun(turned(p,n));c=tint[i];gl_Position=see(mid[i]+(p-mid[i])*grow[i]);}`,
     `in vec3 v;in vec4 c;out vec4 o;void main(){vec3 n=normalize(v);float r=1.-abs(n.z);float lit=.07+.12*max(0.,n.y*.6+abs(n.z)*.4)+.75*pow(r,2.2);o=vec4(c.rgb*lit*c.a,.05*c.a);}`),
-  tubes: make(VIEW + `uniform vec4 pinch;float squeeze(vec3 p){vec3 d=vec3(abs(p.x),p.yz)-pinch.xyz;return 1.-(1.-pinch.w)*exp(-dot(d,d)/(2.*.013*.013));}uniform float drip;layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec3 k;out vec3 v;out vec3 w;void main(){v=spun(n);float s=k.y<.5?squeeze(p):1.;w=vec3(k.xy,1.-s);gl_Position=see(p-n*k.z*(1.-s));if(k.y>3.5&&drip<.5)gl_Position=vec4(9.,9.,9.,1.);}`,
+  tubes: make(VIEW + `uniform vec4 pinch;float squeeze(vec3 p){vec3 d=vec3(abs(p.x),p.yz)-pinch.xyz;return 1.-(1.-pinch.w)*exp(-dot(d,d)/(2.*.013*.013));}uniform float drip;layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec3 k;out vec3 v;out vec3 w;void main(){v=spun(turned(p,n));float s=k.y<.5?squeeze(p):1.;w=vec3(k.xy,1.-s);gl_Position=see(p-n*k.z*(1.-s));if(k.y>3.5&&drip<.5)gl_Position=vec4(9.,9.,9.,1.);}`,
     `in vec3 v;in vec3 w;uniform float since;uniform float dim;out vec4 o;void main(){float r=1.-abs(normalize(v).z);int k=int(w.y+.5);bool a=k==0||k==3;
 vec3 c=a?vec3(1.,.2,.16):vec3(.5,.09,.25);if(k==4)c=vec3(.8,.85,.95);c=mix(c,vec3(1.,.85,.4)*2.2,w.z);float x=since*2.6-w.x;float wave=a?exp(-x*x*(x>0.?18.:160.)):0.;o=vec4(c*(.05+.4*pow(r,1.6))*(1.+1.6*wave)*dim,.04);}`),
   cells: make(VIEW + `uniform highp sampler2D path;uniform float flow,t,px,size,fade;uniform vec3 on;uniform float longs[${plan.length}];uniform vec4 pinch;float squeeze(vec3 p){vec3 d=vec3(abs(p.x),p.yz)-pinch.xyz;return 1.-(1.-pinch.w)*exp(-dot(d,d)/(2.*.013*.013));}
@@ -1260,7 +1277,7 @@ gl_PointSize=max(big,2.);ring=smoothstep(7.,16.,big);if(a.x<-.5||(b.y>=0.&&gone>
     `in vec4 c;in float big;flat in float ring;out vec4 o;void main(){float d=length(gl_PointCoord-.5)*2.;float a=smoothstep(1.,1.-3./max(big,3.),d)*c.a;
 float dent=mix(1.,.55+.75*smoothstep(.1,.62,d)-.35*smoothstep(.75,1.,d),ring);o=vec4(c.rgb*dent*a,a*.92);}`),
   flesh: make(VIEW + `uniform float t,px,dim;uniform vec3 hue[8];layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec3 k;layout(location=3)in vec3 e;out vec4 c;out vec3 m;flat out float angle;
-void main(){vec3 v=spun(n);float front=smoothstep(-.35,.5,v.z);int i=int(k.x+.5);c=vec4(hue[i],(.18+.82*front)*dim*(i==0?1.:i==1||i==6?.26:.42));float s=1.;m=vec3(0.);
+void main(){vec3 v=spun(turned(p,n));float front=smoothstep(-.35,.5,v.z);int i=int(k.x+.5);c=vec4(hue[i],(.18+.82*front)*dim*(i==0?1.:i==1||i==6?.26:.42));float s=1.;m=vec3(0.);
 if(e.y>=0.){float g=clamp((t-e.y)/1.2,0.,1.);m.x=1.;c.rgb=mix(vec3(1.,.9,.7),vec3(.75,.05,.08),g);c.a=(.25+.75*front)*mix(1.6,.55,g);s=1.+.5*(1.-g);}
 else if(e.x>=0.){float g=clamp((t-e.x)/6.,0.,1.);c.rgb=mix(vec3(.55,1.,.62),c.rgb,g);c.a*=mix(2.2,1.,g);s=smoothstep(0.,.9,t-e.x);}
 if(e.z>=0.){m.x=0.;m.y=1.;c=vec4(.62,.62,.68,.3+.6*front);}
@@ -1268,7 +1285,7 @@ gl_Position=see(p);m.z=px*k.z*s*(.94+.08*sin(t*1.3+k.y*40.))/gl_Position.w;gl_Po
     `in vec4 c;in vec3 m;flat in float angle;out vec4 o;void main(){vec2 p=(gl_PointCoord-.5)*2.;float a=atan(p.y,p.x)+angle;float d=length(p)*(1.+.07*cos(a*6.)+.05*sin(a*3.+angle));float w=2.5/max(m.z,2.5);
 float skin=smoothstep(1.,1.-w,d)*smoothstep(.62-w,.88,d),body=smoothstep(1.,1.-w,d),core=smoothstep(.3+w,.3-w,length(p-vec2(cos(angle),sin(angle))*.18));
 float lit=m.x>.5?skin*1.1:skin*.75+body*.09+core*.5;if(m.y>.5)lit=skin*.6+body*.25;o=vec4(c.rgb*lit*c.a,body*.05);}`),
-  nerves: make(VIEW + `layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec2 k;out vec3 v;out vec2 w;void main(){v=spun(n);w=k;gl_Position=see(p);}`,
+  nerves: make(VIEW + `layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec2 k;out vec3 v;out vec2 w;void main(){v=spun(turned(p,n));w=k;gl_Position=see(p);}`,
     `in vec3 v;in vec2 w;uniform float t,rush;out vec4 o;void main(){float r=abs(normalize(v).z);float x=fract(w.x*1.6-t*.55+w.y),y=fract(w.x*1.1+t*.4+w.y*1.7);float s=exp(-pow((x-.5)*26.,2.))+exp(-pow((y-.5)*26.,2.));
 o=vec4(vec3(1.,.78,.3)*(.26+.3*r)+vec3(1.,.93,.7)*s*(.55+rush),.12);}`),
   bits: make(VIEW + `uniform float px;layout(location=0)in vec3 p;layout(location=1)in vec4 c;out vec3 v;void main(){gl_Position=see(p);gl_PointSize=max(2.,px*c.w/gl_Position.w);v=c.rgb;}`,
@@ -1420,7 +1437,7 @@ function start(cells) {
   gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, buffers[0]); gl.bufferData(gl.ARRAY_BUFFER, now.rows, gl.DYNAMIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 28, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, 16);
   gl.bindBuffer(gl.ARRAY_BUFFER, buffers[1]); gl.bufferData(gl.ARRAY_BUFFER, drift, gl.STATIC_DRAW); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
-  Object.assign(state, { mode: "rest", since: 0, forced: -99, held: false, made: 0, goal: 66, rate: 66, asked: {}, blood: 1, wound: null, drip: null, enough: undefined, stopped: {}, machines: {}, waste: 0, bladder: .15, bp: null, chase: undefined, meal: undefined, drink: undefined, sweat: undefined, stool: undefined, emptied: undefined, faint: false, help: undefined, treated: undefined, vent: false, narrow: { organ: $("which").value, open: 1 }, level: Object.fromEntries(ORDER.map((k) => [k, .98])) }); $("open").value = 100; aim(false); show_narrow(); stops(); tale = ""; packets.length = signals.length = 0; state.iron = state.signal = state.sore = state.felt = state.pulled = undefined; $("log").textContent = ""; pick(null); press("rest");
+  Object.assign(state, { mode: "rest", since: 0, forced: -99, held: false, made: 0, goal: 66, rate: 66, asked: {}, blood: 1, wound: null, drip: null, enough: undefined, stopped: {}, machines: {}, waste: 0, bladder: .15, bp: null, tank: false, choke: false, cleared: undefined, tanked: undefined, chase: undefined, meal: undefined, drink: undefined, sweat: undefined, stool: undefined, emptied: undefined, faint: false, help: undefined, treated: undefined, vent: false, narrow: { organ: $("which").value, open: 1 }, level: Object.fromEntries(ORDER.map((k) => [k, .98])) }); $("open").value = 100; aim(false); show_narrow(); stops(); airs(); state.thrust = undefined; tale = ""; packets.length = signals.length = 0; state.iron = state.signal = state.sore = state.felt = state.pulled = undefined; $("log").textContent = ""; pick(null); press("rest");
   const retry = () => { if (u !== now || now.ran || ways.length < 2) return false; ways.shift(); start(cells); return true; };
   state.blood = 1 - (PROFILES[who].body?.missing ?? 0);
   for (let me = 0; me < (solo ? 1 : lanes + 1); me++) {
@@ -1482,6 +1499,8 @@ function event(e) {
   if (e.is === "bladder") { state.bladder = e.fill; if (e.emptied) { state.emptied = clock(); note("Bladder: empty again"); } return; }
   if (e.is === "meal") { state.meal = e.at; u.meals.push({ at: e.at }); note("Stomach: a <b>meal</b> is coming down"); return; }
   if (e.is === "drink") { state.drink = e.at; u.meals.push({ at: e.at, water: true }); note("Stomach: <b>water</b> is coming down"); return; }
+  if (e.is === "tank") { state.tank = e.on; state.tanked = clock(); note(e.on ? "Lungs: <b>oxygen</b> from a tank" : "Lungs: ordinary air again"); airs(); return; }
+  if (e.is === "choke") { state.choke = e.on; if (e.on) state.choked = clock(); else state.cleared = clock(); note(e.on ? "Windpipe: <b>blocked</b>. No air gets through" : "Windpipe: free again", e.on); airs(); return; }
   if (e.is === "stool") { state.stool = clock(); note("Large intestine: the leftovers leave the body"); return; }
   if (e.is === "breath") { state.breath = e; return; }
   if (e.is === "held") {
@@ -1526,11 +1545,17 @@ $("info").onclick = (e) => { if (e.target === $("info")) $("info").close(); };
 $("many").onchange = () => start(Number($("many").value));
 $("slow").onchange = () => u && run_at($("slow").checked ? .2 : 1);
 
-const toggle = (panel) => { const open = panel.hidden; for (const [b, p] of [[$("gear"), $("set")], [$("narrow"), $("pipe")], [$("stop"), $("halt")], [$("eat"), $("meal")]]) { p.hidden = p !== panel || !open; b.setAttribute("aria-expanded", String(!p.hidden)); } };
+const toggle = (panel) => { const open = panel.hidden; for (const [b, p] of [[$("gear"), $("set")], [$("narrow"), $("pipe")], [$("stop"), $("halt")], [$("eat"), $("meal")], [$("air"), $("breath")]]) { p.hidden = p !== panel || !open; b.setAttribute("aria-expanded", String(!p.hidden)); } };
 $("gear").onclick = () => toggle($("set"));
 $("narrow").onclick = () => toggle($("pipe"));
 $("stop").onclick = () => toggle($("halt"));
 $("eat").onclick = () => toggle($("meal"));
+$("air").onclick = () => toggle($("breath"));
+$("tank").onclick = () => { layer("lungs", true); mail(["lungs", { tag: "tank", on: !state.tank }]); };
+$("choke").onclick = () => { for (const k of ["skin", "lungs"]) layer(k, true); follow = false; cam.want = 1; pick(null); mail(["lungs", { tag: "choke" }]); };
+$("help").onclick = () => { if (!state.choke) return; state.thrust = clock(); note("Helper: <b>back blows and thrusts</b>"); later(2.1, () => mail(["lungs", { tag: "clear" }])); airs(); };
+const later = (seconds, act) => { const was = u, due = clock() + seconds, look = setInterval(() => { if (u !== was) clearInterval(look); else if (clock() >= due) { clearInterval(look); act(); } }, 60); };
+function airs() { $("tank").setAttribute("aria-pressed", String(state.tank)); $("tank").textContent = state.tank ? "Take the oxygen away" : "Give oxygen"; $("choke").disabled = state.choke; $("help").disabled = !state.choke; }
 document.querySelectorAll("[data-do]").forEach((b) => { b.onclick = () => {
   if (!u?.beats.length) return; const what = b.dataset.do;
   if (what === "eat" || what === "drink") { layer("food", true); layer("gut", true); mail(["bowel", { tag: what }]); }
@@ -1711,6 +1736,13 @@ const TALES = {
   full: ["No blood is missing", "This body has all the blood it needs, so a transfusion would not help."],
 };
 const HALTS = {
+  "air choke": ["Choking", "Food went into the windpipe instead of the gullet, so no air gets through. Hands at the throat are the sign for \"I am choking\". The oxygen left in the lungs lasts only a short while."],
+  "air faint": ["Fainted from choking", "The brain has run out of oxygen. In real life: call an ambulance, and start chest compressions."],
+  "air help": ["Somebody helps", "Five firm blows between the shoulder blades, then five thrusts into the belly. They push the air left in the lungs up from below, like a cork out of a bottle."],
+  "air clear": ["The food is out", "Air streams in again, and the blood turns bright. In real life, see a doctor afterwards."],
+  "air tank": ["Oxygen from a tank", "Healthy blood is nearly full already, so extra oxygen changes little here. It does fill the lungs with a bigger store. Try holding your breath now."],
+  "air weak": ["Oxygen helps weak lungs", "Each breath brings in much more oxygen, so the blood gets fuller although the lungs are damaged. Doctors choose the amount with care, because too much can harm."],
+  "air thin": ["Oxygen helps only a little", "The lungs work well. What is missing are cells that can carry the oxygen, so more of it in the air doesn't solve the problem."],
   "eat swallow": ["Eating", "Each bite is chewed. Then muscles push it down to the stomach, and that works even when you lie down."],
   "eat stomach": ["In the stomach", "Acid and strong muscles turn the food into a soft mash. In real life this takes some hours."],
   "eat small": ["In the small intestine", "Most of the good parts pass into the blood here. The pale dots are sugar. They go to the liver first, which stores some, and then to all organs."],
@@ -1755,6 +1787,8 @@ function special(t) {
   const down = state.stopped, cure = state.treated, call = state.help;
   if (call && t - call.when < 2 && Object.keys(down).length) return `call ${down.heart ? "heart" : down.lungs ? "lungs" : down.kidneys ? "kidneys" : "brain"}`;
   if (cure && t - cure.when < 14 && !down.heart) return `cure ${cure.name}`;
+  if (state.choke && !down.heart) return state.faint ? "air faint" : t - (state.thrust ?? -99) < 3 ? "air help" : "air choke";
+  if (t - (state.cleared ?? -99) < 9 && !down.heart) return "air clear";
   if (down.heart) return state.level.brain < .3 && !down.brain ? "stop faint" : down.heart.why ? "stop starved" : "stop heart";
   if (down.lungs) return "stop lungs"; if (down.brain) return state.vent ? "cure brain" : "stop brain"; if (down.kidneys) return state.waste > .45 ? "stop waste" : "stop kidneys";
   const g = state.signal; if (g && t - g.when < (g.leg === "felt" ? 6 : 4) && w?.phase !== "bleeding") return g.leg === "felt" ? "felt" : (g.leg === "in" ? "fire" : g.limb ? "reflex" : "fire");
@@ -1766,10 +1800,11 @@ function special(t) {
   const since = (x) => x === undefined ? 1e9 : t - x, bp = state.bp;
   if (layers.food && !layers.blood && !layers.waste && !u.meals.length) return "eat nothing";
   if (picked === "kidneys" && layers.waste && !layers.blood && !layers.food && !state.stopped.kidneys) return "eat waste";
+  if (state.tank && since(state.tanked) < 14) return who === "lungs" ? "air weak" : who === "iron" || state.blood < .9 ? "air thin" : "air tank";
   if (since(state.sweat) < 9) return "eat sweat"; if (since(state.emptied) < 5) return "eat empty";
   if (since(state.drink) < 22) return since(state.drink) < 8 ? "eat drink" : "eat sip";
   if (since(state.stool) < 7) return "eat stool";
-  if (since(state.meal) < 62) { const m = since(state.meal); return m < 4 ? "eat swallow" : m < 14 ? "eat stomach" : m < 38 ? "eat small" : "eat large"; }
+  if (since(state.meal) < 62) { const m = since(state.meal); return m < 6.5 ? "eat swallow" : m < 14 ? "eat stomach" : m < 38 ? "eat small" : "eat large"; }
   if (state.bladder >= 1) return "eat full";
   if (bp && bp.high < 95 && state.rate > 0 && bp.volume < .8) return "eat pressure"; if (bp && bp.volume < .9 && state.blood > .97) return "eat dry";
   if (state.iron !== undefined && (t - state.iron < 60 || state.blood < .97) && state.mode === "rest") return "iron";
@@ -1778,7 +1813,7 @@ function special(t) {
   if (state.blood < .955 && state.mode === "rest" && t - state.forced > 14) return "low";
 }
 function tell_of(key) {
-  if (/^(stop|call|cure|eat) /.test(key)) return HALTS[key];
+  if (/^(stop|call|cure|eat|air) /.test(key)) return HALTS[key];
   if (key.startsWith("who ")) return PROFILES[who].tales[key.slice(4)];
   if (!key.startsWith("narrow")) return TALES[key];
   const [, organ, how] = key.split(" "), [name, text] = NARROW[organ];
@@ -1878,7 +1913,7 @@ function project(p) { const [x, y, z] = spin(p.map((v, i) => v - cam.focus[i])),
 function spot_of(id, t, reached) {
   const i = (id - 1) * ROW, r = u.rows[i]; if (r < 0) return null;
   const s = clamp((reached - u.rows[i + 1]) / routes[r].long) * (N - 1), j = Math.min(Math.floor(s), N - 2), f = s - j, o = (r * 2 * N + j) * 4, q = o + N * 4, d = (id - 1) * 4, w = u.drift[d + 3], bedded = mix(table[q + 3], table[q + 7], f), k = [1.3, 1.7, 1.1], m = [40, 77, 53];
-  return [0, 1, 2].map((a) => mix(table[o + a], table[o + 4 + a], f) + mix(table[q + a], table[q + 4 + a], f) * (u.drift[d + a] + .16 * bedded * Math.sin(k[a] * t + w * m[a])));
+  return bent([0, 1, 2].map((a) => mix(table[o + a], table[o + 4 + a], f) + mix(table[q + a], table[q + 4 + a], f) * (u.drift[d + a] + .16 * bedded * Math.sin(k[a] * t + w * m[a]))));
 }
 function cell_at(mx, my) {
   const t = clock(), reached = flow(t); let best = touch ? 26 : 16, id = null;
@@ -1910,7 +1945,7 @@ canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); u?.work
 
 // ==== Drawing ====
 /** While a meal is being eaten, the food view looks at the mouth first. */
-const mouthful = (t) => state.chase !== undefined && t - (state.meal ?? state.chase) < 6.2;
+const mouthful = (t) => state.chase !== undefined && t - (state.meal ?? state.chase) < 7;
 let hush = 1, thirst = 0, frame = null, last = 0, swell = 0, sharp = Math.min(2, devicePixelRatio || 1), pace = 17, slowly = 0;
 /** Room to draw in: a smooth-edged picture, and two small ones for the glow. */
 function frames(W, H) {
@@ -1925,8 +1960,20 @@ function frames(W, H) {
 function use(prog, set) {
   gl.useProgram(prog.p); const at = prog.at;
   if (at.focus) { gl.uniform3fv(at.focus, cam.focus); gl.uniform2f(at.turn, cam.turn, cam.pitch); gl.uniform2f(at.scale, 2 * view.k * cam.zoom / innerWidth, 2 * view.k * cam.zoom / innerHeight); }
+  if (at.armOn) { gl.uniform1fv(at.armOn, arms.map((a) => a.on ? 1 : 0)); gl.uniformMatrix3fv(at.armU, false, arms.flatMap((a) => a.U)); gl.uniformMatrix3fv(at.armF, false, arms.flatMap((a) => a.F)); gl.uniform3fv(at.armE, arms.flatMap((a) => a.E)); }
   if (at.shift) gl.uniform2f(at.shift, 2 * view.cx / innerWidth - 1, 1 - 2 * view.cy / innerHeight);
   for (const k in set) if (at[k]) { const v = set[k]; if (typeof v === "number") gl.uniform1f(at[k], v); else if (v.length === 2) gl.uniform2fv(at[k], v); else gl["uniform" + v.n + "fv"](at[k], v.v); }
+}
+const WINDPIPE = curve([[0, 1.612, .085], [0, 1.6, .045], [0, 1.555, .016], [0, 1.47, .004], [0, 1.385, -.012]]);
+/** Oxygen on its way into the lungs, and the piece of food that got stuck in the windpipe. */
+function air_of(t, out) {
+  if (state.tank && layers.lungs && !state.held && !state.stopped.lungs) for (let i = 0; i < 90; i++) {
+    const b = BITS[i], x = (t * .55 + b.lag * 3) % 1.6, s = i % 2 ? 1 : -1; if (state.choke && x > .55) continue; let p, w = .005, fade = 1;
+    if (x < 1) p = along(WINDPIPE, x); else { const k = (x - 1) / .6; p = [s * mix(.0, .085, Math.min(1, k * 1.6)), mix(1.385, 1.27 + b.off[1] * .07, k), -.02]; w = .005 + .028 * k; fade = 1 - k; }
+    out.push(p[0] + b.off[0] * w, p[1] + b.off[1] * w, p[2] + b.off[2] * w, .55 * fade, 1 * fade, .82 * fade, .0085);
+  }
+  const c = state.choke ? 0 : state.cleared !== undefined ? t - state.cleared : 99;
+  if (c < 1.6) { const k = clamp(c / .35), f = clamp((c - .35) / 1.2), p = f > 0 ? [f * .16, 1.612 + f * .12 - f * f * .42, .09 + f * .3] : along(WINDPIPE, .68 * (1 - k)), g = 1 + .12 * Math.sin(t * 14); out.push(...p, .95 * (1 - f * .8), .5 * (1 - f * .8), .2 * (1 - f * .8), .026 * g); }
 }
 /** Drops of sweat: they come out of the skin, and run down. */
 function sweat_of(t, out) {
@@ -1948,6 +1995,40 @@ function bits_buffer() {
   const vao = gl.createVertexArray(), buffer = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 28, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 28, 12); return { vao, buffer };
 }
+// ==== The arms. A hand has a goal, and shoulder and elbow follow it. ====
+const SHOULDER = [.19, 1.385, -.012], ELBOW = [.285, 1.13, -.022], HAND = [.385, .76, .055], less = (a, b) => a.map((v, i) => v - b[i]), size_of = (a) => Math.hypot(...a), unit = (a) => { const n = size_of(a) || 1; return a.map((v) => v / n); };
+const ONE = [1, 0, 0, 0, 1, 0, 0, 0, 1], arms = [0, 1].map(() => ({ hand: [...HAND], on: false, U: ONE, F: ONE, E: ELBOW }));
+/** The turn that brings direction a to direction b, column by column. */
+function turn(a, b) {
+  a = unit(a); b = unit(b); const [x, y, z] = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], c = a[0] * b[0] + a[1] * b[1] + a[2] * b[2], k = 1 / Math.max(.02, 1 + c);
+  return [1 - k * (y * y + z * z), z + k * x * y, -y + k * x * z, -z + k * x * y, 1 - k * (x * x + z * z), x + k * y * z, y + k * x * z, -x + k * y * z, 1 - k * (x * x + y * y)];
+}
+/** Moves one arm towards a goal, or back down. All in the space of the body's left arm. */
+function reach(arm, goal, dt) {
+  const to = goal ?? HAND, ease = calm ? 1 : 1 - Math.exp(-dt * (goal ? 11 : 5)); arm.hand = arm.hand.map((v, i) => mix(v, to[i], ease));
+  const off = size_of(less(arm.hand, HAND)); arm.on = off > .004; if (!arm.on) return;
+  const f = clamp(off / .75), aim = [arm.hand[0] + .05 * f * (1 - f), arm.hand[1], arm.hand[2] + .45 * f * (1 - f)];   // the hand swings forward on its way up
+  const a = size_of(less(ELBOW, SHOULDER)), b = size_of(less(HAND, ELBOW)); let d = less(aim, SHOULDER), n = clamp(size_of(d), Math.abs(a - b) + .02, a + b - .0005); d = unit(d);
+  const along = (a * a + n * n - b * b) / (2 * n), out = Math.sqrt(Math.max(0, a * a - along * along)); let pole = [.75, -.6, -.28]; const dot = pole[0] * d[0] + pole[1] * d[1] + pole[2] * d[2]; pole = unit(pole.map((v, i) => v - dot * d[i]));
+  const rest = unit(less(less(ELBOW, SHOULDER), [0, 0, 0])); arm.E = SHOULDER.map((v, i) => v + d[i] * along + pole[i] * out);
+  arm.U = turn(rest, less(arm.E, SHOULDER)); arm.F = turn(less(HAND, ELBOW), less(SHOULDER.map((v, i) => v + d[i] * n), arm.E)); arm.at = SHOULDER.map((v, i) => v + d[i] * n);
+}
+const smooth = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+/** Where a point of the body is while the arms move. The same sum as on the graphics chip. */
+function bent(p) {
+  const i = p[0] < 0 ? 1 : 0, arm = arms[i]; if (!arm.on || Math.abs(p[0]) < .12) return p;
+  const q = [Math.abs(p[0]), p[1], p[2]], e = .185 + Math.max(0, 1.25 - q[1]) * .22, low = smooth(1.33, 1.25, q[1]), w = mix(smooth(.13, .215, q[0]), smooth(e - .007, e + .007, q[0]), low), r = less(q, ELBOW), v = smooth(-.03, .03, r[0] * .253 - r[1] * .953 + r[2] * .163);
+  const by = (m, x) => [0, 1, 2].map((j) => m[j] * x[0] + m[3 + j] * x[1] + m[6 + j] * x[2]), a = by(arm.U, less(q, SHOULDER)), b = by(arm.F, r), o = q.map((c, j) => mix(c, mix(SHOULDER[j] + a[j], arm.E[j] + b[j], v), w)); return [i ? -o[0] : o[0], o[1], o[2]];
+}
+const PLATE = [.43, 1.2, .2], BITE = 1.1, bite_from = (i) => [PLATE[0] + (i - 2) * .022, PLATE[1] + .025, PLATE[2]], NEAR_MOUTH = [.035, 1.6, .135];
+/** What the hands are doing right now: eating, drinking, or grabbing the throat. */
+function hands_want(t) {
+  if (state.choke && !state.faint) { const w = Math.sin(t * 17) * .006; return [[.045 + w, 1.485, .085], [.045 - w, 1.475, .09]]; }
+  for (const m of u.meals) { const x = t - m.at;
+    if (m.water && x < 4.3) return [[.105, 1.585, .15], null];
+    if (!m.water && x < .5 + 5 * BITE - .3) { const i = clamp(Math.floor((x + .15 - .5) / BITE + 0), 0, 4), k = (x + .15 - .5) / BITE - i; return [k > .28 && k < .8 ? NEAR_MOUTH : bite_from(k >= .8 ? Math.min(4, i + 1) : i), null]; } }
+  return [null, null];
+}
 const COLD = [.34, .33, .62];
 function draw(ms) {
   requestAnimationFrame(draw);
@@ -1960,13 +2041,15 @@ function draw(ms) {
   if (!W || !H) return;
   if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
   settle();
+  { const w = hands_want(t); arms.forEach((a, i) => reach(a, w[i], dt)); }
   const beat = beat_at(t), since = beat ? Math.max(0, t - beat.at) : 9;
   // Camera
   const goal = room(), ease = calm ? 1 : 1 - Math.exp(-dt * 5); if (!view.set) view = { ...goal, set: true }; for (const k of ["cx", "cy", "k"]) view[k] = mix(view[k], goal[k], ease);
   if ($("sway").checked && !calm && !hands.size && !aiming && !(follow && is_wound(picked))) cam.swing += dt * .22;
   cam.turn = cam.yaw + Math.sin(cam.swing) * .55;
-  const target = !follow || picked === null ? null : typeof picked === "number" ? spot_of(picked, t, reached) : is_flesh(picked) ? [...shapes.flesh.look.subarray(flesh_no(picked) * 9, flesh_no(picked) * 9 + 3)] : is_wound(picked) ? (state.wound?.name === picked ? state.wound.at : cam.focus) : mouthful(t) ? [.09, 1.56, .05] : ORGANS[picked].at, k2 = calm ? 1 : 1 - Math.exp(-dt * 3);
-  const exact = typeof picked === "number" || is_flesh(picked) || is_wound(picked), aim = target ? (exact ? target : [target[0] * .6, target[1], 0]) : [0, .9, 0]; cam.focus = cam.focus.map((v, i) => mix(v, aim[i], k2)); cam.zoom = mix(cam.zoom, cam.want * (target ? (is_wound(picked) ? 4.5 : exact ? 4 : 2.6) : 1), k2);
+  const target = !follow || picked === null ? null : typeof picked === "number" ? spot_of(picked, t, reached) : is_flesh(picked) ? [...shapes.flesh.look.subarray(flesh_no(picked) * 9, flesh_no(picked) * 9 + 3)] : is_wound(picked) ? (state.wound?.name === picked ? state.wound.at : cam.focus) : mouthful(t) ? [.2, 1.44, .05] : ORGANS[picked].at, k2 = calm ? 1 : 1 - Math.exp(-dt * 3);
+  const exact = typeof picked === "number" || is_flesh(picked) || is_wound(picked), aim = target ? (exact ? target : [target[0] * .6, target[1], 0]) : [0, .9, 0]; cam.focus = cam.focus.map((v, i) => mix(v, aim[i], k2)); { const j = t - (state.thrust ?? -99); if (j > 0 && j < 2.1 && !calm) cam.focus[2] -= .0, cam.focus[1] -= .012 * Math.max(0, Math.sin(j * 15)) * k2 * 6; }
+  cam.zoom = mix(cam.zoom, cam.want * (target ? (is_wound(picked) ? 4.5 : exact ? 4 : 2.6) : 1), k2);
   if (!target && cam.want > 1.05) cam.focus[1] = mix(cam.focus[1], 1.2, k2);
   document.querySelector("main").classList.toggle("near", cam.zoom > 1.4);
   // How the parts look right now
@@ -1996,7 +2079,7 @@ function draw(ms) {
   }
   {
     const out = []; u.meals = u.meals.filter((m) => t - m.at < 66); if (layers.food) for (const m of u.meals) bits_of(m, t, out);
-    sweat_of(t, out); if (layers.kidneys && !state.stopped.kidneys && !state.machines.kidneys) urine_of(t, out);
+    sweat_of(t, out); air_of(t, out); if (layers.kidneys && !state.stopped.kidneys && !state.machines.kidneys) urine_of(t, out);
     if (out.length) { use(P.bits, { px: view.k * cam.zoom * sharp }); shapes.bits ??= bits_buffer(); gl.bindVertexArray(shapes.bits.vao); gl.bindBuffer(gl.ARRAY_BUFFER, shapes.bits.buffer); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(out), gl.DYNAMIC_DRAW); gl.drawArrays(gl.POINTS, 0, out.length / 7); }
   }
   if (layers.nerves) { use(P.nerves, { t, rush: packets.length ? .5 : 0 }); show(shapes.nerves); }
@@ -2041,7 +2124,10 @@ function wire(t, reached) {
     pen.save(); pen.beginPath(); pen.roundRect(x - w / 2, y - h, w, h, 14 * k); pen.fillStyle = "#e8ecff18"; pen.fill(); pen.clip(); pen.fillStyle = "#d3202c"; pen.fillRect(x - w / 2, y - h * (.06 + .8 * left), w, h); pen.restore();
     pen.strokeStyle = "#dfe6ffb0"; pen.lineWidth = 1.5; pen.beginPath(); pen.roundRect(x - w / 2, y - h, w, h, 14 * k); pen.stroke(); tag("donor blood", x - 48, y - h - 16, "#fff");
   }
-  for (const m of u.meals) if (layers.food && t - m.at < 6.5) (m.water ? glass : plate)(t - m.at, tag);
+  if (state.tank) oxygen(t, tag);
+  if (state.choke) { const [x, y] = project([0, 1.5, .01]); tag("stuck", x + 16, y, "#ff9a7c"); if (!state.faint) lips(.7 + .3 * Math.sin(t * 9)); }
+  { const j = t - (state.thrust ?? -99); if (j > 0 && j < 2.2) { const first = j < 1.1, [x, y] = project(first ? [0, 1.3, -.1] : [0, 1.07, .11]), k = (j * 2.4) % 1; pen.strokeStyle = "#ffd98a"; pen.lineWidth = 4 * (1 - k); pen.beginPath(); pen.arc(x, y, 8 + 46 * k, 0, 7); pen.stroke(); tag(first ? "back blows" : "belly thrusts", x + 50, y, "#ffd98a"); } }
+  for (const m of u.meals) if (layers.food && t - m.at < 7) (m.water ? glass : plate)(t - m.at, tag);
   if (is_flesh(picked)) { const o = flesh_no(picked) * 9, l = shapes.flesh.look, [x, y] = project([l[o], l[o + 1], l[o + 2]]); pen.strokeStyle = "#fff"; pen.lineWidth = 2; pen.beginPath(); pen.arc(x, y, 9 + cam.zoom * 3, 0, 7); pen.stroke(); }
   if (state.sore && t - state.sore.when < 1.4) { const [x, y] = project(state.sore.at), k = (t - state.sore.when) / 1.4; pen.strokeStyle = "#ff5a48"; pen.lineWidth = 2.5; for (const lag of [0, .25]) if (k > lag) { pen.globalAlpha = 1 - k; pen.beginPath(); pen.arc(x, y, 3 + (k - lag) * 38, 0, 7); pen.stroke(); } pen.globalAlpha = 1; }
   // Nerve signals: a burst of sparks, one after the other, along the way they take.
@@ -2073,28 +2159,40 @@ const DISHES = [
 ];
 /** A plate beside the head. One bite after the other flies into the mouth. */
 function plate(age, tag) {
-  const k = Math.max(.66, view.k * cam.zoom * .00115), at = project([.32, 1.5, .1]), mouth = project(MOUTH), gone = clamp((age - 5.4) / .9); let chew = 0;
+  const k = Math.max(.66, view.k * cam.zoom * .00115), at = project(PLATE), mouth = project(MOUTH), gone = clamp((age - 6) / .8); let chew = 0;
   pen.save(); pen.globalAlpha = 1 - gone; pen.translate(at[0], at[1]); pen.scale(k, k);
   pen.fillStyle = "#dfe6ff26"; pen.strokeStyle = "#e8edffcc"; pen.lineWidth = 2.5; pen.beginPath(); pen.ellipse(0, 12, 84, 24, 0, 0, 7); pen.fill(); pen.stroke(); pen.strokeStyle = "#e8edff66"; pen.beginPath(); pen.ellipse(0, 10, 58, 14, 0, 0, 7); pen.stroke(); pen.restore();
   DISHES.forEach((draw, i) => {
-    const x = (age - .15 - i * .95) / .95, home = [at[0] + (i - 2) * 29 * k, at[1] - 4 * k]; if (x >= 1) { chew = Math.max(chew, 1 - (x - 1) * 1.2); return; }
-    const go = x > 0 ? x * x * (3 - 2 * x) : 0, [px, py] = bow(home, mouth, go, 60 * k); if (x > .6) chew = Math.max(chew, (x - .6) * 2.5);
-    pen.save(); pen.globalAlpha = 1 - gone; pen.translate(px, py); pen.rotate(go * 1.4 * (i % 2 ? 1 : -1)); const s = k * mix(.95, .38, go); pen.scale(s, s); draw(); pen.restore();
+    const x = (age - .5 - i * BITE) / BITE, home = [at[0] + (i - 2) * 29 * k, at[1] - 4 * k]; if (x >= .62) { chew = Math.max(chew, 1 - (x - .62) * 1.3); return; }
+    // The hand takes it, and carries it to the mouth.
+    const held = clamp((x + .06) / .1), hand = project(arms[0].at ?? PLATE), go = clamp((x - .2) / .42), [px, py] = [mix(home[0], hand[0], held), mix(home[1], hand[1] - 6 * k, held)]; if (x > .4) chew = Math.max(chew, (x - .4) * 4.5);
+    pen.save(); pen.globalAlpha = 1 - gone; pen.translate(px, py); pen.rotate(go * .5 * (i % 2 ? 1 : -1)); const s = k * mix(.95, .6, go); pen.scale(s, s); draw(); pen.restore();
   });
-  if (age < 5.6) lips(age > .4 ? chew * (.55 + .45 * Math.sin(age * 13)) + .1 : .1);
-  if (age < 5.2) tag("a meal", at[0] - 28, at[1] + 58 * k + 8, "#fff");
+  if (age < 6.4) lips(age > .4 ? chew * (.55 + .45 * Math.sin(age * 13)) + .1 : .1);
+  if (age < 5.8) tag("a meal", at[0] - 28, at[1] + 58 * k + 8, "#fff");
+}
+/** A green tank, a hose, and a mask over nose and mouth. */
+function oxygen(t, tag) {
+  const k = Math.max(.6, view.k * cam.zoom * .00115), at = project([-.42, 1.12, .08]), face = project([0, 1.628, .1]), front = spin([0, 0, 1])[2] > .1, top = [at[0], at[1] - 92 * k], low = [mix(top[0], face[0], .35), Math.max(top[1], face[1]) - 10 * k];
+  const hose = (q) => { const a = 1 - q; return [a * a * a * top[0] + 3 * a * a * q * (top[0] + 4) + 3 * a * q * q * low[0] + q * q * q * face[0], a * a * a * top[1] + 3 * a * a * q * (top[1] - 60 * k) + 3 * a * q * q * (low[1] + 40 * k) + q * q * q * (face[1] + 14 * k)]; };
+  pen.strokeStyle = "#bfeedd90"; pen.lineWidth = 5 * k; pen.lineCap = "round"; pen.beginPath(); for (let i = 0; i <= 30; i++) pen.lineTo(...hose(i / 30)); pen.stroke();
+  if (!calm) for (let i = 0; i < 9; i++) { const [x, y] = hose((t * .5 + i / 9) % 1); pen.fillStyle = "#d8fff0"; pen.beginPath(); pen.arc(x, y, 2.6 * k, 0, 7); pen.fill(); }
+  pen.save(); pen.translate(at[0], at[1]); pen.scale(k, k); const g = pen.createLinearGradient(-24, 0, 24, 0); g.addColorStop(0, "#0f6b4a"); g.addColorStop(.35, "#37b384"); g.addColorStop(1, "#0b4f38");
+  pen.fillStyle = g; pen.beginPath(); pen.roundRect(-24, -62, 48, 140, [22, 22, 7, 7]); pen.fill(); pen.fillStyle = "#c9d2de"; pen.fillRect(-7, -76, 14, 15); pen.fillRect(-15, -84, 30, 9); pen.fillStyle = "#eafff6"; pen.font = "600 21px Sora,system-ui,sans-serif"; pen.textAlign = "center"; pen.fillText("O₂", 0, 16); pen.textAlign = "left"; pen.restore();
+  if (front) { const z = view.k * cam.zoom * .001; pen.fillStyle = "#cffff040"; pen.strokeStyle = "#d9fff2d0"; pen.lineWidth = Math.max(1.5, 2.5 * z); pen.beginPath(); pen.ellipse(face[0], face[1] + 6 * z, Math.max(11, 30 * z), Math.max(13, 36 * z), 0, 0, 7); pen.fill(); pen.stroke(); }
+  tag("oxygen", at[0] - 28, at[1] + 96 * k + 4, "#aef3d6");
 }
 /** A glass that tips, and pours into the mouth. */
 function glass(age, tag) {
-  const k = Math.max(.66, view.k * cam.zoom * .00115), at = project([.21, 1.62, .1]), mouth = project(MOUTH), full = clamp(1 - (age - .5) / 3.2), gone = clamp((age - 4) / .8), tip = -Math.min(1, age / .5) * (1 - gone) * mix(.55, 1.15, 1 - full); if (gone >= 1) return;
+  const k = Math.max(.66, view.k * cam.zoom * .00115), up = arms[0].at ?? HAND, at = project([up[0] + .012, up[1] + .035, up[2] + .01]), mouth = project(MOUTH), full = clamp(1 - (age - .8) / 3), gone = clamp((age - 4) / .8), tip = -smooth(.35, .8, age) * (1 - gone) * mix(.6, 1.2, 1 - full); if (gone >= 1) return;
   pen.save(); pen.globalAlpha = 1 - gone; pen.translate(at[0], at[1]); pen.scale(k, k); pen.rotate(tip);
   pen.beginPath(); pen.moveTo(-24, -40); pen.lineTo(24, -40); pen.lineTo(18, 40); pen.lineTo(-18, 40); pen.closePath(); pen.fillStyle = "#cfe4ff1c"; pen.fill(); pen.save(); pen.clip(); pen.rotate(-tip); pen.fillStyle = "#4fb2ffd0"; pen.fillRect(-90, 44 - 74 * full, 180, 140); pen.fillStyle = "#c8e8ff"; pen.fillRect(-90, 44 - 74 * full, 180, 2.5); pen.restore();
   pen.strokeStyle = "#e8f2ffd8"; pen.lineWidth = 2.5; pen.stroke(); pen.restore();
-  if (age > .5 && full > 0) {
+  if (age > .8 && full > 0) {
     const lip = [at[0] + (-24 * Math.cos(tip) + 40 * Math.sin(tip)) * k, at[1] + (-24 * Math.sin(tip) - 40 * Math.cos(tip)) * k];
     for (let i = 0; i < 16; i++) { const q = (age * 1.7 + i / 16) % 1, [x, y] = bow(lip, mouth, q, 14 * k); pen.fillStyle = i % 3 ? "#5dbbff" : "#d5eeff"; pen.beginPath(); pen.arc(x + Math.sin(i * 9) * 2 * k, y, (3.2 + (i % 3)) * k, 0, 7); pen.fill(); }
   }
-  lips(age > .4 && full > 0 ? .6 : .1); if (gone < .5) tag("water", at[0] + 34 * k, at[1], "#8fd0ff");
+  lips(age > .7 && full > 0 ? .6 : .1); if (gone < .5) tag("water", at[0] + 34 * k, at[1], "#8fd0ff");
 }
 const strip = $("trace"), ink = strip.getContext("2d");
 /** The last four seconds of the pulse: one wave for every beat that the heart sent. */
