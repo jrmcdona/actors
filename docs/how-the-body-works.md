@@ -1,6 +1,6 @@
 # How the body works
 
-[Body of Actors](../projects/body/) uses the same ideas as the galaxy: IDs, private state, mailboxes, workers, and sleeping actors stored as packed numbers. What is new is that many different kinds of actors depend on each other.
+[Body Biology](../projects/body/) uses the same ideas as the galaxy: IDs, private state, mailboxes, workers, and sleeping actors stored as packed numbers. What is new is that many different kinds of actors depend on each other.
 
 It is a simplified picture for learning, not a medical tool. The numbers were picked to show the idea.
 
