@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Star Actor Galaxy</title>
-<meta name="claude:search" content="An interactive galaxy where every star is an Erlang-style actor with its own ID, private state and mailbox. Moving the pointer stirs the stars into glowing swirls, like a sea. Type a star's ID, or click a star, and burn it: it collapses, explodes as a supernova and burns up while the other stars keep running. A meteor can be launched through the galaxy, killing every star in its path. Messages run as glowing packets along lines to each star's mailbox. Dark, full-screen spiral galaxy with a live message log. An actor model demo and supernova simulator.">
+<meta name="claude:search" content="An interactive galaxy where every star is an Erlang-style actor with its own ID, private state and mailbox. Moving the pointer stirs the stars into glowing swirls, like a sea. Type a star's ID, or click a star, and burn it: it collapses, explodes as a supernova and burns up while the other stars keep running. A meteor can be launched through the galaxy, killing every star in its path. Messages run as glowing packets along lines to each star's mailbox. A control center page shows every worker thread live with its load, queue and log. Dark, full-screen spiral galaxy with a live message log. An actor model demo and supernova simulator.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600&display=swap">
 <style>
@@ -23,7 +23,8 @@ header::before{content:'';position:absolute;z-index:-1;left:-60px;top:-60px;widt
 header{position:relative;z-index:0;max-width:23rem;text-shadow:0 0 12px #000,0 0 3px #000}
 h1{font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:600;margin:0 0 8px;letter-spacing:-.03em}
 p{margin:0}
-#how{pointer-events:auto;height:44px;padding:0;border:0;background:none;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:4px;text-shadow:inherit}
+header nav{display:flex;flex-wrap:wrap;gap:0 22px}
+#how,#center{pointer-events:auto;height:44px;display:flex;align-items:center;padding:0;border:0;background:none;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:4px;text-shadow:inherit}
 #log{list-style:none;margin:0;padding:0;width:min(19rem,38vw);font-size:14px;line-height:1.4;text-align:right;text-shadow:0 0 6px #000,0 0 2px #000}
 #log{position:relative;z-index:1}#log li{width:fit-content;margin:0 0 3px auto;padding:2px 8px;border-radius:6px;background:rgb(4 4 10/.72);color:var(--dim)}#log li:first-child{color:var(--ink)}#log .hot{color:var(--fire)}
 #wires{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
@@ -35,7 +36,7 @@ p{margin:0}
 <canvas id="sky" role="img" aria-label="A turning spiral galaxy. Every star in it is an actor."></canvas>
 <div id="ring" hidden><span></span></div>
 <main>
-  <header><h1>Star Actor Galaxy</h1><p>Every star here is an actor with its own ID, private state and mailbox. Sweep your pointer through them to stir them. Burn one, or launch a meteor at them.</p><button type="button" id="how">How it works</button></header>
+  <header><h1>Star Actor Galaxy</h1><p>Every star here is an actor with its own ID, private state and mailbox. Sweep your pointer through them to stir them. Burn one, or launch a meteor at them.</p><nav><button type="button" id="how">How it works</button><a href="#control-center" id="center">Control center</a></nav></header>
   <ol id="log" reversed aria-live="polite" aria-label="What the actors report"></ol>
 <style>
 footer{grid-column:1/-1;grid-row:3;pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
@@ -54,7 +55,7 @@ button:hover{filter:brightness(1.15)}
 </style>
   <footer>
     <form id="form">
-      <label for="id">Star ID<input type="text" id="id" inputmode="numeric" autocomplete="off" value="4217"></label>
+      <label for="id">Star ID<input type="text" id="id" inputmode="numeric" autocomplete="off" value="1"></label>
       <button id="go">Burn it</button>
       <button type="button" id="any">Burn any star</button>
       <button type="button" id="rock">Launch meteor</button>
@@ -75,6 +76,42 @@ button:hover{filter:brightness(1.15)}
 </main>
 <canvas id="wires" aria-hidden="true"></canvas>
 
+<style>
+#desk{position:fixed;inset:0;overflow:auto;background:#090a14;padding:18px clamp(12px,2vw,28px) 28px;font-variant-numeric:tabular-nums}
+#desk h2{margin:0;font-size:30px;line-height:1.1;letter-spacing:-.02em}#desk h3{margin:0 0 10px;font-size:16px}
+.bar{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between;margin-bottom:16px}.bar div{display:flex;flex-wrap:wrap;gap:10px}
+#totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:4px 24px;margin:0 0 18px}#totals div{border-top:2px solid #ffffff2e;padding-top:6px}
+#totals dt{font-size:14px;color:var(--dim)}#totals dd{margin:0;font-size:26px;font-weight:600;line-height:1.2}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px}
+#stage{position:relative;height:330px;border-radius:12px;overflow:hidden;background:#04040a}#stage #sky{position:absolute}#stage img{display:block;width:100%;height:100%;object-fit:cover}#desk a{color:var(--ink);align-self:center;font-weight:600;text-underline-offset:4px}
+#kinds{margin-top:18px}#kinds p{display:grid;grid-template-columns:8.2rem minmax(0,1fr) 5.4rem;gap:10px;align-items:center;font-size:14px;line-height:1.7}
+#kinds code,#feed code{font:14px ui-monospace,Consolas,monospace}#kinds i{height:9px;border-radius:5px;background:#9cc4ff;min-width:0}#kinds span:last-child{text-align:right}
+#crew{display:grid;grid-template-columns:repeat(auto-fill,minmax(182px,1fr));gap:12px}
+#crew section{background:#14162a;border-radius:12px;padding:12px 14px;box-shadow:inset 0 0 0 1px #ffffff14}#crew section.on{background:#1b2341;box-shadow:inset 0 0 0 1px #9cc4ff}
+#crew h4{margin:0;display:flex;justify-content:space-between;gap:8px;font-size:16px}#crew h4 span{font-weight:400;font-size:14px;color:var(--dim)}#crew .on h4 span{color:#9cc4ff}
+#crew svg{display:block;width:100%;height:38px;margin:8px 0}#crew polyline{fill:none;stroke:#9cc4ff;stroke-width:1.5;vector-effect:non-scaling-stroke}
+#crew dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:1px 10px;font-size:14px}#crew dt{color:var(--dim)}#crew dd{margin:0;text-align:right;font-weight:600}
+#crew p{margin-top:8px;padding-top:8px;border-top:1px solid #ffffff14;font-size:13px;line-height:1.4;color:#d3d8ea;min-height:4.4em}
+#feed{margin-top:20px}#feed .bar{margin-bottom:8px}#feed label.tick{height:40px}#feed select{height:40px;margin:0}
+#lines{list-style:none;margin:0;padding:10px 12px;height:330px;overflow:auto;background:#04040a;border-radius:12px;font:14px/1.6 ui-monospace,Consolas,monospace}
+#lines li{display:grid;grid-template-columns:4.6rem 5.6rem minmax(0,1fr);gap:10px}#lines time{color:#7f87a3}#lines b{font-weight:400;color:#9cc4ff}
+#lines .crash{color:#ff9b85}#lines .meteor{color:#ffc27d}#lines .start{color:#c9f0c0}#lines .shock{color:#b9d4ff}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}#stage{height:260px}}
+@media(max-width:600px){#lines{font-size:13px}#lines li{grid-template-columns:3.6rem minmax(0,1fr);gap:0 8px}#lines span{grid-column:1/-1;margin-bottom:6px}#totals dd{font-size:21px}#totals{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<div id="desk" hidden>
+  <div class="bar"><h2>Control center</h2><div>
+    <button type="button" id="desk-burn" style="background:var(--fire);border-color:var(--fire);color:#1a0500">Burn any star</button>
+    <button type="button" id="desk-rock">Launch meteor</button>
+    <a href="#control-center" target="_blank" id="desk-tab">Open in its own tab</a>
+    <button type="button" id="desk-back">Back to the galaxy</button></div></div>
+  <dl id="totals"><div><dt>Stars alive</dt><dd id="t-alive">0</dd></div><div><dt>Messages a second</dt><dd id="t-rate">0</dd></div><div><dt>Messages so far</dt><dd id="t-all">0</dd></div><div><dt>Stars checked a second</dt><dd id="t-look">0</dd></div><div><dt>CPU of this computer</dt><dd id="t-cpu">0%</dd></div></dl>
+  <div class="two">
+    <div><div id="stage"></div><div id="kinds"><h3>Messages by kind, all workers</h3></div></div>
+    <div><h3 id="crew-title">Workers</h3><div id="crew"></div></div>
+  </div>
+  <div id="feed"><div class="bar"><h3 style="margin:0">Log, newest first</h3><div><label for="who" hidden>Show</label><select id="who" aria-label="Whose lines to show"></select><label class="tick" for="hold"><input type="checkbox" id="hold">Pause</label></div></div><ol id="lines"></ol></div>
+</div>
 <style>
 dialog{width:min(780px,calc(100vw - 24px));max-height:calc(100dvh - 32px);padding:0;border:1px solid #ffffff40;border-radius:16px;background:#0c0d1a;color:var(--ink);overflow:auto;overscroll-behavior:contain}
 dialog::backdrop{background:rgb(0 0 0/.65)}
@@ -101,10 +138,10 @@ dialog table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}di
 
   <h3>What happens when you burn a star</h3>
   <ol class="path">
-    <li><b>Page</b>You press Burn it for star 4217.</li>
+    <li><b>Page</b>You press Burn it for star 1.</li>
     <li><b>Worker</b>A background thread that looks after that star finds it by ID.</li>
     <li><b>Mailbox</b>The message <code>burn</code> joins the star's waiting line.</li>
-    <li><b>Star 4217</b>It reads its mail, collapses and explodes.</li>
+    <li><b>Star 1</b>It reads its mail, collapses and explodes.</li>
   </ol>
   <p>The messages and mailboxes are real. The glowing line is a drawing: real delivery takes about a millisecond, so the page holds the message back for 1.5 seconds to let you see it. Untick <b>Show messages</b> to send it at once.</p>
 <pre><code>function star(s, msg, self) {
@@ -126,7 +163,7 @@ dialog table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}di
   <h3>One star in memory: awake</h3>
   <p>A star that has mail is a JavaScript object with named properties:</p>
 <pre><code>{
-  name: 4217,                      // its ID
+  name: 1,                         // its ID
   state: { r: 0.42, angle: 1.3 },  // what it knows about itself
   box: [ { tag: "burn" } ],        // its mailbox
   behaviour: star                  // the function that reads its mail
@@ -169,6 +206,7 @@ const speed = board[start + 2];  // 3rd number: its speed</code></pre>
   <p>An exploding star really does crash: its code throws an error. Only that actor dies. The system tells its <b>supervisor</b>, an actor whose job is to watch the others. If <b>Supervisor restarts dead stars</b> is ticked, it starts a fresh star under the same ID.</p>
 
   <h3>Swirls and orbits</h3>
+  <p>Stars near the centre go round a little faster than those at the edge, so the arms trail behind the spin, as they do in nearly all real spiral galaxies.</p>
   <p>The options are under <b>Settings</b>. With <b>Stars keep their orbit</b> ticked, a star that you stir drifts back over some seven seconds. Untick it and stars stay where you push them. Tick it again and they all glide home.</p>
 
   <h3>The meteor</h3>
@@ -184,6 +222,9 @@ const speed = board[start + 2];  // 3rd number: its speed</code></pre>
     <li><b>Drawing</b> is done by the graphics chip, in every frame. If it can't keep up, the page draws only part of the stars. The others are still there, and you can burn them by ID.</li>
   </ul>
   <p>CPU is measured by the page for its own work. Memory is an estimate, because browsers don't let a page read it exactly.</p>
+
+  <h3>Watch the workers</h3>
+  <p>The <b>Control center</b> shows the same galaxy from the inside: what each worker is doing, how much mail it handles, and a log in plain words. You can open it in a tab of its own: it then watches the galaxy in the first tab, and its buttons work there. Keep both in sight, because browsers slow down hidden tabs. The bars for the kinds of messages grow tenfold for each step, so that one <code>burn</code> can be seen beside a million <code>stir</code>.</p>
 
   <h3>Is this Erlang?</h3>
   <p>No. It is JavaScript that borrows Erlang's design. Erlang can pause an actor in the middle of its work and gives each one memory that no other can touch. Here, a star stuck in a loop would hold up every star on its thread, and stars stay apart only because the code never reaches into another one.</p>
@@ -249,15 +290,33 @@ function ring() {
   setAlarm();
 }
 
+// ---- What the control center shows: counts of all mail, and a log in plain words ----
+const tally = {};
+let logs = [], longest = 0, looked = 0;
+const log = (kind, text) => { if (logs.length < 60) logs.push([now(), kind, text]); };
+const n0 = (n) => Math.round(n).toLocaleString("en-US"), many = (n, what) => `${n0(n)} ${what}${n === 1 ? "" : "s"}`;
+const times = (n) => n === 1 ? "once" : `${n0(n)} times`;
+const status = () => {
+  const all = { handled, busy, alive: living, tally: { ...tally }, waiting: Math.max(longest, ready.length), awake: procs.size - 2, looked, logs };
+  logs = []; longest = 0; return all;
+};
+/** Adds up what happens within half a second, so that a storm of messages is one line. */
+const sums = {};
+function gather(key, add, words) {
+  if (!sums[key]) { sums[key] = {}; setTimeout(() => { const sum = sums[key]; delete sums[key]; log(...words(sum)); postMessage({ out: [], ...status() }); }, 500); }
+  for (const k in add) sums[key][k] = (sums[key][k] || 0) + add[k];
+}
+
 function run() {
   const began = performance.now(), until = began + 8;
+  longest = Math.max(longest, ready.length);
   let next = 0;
   while (next < ready.length && ((next & 63) || performance.now() < until)) {
     const p = ready[next++];
     const mail = p.box.length > TURN ? p.box.splice(0, TURN) : p.box;
     if (mail === p.box) p.box = null;
     try {
-      for (const msg of mail) { handled++; p.behaviour(p.state, msg, p.name); }
+      for (const msg of mail) { handled++; tally[msg.tag] = (tally[msg.tag] || 0) + 1; p.behaviour(p.state, msg, p.name); }
       if (p.box) ready.push(p);
       else { p.queued = false; if (p.behaviour === star) sleep(p); }
     } catch (error) {         // let it crash: only this process dies
@@ -272,7 +331,7 @@ function run() {
   const shaken = [...felt].map(([by, list]) => ({ by, list: new Float64Array(list) }));
   const moved = new Float64Array(swept), dead = killed; killed = [];
   busy += performance.now() - began;
-  if (dead.length || moved.length || out.length || shaken.length || !awake) postMessage({ out, shaken, moved, dead, handled, busy, alive: living }, [moved.buffer, ...shaken.map((one) => one.list.buffer)]);
+  if (dead.length || moved.length || out.length || shaken.length || !awake) postMessage({ out, shaken, moved, dead, ...status() }, [moved.buffer, ...shaken.map((one) => one.list.buffer)]);
   out = []; swept = []; felt = new Map();
 }
 
@@ -331,31 +390,37 @@ function meteor(s, m, self) {
   if (k > 0) {
     const at = [0, 1].map((i) => s.a[i] + (s.b[i] - s.a[i]) * k), sx = at[0] - s.at[0], sz = at[1] - s.at[1], long = sx * sx + sz * sz || 1e-9;
     const hit = { tag: "hit", by: self }, wake = { tag: "stir", a: s.at, b: at, push: s.push, reach: s.reach * 2.2, when: t, keep: s.keep };
+    const start = performance.now(); let hits = 0, pushed = 0;
     const deadly = s.reach ** 2, near = (s.reach * 4) ** 2;
     for (let i = 0, id = me + 1; i < board.length; i += 9, id += of) {
       const g = board[i + 1] + board[i + 2] * spin * t;
       let x = board[i] * Math.cos(g), z = board[i] * Math.sin(g);
       if (t - board[i + 7] < 12) { const d = drift(board, i + 3, t); x += d[0]; z += d[1]; }
       const q = Math.max(0, Math.min(1, ((x - s.at[0]) * sx + (z - s.at[1]) * sz) / long)), far = (x - s.at[0] - sx * q) ** 2 + (z - s.at[1] - sz * q) ** 2;
-      if (far < deadly) send(id, hit); else if (far < near) send(id, wake);
+      if (far < deadly) { if (send(id, hit)) hits++; } else if (far < near) { if (send(id, wake)) pushed++; }
     }
+    looked += life.length;
+    gather(self, { loops: 1, hits, pushed, ms: performance.now() - start }, (sum) => ["meteor", `M${self.slice(1)}: looped over ${many(life.length, "star")} ${times(sum.loops)} in ${sum.ms.toFixed(1)} ms. Sent ${n0(sum.hits)} hit and ${n0(sum.pushed)} stir`]);
     s.at = at;
   }
   if (k < 1) sendAfter(50 * pace.rate, self, m);
   else send(self, { tag: "landed", name: self });   // read after the stars had their hits
 }
 function grid(s, m, self) {
-  if (m.tag === "launch") { spawn(m.name, meteor, { ...m, at: m.a }); send(m.name, { tag: "fly" }); return; }
+  if (m.tag === "launch") { spawn(m.name, meteor, { ...m, at: m.a }); log("meteor", `Started an actor for ${m.name}`); send(m.name, { tag: "fly" }); return; }
   if (m.tag === "home") { for (let i = 0; homes && i < life.length; i++) if (homes[i * 3]) send(me + 1 + i * of, m); return; }
   if (m.tag === "done") { tell({ is: "stirred" }); return; }
+  const start = performance.now(); let sent = 0;
   const far = (m.reach * 2.6) ** 2, [ax, az] = m.a, sx = m.b[0] - ax, sz = m.b[1] - az, long = sx * sx + sz * sz || 1e-9;
   for (let i = 0, id = me + 1; i < board.length; i += 9, id += of) {
     const g = board[i + 1] + board[i + 2] * spin * m.when;
     let x = board[i] * Math.cos(g), z = board[i] * Math.sin(g);
     if (m.when - board[i + 7] < 12) { const d = drift(board, i + 3, m.when); x += d[0]; z += d[1]; }
     const k = Math.max(0, Math.min(1, ((x - ax) * sx + (z - az) * sz) / long)), dx = x - ax - sx * k, dz = z - az - sz * k;
-    if (dx * dx + dz * dz < far) send(id, m);
+    if (dx * dx + dz * dz < far && send(id, m)) sent++;
   }
+  looked += life.length;
+  gather("stir", { loops: 1, sent, ms: performance.now() - start }, (sum) => ["stir", `Your pointer: looped over ${many(life.length, "star")} ${times(sum.loops)} in ${sum.ms.toFixed(1)} ms. Sent ${n0(sum.sent)} stir`]);
   send(self, { tag: "done" });   // comes after the stars have had their turn
 }
 
@@ -365,6 +430,7 @@ function star(s, msg, self) {
       if (s.doomed) return;
       s.doomed = true;
       tell({ is: "collapsing", id: self, at: now(), boom: now() + COLLAPSE / 1000 });
+      log("mail", `Star ${self} woke up and read burn. It set itself a timer`);
       sendAfter(COLLAPSE, self, { tag: "core_gives_way" });
       return;
     case "stir": {            // the star works out its own new course
@@ -415,26 +481,30 @@ function supervisor(s, msg) {
     case "blast": tell({ is: "blast", msg }); // the page passes it to the other workers
     // falls through
     case "wave": {
+      const start = performance.now(); let sent = 0;
       const shock = Object.freeze({ tag: "shock", at: msg.at, when: msg.when, from: msg.from });
       for (let i = 0, b = 0; i < life.length; i++, b += 9) {   // only the stars around it need to hear
         if (!life[i]) continue;
         const g = board[b + 1] + board[b + 2] * spin * msg.when;
         let x = board[b] * Math.cos(g), z = board[b] * Math.sin(g);
         if (msg.when - board[b + 7] < 12) { const d = drift(board, b + 3, msg.when); x += d[0]; z += d[1]; }
-        if ((x - msg.at[0]) ** 2 + (z - msg.at[2]) ** 2 < REACH * REACH) send(me + 1 + i * of, shock);
+        if ((x - msg.at[0]) ** 2 + (z - msg.at[2]) ** 2 < REACH * REACH && send(me + 1 + i * of, shock)) sent++;
       }
+      looked += life.length;
+      log("shock", `Star ${msg.from} exploded. Looped over ${many(life.length, "star")} in ${(performance.now() - start).toFixed(1)} ms and sent ${n0(sent)} shock`);
       return;
     }
     case "DOWN":
-      if (msg.by) killed.push(msg.name, now(), msg.by);
-      else tell({ is: "down", id: msg.name, reason: msg.reason });
+      if (msg.by) { killed.push(msg.name, now(), msg.by); gather("down", { n: 1 }, (sum) => ["crash", `Supervisor got ${n0(sum.n)} DOWN: ${many(sum.n, "star")} hit by a meteor`]); }
+      else { log("crash", `Supervisor got DOWN: star ${msg.name}, ${msg.reason}`); tell({ is: "down", id: msg.name, reason: msg.reason }); }
       if (s.restart) sendAfter(BURN, "supervisor", { tag: "restart", name: msg.name, by: msg.by });
       return;
     case "restart":
       if (!s.restart || life[seat(msg.name)]) return;
+      gather("born", { n: 1 }, (sum) => ["start", `Supervisor restarted ${many(sum.n, "star")}`]);
       tell({ is: "born", by: msg.by, id: msg.name, row: birth(msg.name, now()) });
       return;
-    case "landed": tell({ is: "landed", name: msg.name }); return;
+    case "landed": log("meteor", `M${msg.name.slice(1)} has left, and its actor stopped`); tell({ is: "landed", name: msg.name }); return;
     case "policy": s.restart = msg.restart;
   }
 }
@@ -450,7 +520,8 @@ function birth(id, born) {
   } else {
     s.r = Math.min(1.25, 0.1 - Math.log(1 - Math.random() * 0.96) * 0.33);
     const loose = Math.random() < 0.3 ? 1.1 : 0.26;
-    s.angle = Math.floor(Math.random() * 2) * 3.1416 + Math.log(s.r / 0.1) * 2.3 + bell_() * loose;
+    s.angle = Math.floor(Math.random() * 2) * 3.1416 - Math.log(s.r / 0.1) * 2.3 +   // the arms trail behind the spin
+      bell_() * loose;
     s.y = bell_() * 0.014;
     heat = Math.min(1, Math.max(0, (loose < 1 ? 0.68 : 0.35) + bell_() * 0.24));
   }
@@ -477,9 +548,11 @@ onmessage = ({ data }) => {
     const began = performance.now(), cells = new Float32Array(Math.ceil((stars - me) / of) * 7);
     for (let id = me + 1, i = 0; id <= stars; id += of, i += 7) cells.set(birth(id, -9), i);
     busy += performance.now() - began;
-    postMessage({ rows: cells, handled, busy, alive: living }, [cells.buffer]);
+    log("start", `Started ${many(living, "star")} in ${n0(performance.now() - began)} ms`);
+    postMessage({ rows: cells, ...status() }, [cells.buffer]);
   } else if (data.call) {
-    if (!send(data.call, { tag: "burn" })) postMessage({ out: [{ is: "noproc", id: data.call }], handled, busy, alive: living });
+    if (send(data.call, { tag: "burn" })) log("mail", `Put burn in the mailbox of star ${data.call}, row ${n0(seat(data.call))} here`);
+    else { log("crash", `Star ${data.call} is dead, so burn has nowhere to go`); postMessage({ out: [{ is: "noproc", id: data.call }], ...status() }); }
   } else if (data.stir) send("grid", data.stir);
   else send("supervisor", data.boss);
 };
@@ -541,7 +614,7 @@ c+=vec3(1.,.9,.75)*exp(-q.x*16.)*.05/(d*d+.05);
 for(int i=0;i<4;i++){float g=q.y*3.+float(i)*1.7;vec2 e=p-vec2(cos(g),sin(g))*(.35+.55*fract(g*2.3))*(1.-exp(-q.x*4.));c+=fire(1.-q.x*1.1)*exp(-dot(e,e)*500.)*(1.-q.x);}
 o=vec4(c*v.a*smoothstep(1.,.8,d)*(1.-smoothstep(.8,1.,q.x)),1.);}`),
     haze: make(HEAD + VIEW + `uniform float spin;out vec4 v;void main(){float n=float(gl_VertexID);
-float r=.06+pow(h(n),1.2)*.95;float g=floor(h(n+.3)*2.)*3.1416+log(r/.1+.4)*2.3+(h(n+.7)-.5)*.8+(.014+.004/(r+.3))*spin*t;
+float r=.06+pow(h(n),1.2)*.95;float g=floor(h(n+.3)*2.)*3.1416-log(r/.1+.4)*2.3+(h(n+.7)-.5)*.8+(.014+.004/(r+.3))*spin*t;
 gl_Position=see(vec3(r*cos(g),(h(n+.1)-.5)*.03,r*sin(g)));gl_PointSize=min(px*(60.+110.*h(n+.5))*zoom,500.);
 vec3 k=mix(vec3(1.,.62,.35),h(n+.9)<.35?vec3(.95,.25,.5):vec3(.25,.4,1.),smoothstep(.1,.45,r));v=vec4(k,.028+.05*exp(-r*7.));}`, DOT),
     far: make(HEAD + VIEW + `out vec4 v;void main(){float n=float(gl_VertexID)+7.;gl_Position=vec4(h(n)*2.-1.,h(n+.5)*2.-1.,0.,1.);
@@ -629,10 +702,11 @@ function launch(stars) { try { open(stars); } catch (error) { if (error instance
 function open(stars) {
   if (u) { u.workers.forEach((w) => w.terminate()); gl.deleteVertexArray(u.vao); u.buffers.forEach((b) => gl.deleteBuffer(b)); }
   $("facts").textContent = `Starting ${num.format(stars)} actors.`;
+  desk.lines.length = 0; desk.fresh = true; desk.was = null;
   novas.length = packets.length = meteors.length = 0; notes.clear(); picked = 0; cam.on = null; $("log").textContent = "";
   const count = ways[0] === "page" ? 1 : Math.max(1, Math.min(8, cores - 2, Math.ceil(stars / 2500)));
   const vao = gl.createVertexArray(), buffers = [gl.createBuffer(), gl.createBuffer(), gl.createBuffer()];
-  const now = u = { stars, awake: $("awake").checked, pace: { at: 0, wall: wall(), rate: 1 }, plans: [], base: new Float32Array(stars * 7), life: null, sweep: null, cap: Math.min(stars, 4000000), shown: Math.min(stars, 1000000), stirred: false, owed: 0, vao, buffers, workers: [], handled: [], alive: [], busy: [], waiting: count, dirty: false, shaken: new Map() };
+  const now = u = { run: Math.random(), stars, awake: $("awake").checked, pace: { at: 0, wall: wall(), rate: 1 }, plans: [], base: new Float32Array(stars * 7), life: null, sweep: null, cap: Math.min(stars, 4000000), shown: Math.min(stars, 1000000), stirred: false, owed: 0, vao, buffers, workers: [], handled: [], alive: [], busy: [], desk: [], waiting: count, dirty: false, shaken: new Map() };
   const retry = () => { if (u !== now || !now.waiting || ways.length < 2) return false; ways.shift(); open(stars); return true; };
   for (let me = 0; me < count; me++) {
     let w;
@@ -673,9 +747,16 @@ function sweeps() {
   return u.sweep;
 }
 const isLiving = (id) => !u.life || u.life[(id - 1) * 4 + 1] > 1e8;
+// ---- The journal: what the page and its workers did, for the control center ----
+const desk = { open: false, lines: [], fresh: true, count: 0 };
+function journal(who, kind, text, at = clock()) { desk.lines.push({ no: ++desk.count, who, kind, text, at }); if (desk.lines.length > 600) desk.lines.splice(0, 100); desk.fresh = true; }
 const live = (id, ...v) => { fates(); v.forEach(([k, x]) => { u.life[(id - 1) * 4 + k] = x; }); u.dirty = true; };
 function hear(me, data) {
   u.handled[me] = data.handled; u.alive[me] = data.alive; u.busy[me] = data.busy;
+  if (data.tally) {
+    const d = u.desk[me] ??= { peak: 0 }; d.tally = data.tally; d.awake = data.awake; d.looked = data.looked; d.peak = Math.max(d.peak, data.waiting);
+    for (const [at, kind, text] of data.logs) journal(me + 1, kind, text, at);
+  }
   if (data.rows) {
     for (let i = 0, id = me + 1; i < data.rows.length; i += 7, id += u.workers.length) u.base.set(data.rows.subarray(i, i + 7), (id - 1) * 7);
     if (!--u.waiting) begin();
@@ -772,7 +853,7 @@ function call(id) {
   if (!(Number.isInteger(id) && id >= 1 && id <= u.stars)) { say(`Pick an ID from 1 to ${num.format(u.stars)}`, true); return; }
   $("id").value = id; picked = 0;
   if (isLiving(id)) { cam.on = id; cam.until = clock() + 1.7 + BURN + ($("show").checked ? TRIP : 0); }
-  const was = u, deliver = () => { if (u === was) u.workers[(id - 1) % u.workers.length].postMessage({ call: id }); };
+  const was = u, deliver = () => { if (u !== was) return; journal(0, "mail", `Sent burn for star ${id} to worker ${(id - 1) % u.workers.length + 1}`); u.workers[(id - 1) % u.workers.length].postMessage({ call: id }); };
   if (!$("show").checked) return deliver();
   // Real delivery takes well under a millisecond. The page holds the message back so that it can be seen.
   packets.push({ text: "burn", from: $("go"), to: id, start: clock(), lasts: TRIP });
@@ -788,6 +869,7 @@ $("rock").onclick = () => {
   const p = picked ? place(picked, t + 2.4) : null, off = (Math.random() - .5) * .5, mid = p ? [p[0], p[2]] : [-d[1] * off, d[0] * off];
   const one = { name: `meteor ${++count}`, a: mid.map((v, i) => v - d[i] * 1.7), b: mid.map((v, i) => v + d[i] * 1.7), start, lasts, hits: 0, flying: u.workers.length, mid: [mid[0], 0, mid[1]] };
   meteors.push(one); cam.on = null;
+  journal(0, "meteor", `Launched ${one.name}. Told ${u.workers.length > 1 ? `all ${u.workers.length} workers` : "the worker"} its path`);
   u.workers.forEach((w) => w.postMessage({ stir: { tag: "launch", name: one.name, a: one.a, b: one.b, start, lasts, reach: .035, push: d.map((v) => v * .3), keep: $("keep").checked } }));
   say(picked ? `A meteor is heading for star ${picked}` : "A meteor is coming in", true);
 };
@@ -834,13 +916,13 @@ function gauge() {
 }
 
 // ---- Camera and pointer ----
-let shape = [1, 1], px = 1, lift = .16;
+let box = { x: 0, y: 0, w: innerWidth, h: innerHeight }, shape = [1, 1], px = 1, lift = .16;
 function project(p) {
   let [x, y, z] = p.map((v, i) => v - cam.focus[i]);
   let c = Math.cos(cam.yaw), s = Math.sin(cam.yaw); [x, z] = [c * x + s * z, c * z - s * x];
   c = Math.cos(cam.pitch); s = Math.sin(cam.pitch); [y, z] = [c * y + s * z, c * z - s * y];
   const w = Math.max(.05, 1 - z * .35), k = cam.zoom / w;
-  return [(x * k * shape[0] + 1) / 2 * innerWidth, (1 - lift - y * k * shape[1]) / 2 * innerHeight];
+  return [box.x + (x * k * shape[0] + 1) / 2 * box.w, box.y + (1 - lift - y * k * shape[1]) / 2 * box.h];
 }
 function pick(mx, my) {
   const t = clock(); let best = 22, id = 0;
@@ -862,7 +944,7 @@ canvas.onpointermove = (e) => {
 // ---- Stirring: a mouse stirs as it moves, a finger as it drags ----
 /** The point of the galaxy's disc that is under the pointer. */
 function under(mx, my) {
-  const X = (2 * mx / innerWidth - 1) / (cam.zoom * shape[0]), Y = (1 - 2 * my / innerHeight - lift) / (cam.zoom * shape[1]);
+  const X = (2 * (mx - box.x) / box.w - 1) / (cam.zoom * shape[0]), Y = (1 - 2 * (my - box.y) / box.h - lift) / (cam.zoom * shape[1]);
   let c = Math.cos(cam.pitch), s = Math.sin(cam.pitch);
   const down = s + .35 * c * Y; if (down < .08) return null;
   const q = (cam.focus[1] + c * Y) / down, w = 1 - .35 * q; if (w < .1) return null;
@@ -917,7 +999,11 @@ let last = 0, pace = 17, frames = 0;
 function draw(ms) {
   requestAnimationFrame(draw);
   const began = performance.now(); paint(ms); drawing += performance.now() - began;
+  if (u && !u.waiting) picture();
 }
+function carry_out(t) { for (let i = u.plans.length - 1; i >= 0; i--) if (t >= u.plans[i].due) u.plans.splice(i, 1)[0].act(); }
+// A hidden tab draws nothing, but its actors go on.
+setInterval(() => { if (!document.hidden || !u || u.waiting) return; if (u.pace.rate !== 1) run_at(1); carry_out(clock()); }, 500);
 function paint(ms) {
   if (!u || u.waiting) return;
   const took = ms - last, dt = Math.min(.1, took / 1000); last = ms;
@@ -927,12 +1013,14 @@ function paint(ms) {
     if (pace > 45 && u.shown > 50000) { u.shown = Math.round(Math.max(50000, u.shown * .75)); frames = 0; }
     else if (pace < 24 && u.shown < u.cap) { u.shown = Math.min(u.cap, Math.round(u.shown * 1.12)); frames = 0; }
   }
-  const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr);
+  const dpr = Math.min(2, devicePixelRatio || 1), rect = canvas.getBoundingClientRect();
+  box = { x: rect.left, y: rect.top, w: Math.max(1, rect.width), h: Math.max(1, rect.height) };
+  const W = Math.round(box.w * dpr), H = Math.round(box.h * dpr);
   if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
   const small = Math.min(W, H * 1.25); shape = [small / W * .95, small / H * .95]; px = dpr * Math.max(.75, small / dpr / 1000);
-  lift += (Math.min(.6, document.querySelector("footer").offsetHeight / innerHeight) - lift) * (1 - Math.exp(-dt * 6));
+  lift += ((desk.open ? 0 : Math.min(.6, document.querySelector("footer").offsetHeight / innerHeight)) - lift) * (1 - Math.exp(-dt * 6));
   const t = clock();
-  for (let i = u.plans.length - 1; i >= 0; i--) if (t >= u.plans[i].due) u.plans.splice(i, 1)[0].act();
+  carry_out(t);
   if (cam.on && t > cam.until) cam.on = null;
   // Close-ups: ride along with the meteor, and slow down while it hits stars or while a star bursts.
   const ride = $("slow").checked && !cam.on ? meteors.findLast((m) => t > m.start + m.lasts * .2 && t < m.start + m.lasts * .8) : null;
@@ -974,20 +1062,136 @@ function paint(ms) {
   const ring = $("ring");
   if (picked && !isLiving(picked)) picked = 0;
   ring.hidden = !picked;
-  if (picked) { const [x, y] = project(place(picked, t)); ring.style.transform = `translate(${x}px,${y}px)`; ring.className = x > innerWidth - 220 ? "flip" : ""; }
+  if (picked) { const [x, y] = project(place(picked, t)); ring.style.transform = `translate(${x}px,${y}px)`; ring.className = x > box.x + box.w - 220 ? "flip" : ""; }
 }
+
+// ---- The control center: the same galaxy, seen from its workers ----
+const KINDS = { burn: "burn", core_gives_way: "core_gives_way", shock: "shock", stir: "stir", hit: "hit", DOWN: "DOWN", restart: "restart", fly: "fly", home: "home" };
+$("kinds").insertAdjacentHTML("beforeend", Object.keys(KINDS).map((k) => `<p><code>${k}</code><i id="k-${k}"></i><span id="n-${k}">0</span></p>`).join(""));
+function show(open) {
+  desk.open = open; desk.fresh = true; desk.was = null;
+  $("desk").hidden = !open; document.querySelector("main").hidden = open;
+  if (open) $("stage").append(canvas); else document.body.prepend(canvas);
+  hands.clear(); hand = stroke = null;
+  document.title = open ? "Control center, Star Actor Galaxy" : "Star Actor Galaxy";
+}
+/** What there is to show, whether the galaxy runs in this tab or in another one. */
+const report_now = () => ({ run: u.run, busy: [...u.busy], handled: [...u.handled], alive: [...u.alive], drawing, cores, blocked: ways[0] === "page", at: performance.now(),
+  desk: u.workers.map((_, i) => { const d = u.desk[i]; if (!d) return {}; const copy = { ...d }; d.peak = 0; return copy; }) });
+function crew(now) {
+  const n = now.busy.length;
+  $("crew").innerHTML = now.busy.map((_, i) => `<section id="w${i}"><h4>Worker ${i + 1}<span></span></h4><svg viewBox="0 0 59 100" preserveAspectRatio="none" aria-hidden="true"><polyline points=""/></svg>
+<dl><dt>Busy</dt><dd></dd><dt>Stars alive</dt><dd></dd><dt>Awake now</dt><dd></dd><dt>Longest queue</dt><dd></dd><dt>Mail a second</dt><dd></dd></dl><p></p></section>`).join("");
+  const kept = $("who").value;
+  $("who").innerHTML = `<option value="">Everyone</option><option value="0">Page</option>` + now.busy.map((_, i) => `<option value="${i + 1}">Worker ${i + 1}</option>`).join("");
+  $("who").value = [...$("who").options].some((o) => o.value === kept) ? kept : "";
+}
+const stamp = (t) => `${Math.floor(Math.max(0, t) / 60)}:${(Math.max(0, t) % 60).toFixed(1).padStart(4, "0")}`;
+function watch() { if (desk.open && !far.from && u && !u.waiting) display(report_now()); }
+function display(now) {
+  const was = desk.was?.run === now.run ? desk.was : null, n = now.busy.length;
+  if (!was) crew(now);
+  now.looked = sum(now.desk.map((d) => d.looked)); now.past = was ? was.past : now.busy.map(() => Array(60).fill(0));
+  if (was) {
+    const span = Math.max(1, now.at - was.at); let rate = 0, work = 0;
+    now.busy.forEach((b, i) => { const v = Math.max(0, Math.min(100, (b - was.busy[i]) / span * 100)); work += v; now.past[i].push(v); now.past[i].shift(); });
+    const top = Math.max(5, ...now.past.flat());
+    $("crew-title").textContent = now.blocked ? "No worker threads: this viewer blocks them, so the page does the work" : `${n > 1 ? `${n} workers, each with its own share of the stars` : "1 worker"}. Graphs: the last 30 seconds, up to ${Math.ceil(top)}% busy`;
+    now.busy.forEach((_, i) => {
+      const d = now.desk[i], card = $("w" + i), busy = now.past[i][59], speed = Math.max(0, (now.handled[i] - was.handled[i]) / span * 1000), on = speed > 0 || busy > .5;
+      rate += speed; card.className = on ? "on" : "";
+      card.querySelector("h4 span").textContent = on ? "Working" : "Idle";
+      card.querySelector("polyline").setAttribute("points", now.past[i].map((v, x) => `${x},${(97 - v / top * 94).toFixed(1)}`).join(" "));
+      [busy.toFixed(busy < 10 ? 1 : 0) + "%", num.format(now.alive[i]), num.format(d.awake || 0), num.format(d.peak || 0), num.format(Math.round(speed))].forEach((text, k) => { card.querySelectorAll("dd")[k].textContent = text; });
+      card.querySelector("p").textContent = desk.lines.findLast((l) => l.who === i + 1)?.text ?? "";
+    });
+    $("t-rate").textContent = num.format(Math.round(rate));
+    $("t-look").textContent = num.format(Math.max(0, Math.round((now.looked - was.looked) / span * 1000)));
+    $("t-cpu").textContent = Math.min(100, (work + Math.max(0, now.drawing - was.drawing) / span * 100) / now.cores).toFixed(1) + "%";
+  }
+  $("t-alive").textContent = num.format(sum(now.alive)); $("t-all").textContent = num.format(sum(now.handled));
+  const all = {}; for (const d of now.desk) for (const k in d.tally) all[k] = (all[k] || 0) + d.tally[k];
+  const most = Math.log10(1 + Math.max(1, ...Object.keys(KINDS).map((k) => all[k] || 0)));
+  for (const k in KINDS) { $("k-" + k).style.width = Math.log10(1 + (all[k] || 0)) / most * 100 + "%"; $("n-" + k).textContent = num.format(all[k] || 0); }
+  desk.was = now;
+  print();
+}
+function print() {
+  if (desk.fresh && !$("hold").checked) {
+    desk.fresh = false;
+    const who = $("who").value;
+    $("lines").replaceChildren(...desk.lines.filter((l) => who === "" || l.who === Number(who)).slice(-200).reverse().map((l) => {
+      const li = document.createElement("li"), at = document.createElement("time"), name = document.createElement("b"), text = document.createElement("span");
+      li.className = l.kind; at.textContent = stamp(l.at); name.textContent = l.who ? `Worker ${l.who}` : "Page"; text.textContent = l.text; li.append(at, name, text); return li;
+    }));
+  }
+}
+setInterval(watch, 500);
+
+// ---- Two tabs: one runs the galaxy, the other one watches it ----
+const link = window.BroadcastChannel ? new BroadcastChannel("star-actor-galaxy-desk") : null, my = Math.random().toString(36).slice(2);
+// from: the tab that is watched. wanted: until when another tab watches this one.
+const far = { from: null, wanted: 0, sent: 0, heard: 0, picture: 0 };
+const small = document.createElement("canvas");
+if (link) link.onmessage = ({ data }) => {
+  if (u && !far.from) {                      // this tab runs a galaxy
+    if (data.ask) link.postMessage({ here: my });
+    if (data.to !== my) return;
+    if (data.watch) { if (performance.now() > far.wanted) far.sent = 0; far.wanted = performance.now() + 5000; }
+    if (data.press === "burn") $("any").click(); else if (data.press === "rock") $("rock").click();
+  } else if (data.here && far.asking) far.asking(data.here);
+  else if (data.state && data.by === far.from) {
+    far.heard = performance.now();
+    if (data.state.run !== desk.was?.run) desk.lines.length = 0;
+    if (data.lines.length) { desk.lines.push(...data.lines); desk.lines.splice(0, Math.max(0, desk.lines.length - 600)); desk.fresh = true; }
+    display(data.state);
+  } else if (data.picture && data.by === far.from) { const img = $("stage").querySelector("img"); URL.revokeObjectURL(img.src); img.src = URL.createObjectURL(data.picture); }
+};
+/** Sends the watching tab what is new. */
+setInterval(() => {
+  if (!u || u.waiting || far.from || performance.now() > far.wanted) return;
+  if (far.run !== u.run) { far.run = u.run; far.sent = 0; }
+  link.postMessage({ by: my, state: report_now(), lines: desk.lines.filter((l) => l.no > far.sent) });
+  far.sent = desk.count;
+}, 500);
+function picture() {
+  if (performance.now() > far.wanted || performance.now() - far.picture < 250) return;
+  far.picture = performance.now();
+  small.width = 640; small.height = Math.round(640 * canvas.height / canvas.width); small.getContext("2d").drawImage(canvas, 0, 0, small.width, small.height);
+  small.toBlob((blob) => blob && link.postMessage({ by: my, picture: blob }), "image/jpeg", .8);
+}
+/** Looks for a galaxy in another tab. If there is one, this tab only watches it. */
+const find = () => new Promise((found) => { if (!link) return found(null); far.asking = found; link.postMessage({ ask: true }); setTimeout(() => found(null), 500); });
+function watch_far(tab) {
+  far.from = tab; far.heard = performance.now();
+  show(true); canvas.remove(); $("stage").innerHTML = '<img alt="The galaxy as the other tab shows it">'; $("desk-back").hidden = $("desk-tab").hidden = true;
+  const keep = () => { link.postMessage({ to: tab, watch: true }); if (performance.now() - far.heard > 6000) $("crew-title").textContent = "No word from the galaxy's tab. Is it closed? Reload this page to start a galaxy here."; };
+  keep(); setInterval(keep, 1500);
+}
+const press = (what) => { if (far.from) link.postMessage({ to: far.from, press: what }); else $(what === "burn" ? "any" : "rock").click(); };
+// Inside another site's frame a page can't open tabs of its own.
+if (window.top !== window || !link) $("desk-tab").hidden = true;
+$("desk-tab").onclick = () => setTimeout(() => go(false));
+const go = (open) => { show(open); try { history.replaceState(null, "", open ? "#control-center" : "#galaxy"); } catch { /* not allowed here */ } };
+$("center").onclick = (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); go(true); };
+$("desk-back").onclick = () => go(false);
+$("desk-burn").onclick = () => press("burn");
+$("desk-rock").onclick = () => press("rock");
+$("who").onchange = $("hold").onchange = () => { desk.fresh = true; print(); };
+addEventListener("hashchange", () => { const open = location.hash === "#control-center"; if (open !== desk.open && !far.from) show(open); });
 
 // ---- Messages on their way ----
 const wires = $("wires"), pen = wires.getContext("2d");
 const spot = (end, t) => {
   if (Array.isArray(end)) return project(end);
   if (typeof end === "number") return project(novas.find((n) => n.id === end)?.at ?? place(end, t));
+  if (desk.open) return [box.x + box.w * (end === $("boss") ? .85 : .5), box.y + box.h];
   const b = (end.offsetWidth ? end : $("gear")).getBoundingClientRect(); return [b.left + b.width / 2, b.top];
 };
 function tag(text, x, y, color) {
   pen.font = "600 14px Sora,system-ui,sans-serif";
   const w = pen.measureText(text).width + 16;
-  x = Math.max(4, Math.min(innerWidth - w - 4, x)); y = Math.max(4, Math.min(innerHeight - 30, y));
+  x = Math.max(box.x + 4, Math.min(box.x + box.w - w - 4, x)); y = Math.max(box.y + 4, Math.min(box.y + box.h - 30, y));
   pen.fillStyle = "rgba(4,4,10,.85)"; pen.beginPath(); pen.roundRect(x, y, w, 26, 6); pen.fill();
   pen.strokeStyle = color; pen.lineWidth = 1; pen.stroke();
   pen.fillStyle = "#eef1fb"; pen.fillText(text, x + 8, y + 18);
@@ -1008,8 +1212,11 @@ function run(a, b, k, color, text) {
   const p = at(k); dot(...p, 5, color); tag(text, p[0] + 14, p[1] - 13, color);
 }
 function wire(t, dpr) {
-  if (wires.width !== canvas.width || wires.height !== canvas.height) { wires.width = canvas.width; wires.height = canvas.height; }
-  pen.setTransform(dpr, 0, 0, dpr, 0, 0); pen.clearRect(0, 0, innerWidth, innerHeight);
+  const W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr);
+  if (wires.width !== W || wires.height !== H) { wires.width = W; wires.height = H; }
+  pen.setTransform(dpr, 0, 0, dpr, 0, 0); pen.clearRect(0, 0, innerWidth, innerHeight); pen.save(); pen.beginPath(); pen.rect(box.x, box.y, box.w, box.h); pen.clip(); wired(t); pen.restore();
+}
+function wired(t) {
   for (let i = packets.length - 1; i >= 0; i--) if (t > packets[i].start + packets[i].lasts) packets.splice(i, 1);
   for (const [id, n] of notes) if (t > n.boom + 1) notes.delete(id);
   if (!$("show").checked) return;
@@ -1029,7 +1236,7 @@ function wire(t, dpr) {
   for (const m of meteors) {
     const k = (t - m.start) / m.lasts; if (k < 0 || k > 1) continue;
     const p = project([m.a[0] + (m.b[0] - m.a[0]) * k, 0, m.a[1] + (m.b[1] - m.a[1]) * k]);
-    if (p[0] > 0 && p[0] < innerWidth && p[1] > 0 && p[1] < innerHeight) tag(`hit, to ${num.format(m.hits)} stars`, p[0] + 24, p[1] - 13, "#ffb35c");
+    if (p[0] > box.x && p[0] < box.x + box.w && p[1] > box.y && p[1] < box.y + box.h) tag(`hit, to ${num.format(m.hits)} stars`, p[0] + 24, p[1] - 13, "#ffb35c");
   }
   for (const [id, n] of notes) {  // what the star is doing with its mail
     const p = project(place(id, t)), left = Math.max(0, n.boom - t), k = 1 - left / (n.boom - n.at);
@@ -1044,8 +1251,9 @@ function wire(t, dpr) {
 }
 
 // ---- Start ----
-function start(kept) {
+async function start(kept) {
   try {
+    if (location.hash === "#control-center") { const tab = await find(); if (tab) { watch_far(tab); return; } }
     if (!gl) throw Error("This page needs WebGL 2, which this browser has turned off.");
     P = programs();
     $("many").value = kept?.many ?? (matchMedia("(pointer:coarse)").matches || cores < 4 ? "15000" : "40000");
@@ -1054,6 +1262,7 @@ function start(kept) {
     if (Number($("many").value) > 1000000) $("many").value = "1000000";
     chosen = [$("many").value, false];
     open(Number($("many").value));
+    if (location.hash === "#control-center") show(true);
     requestAnimationFrame(draw);
   } catch (error) { $("facts").textContent = error.message; }
 }
