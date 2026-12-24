@@ -32,7 +32,6 @@ button,select{font:600 16px Sora,"Segoe UI",system-ui,sans-serif;color:var(--ink
 button{height:46px;padding:0 18px;border-radius:9px;border:1px solid #ffffff55;background:none;cursor:pointer;white-space:nowrap}
 button:hover{background:#ffffff14}
 .link{align-self:start;pointer-events:auto;height:32px;padding:0;border:0;text-decoration:underline;text-underline-offset:4px;text-shadow:inherit}
-.links{display:flex;gap:18px}a.link{color:inherit;font-weight:600;display:flex;align-items:center}
 .link:hover{background:none;color:#fff;text-decoration-thickness:2px}
 #log{list-style:none;margin:auto 0 0;padding:0;font-size:14px;line-height:1.4;color:var(--dim)}
 #log li{margin-top:5px}#log li:first-child{color:var(--ink)}
@@ -93,7 +92,7 @@ select{display:block;height:44px;margin-top:4px;background:#04040a;border:1px so
 #profile{grid-column:1;grid-row:3;justify-self:end;align-self:start;z-index:1;height:34px;padding:0 12px;font-size:13px}#profile b{display:none}#people button{min-height:0}#about{grid-column:1;grid-row:5;margin:0;max-height:100%;padding:8px 12px;flex-direction:row;gap:10px;align-items:center;justify-content:space-between}#about details{flex:1}#about:has([open]){grid-row:3/6;align-self:end;flex-direction:column;align-items:stretch;z-index:2;background:#0c0d1a}main:has(#about [open]) #story{visibility:hidden}#about summary{font-size:14px}#treat{margin:0;height:34px;font-size:13px}
 main{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);padding:12px;gap:8px}
 .left{display:contents}h1{font-size:24px;grid-row:1;grid-column:1;padding-right:7.5rem}
-#home{display:none}.link{position:absolute;right:12px;top:9px;font-size:14px}
+.link{position:absolute;right:12px;top:9px;font-size:14px}
 .right{grid-column:1;grid-row:2;max-height:none;overflow:visible}
 #pulse{position:absolute;left:12px;top:calc(100% + 6px);padding:0;grid-template-columns:auto;pointer-events:none;text-shadow:0 0 6px #04040a}#pulse strong{font-size:34px}#pulse span{font-size:13px}#trace{width:84px;height:24px}
 .right{position:relative}
@@ -126,7 +125,7 @@ dialog code{font:.92em ui-monospace,Consolas,monospace;color:#ffd9a0}dialog pre 
     <h1>Body of Actors</h1>
     <button type="button" id="profile">Profile<b>: Healthy body</b></button>
     <p id="story" aria-live="polite"><b>Growing the body</b>This takes a moment.</p>
-    <p class="links"><button type="button" class="link" id="how">How it works</button> <a class="link" id="home" href="../../index.html">All projects</a></p>
+    <button type="button" class="link" id="how">How it works</button>
     <p id="only">A simplified picture to explain how a body works. It does not show your own body or your results.</p>
     <section id="about" aria-label="About this profile" hidden></section>
     <ol id="log" aria-label="Messages between the organs, newest first"></ol>
