@@ -9,7 +9,7 @@ The code is plain JavaScript in the style of Erlang. There is nothing to install
 | Project | What it shows |
 |---|---|
 | [Rocket Launch](projects/rocket/) | A rocket whose fire is made of actors. Only their pushes lift it. Put flames out, freeze them or stop a booster, and it loses power and can crash |
-| [Body Biology](projects/body/) | A see-through human body where blood cells, organs and nerves are actors. Run, eat, drink, choke, stop an organ, or choose a profile such as low iron |
+| [Body Biology](projects/body/) | A see-through human body where blood cells, organs and nerves are actors. Eat, drink, damage cells, choose a profile such as low iron, or follow an emergency from the ambulance or the helicopter to the operating room |
 | [Star Actor Galaxy](projects/galaxy/) | A galaxy where every star is an actor. Stir the stars, burn one by its ID, launch a meteor, and watch the workers in the control center |
 | [Five stars, step by step](projects/five-stars/) | The same idea with five stars, slowed down, so that you can follow one message |
 
