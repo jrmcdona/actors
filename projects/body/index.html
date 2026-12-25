@@ -1289,6 +1289,7 @@ const programs = () => ({
     `in vec3 v;in float y;in vec3 rest;uniform float scrubs,tone,cut;uniform float dry;uniform vec4 coat;uniform float zap,veil,back;out vec4 o;void main(){float r=1.-abs(normalize(v).z);float lit=.028+.5*pow(r,2.6)+.5*pow(r,9.)+zap*(.1+.5*r);
 o=vec4(mix(mix(mix(vec3(.16,.36,.95),vec3(.45,.8,1.),r*r),mix(vec3(.62,.36,.16),vec3(.95,.72,.42),r*r),dry),mix(coat.rgb*.6,mix(coat.rgb,vec3(1.),.45),r*r),coat.a)*lit*(1.-veil)*mix(1.,1.45*smoothstep(-.1,.14,v.z),back)*(1.-.25*dry)*(.72+.28*smoothstep(0.,1.5,y)),0.);
 if(cut>0.&&scrubs<.5&&rest.z>-.01){float w=.004+.074*cut,e=length(vec2(rest.x/w,(rest.y-1.295)/(.135+.01*cut))),in_=smoothstep(1.03,.97,e);o.rgb=o.rgb*(1.-.93*in_)+vec3(.45,.9,1.)*cut*.75*exp(-pow((e-1.)/(.05+.03*(1.-cut)),2.));}
+if(scrubs>7.5){vec3 n=normalize(v);float in_side=step(n.z,0.);n*=in_side>.5?-1.:1.;float d=max(0.,dot(n,normalize(vec3(-.35,.75,.55)))),e=pow(max(0.,dot(n,normalize(vec3(-.25,.55,.8)))),26.),f=pow(1.-n.z,3.);o=vec4(coat.rgb*(.2+.72*d)+vec3(.9,.95,1.)*(.42*e+.2*f),1.)*(1.-veil);if(in_side>.5)o.rgb=(o.rgb*.16+vec3(.03,.035,.055))*(1.-veil);return;}
 if(scrubs>3.5&&scrubs<4.5){vec3 n=normalize(v);float sun=max(0.,dot(n,normalize(vec3(.6,.62,.3)))),far=smoothstep(-17.,-4.,rest.z),snow=smoothstep(-2.6,-.6,rest.y+.5*sin(rest.x*2.1)*sin(rest.z*1.7))*(1.-tone);vec3 c=mix(vec3(.07,.10,.2),vec3(.5,.62,.9),snow)*(.16+.95*sun)+vec3(.02,.04,.09);c=mix(vec3(.035,.055,.13),c,.25+.75*far);o=vec4(c*mix(.62,.5,tone),.97)*(1.-veil);return;}
 if(scrubs>.5){vec3 n=normalize(v);float ax=abs(rest.x),sleeve=.185+max(0.,1.25-y)*.22,arm=smoothstep(sleeve-.004,sleeve+.004,ax)*step(y,1.33);
 float neck=1.49-.09*exp(-pow(rest.x/.055,2.))*step(0.,rest.z),cloth=smoothstep(neck+.004,neck-.004,y)*smoothstep(.085,.095,y)*(1.-arm*smoothstep(1.2,1.19,y));float cap=smoothstep(1.728,1.733,y-rest.z*.42+.012*sin(rest.x*90.)*step(1.5,scrubs)),shoe=smoothstep(.088,.084,y);if(scrubs<1.5)cloth=max(cloth,cap);
@@ -2072,7 +2073,7 @@ function frames(W, H) {
 }
 function use(prog, set) {
   gl.useProgram(prog.p); const at = prog.at;
-  const who = figure ?? stage.patient; if (at.lay) gl.uniformMatrix3fv(at.lay, false, who.L); if (at.jolt) gl.uniform3fv(at.jolt, who.jolt); if (at.bow) gl.uniform2fv(at.bow, who.bow ?? NO_BOW); if (at.swing) gl.uniform1f(at.swing, who.jolt[0] ? Math.cos(who.step ?? 0) * (who.pace ?? 1) : 0); if (at.cut) gl.uniform1f(at.cut, who === stage.patient && state.journey ? spread_of(trek()) : 0); if (at.puff) gl.uniform1f(at.puff, who.look === 5 ? .017 : who.look === 6 ? .006 : 0); if (at.scrubs) { gl.uniform1f(at.scrubs, who.rock ? 4 : who.name ? who.look ?? 3 : 0); gl.uniform1f(at.tone, who.tone ?? 0); } if (at.back) gl.uniform1f(at.back, who.name ? .95 : 0); if (at.coat) { gl.uniform4fv(at.coat, who.coat); gl.uniform1f(at.zap, who.zap); gl.uniform1f(at.veil, who.veil ?? 0); }
+  const who = figure ?? stage.patient; if (at.lay) gl.uniformMatrix3fv(at.lay, false, who.L); if (at.jolt) gl.uniform3fv(at.jolt, who.jolt); if (at.bow) gl.uniform2fv(at.bow, who.bow ?? NO_BOW); if (at.swing) gl.uniform1f(at.swing, who.jolt[0] ? Math.cos(who.step ?? 0) * (who.pace ?? 1) : 0); if (at.cut) gl.uniform1f(at.cut, who === stage.patient && state.journey ? spread_of(trek()) : 0); if (at.puff) gl.uniform1f(at.puff, who.look === 5 ? .017 : who.look === 6 ? .006 : 0); if (at.scrubs) { gl.uniform1f(at.scrubs, who.rock ? 4 : who.paint ? 8 : who.name ? who.look ?? 3 : 0); gl.uniform1f(at.tone, who.tone ?? 0); } if (at.back) gl.uniform1f(at.back, who.name ? .95 : 0); if (at.coat) { gl.uniform4fv(at.coat, who.coat); gl.uniform1f(at.zap, who.zap); gl.uniform1f(at.veil, who.veil ?? 0); }
   const arms = who.arms; if (at.focus) { gl.uniform3fv(at.focus, who.focus ?? cam.focus); gl.uniform2f(at.turn, cam.turn, cam.tilt); gl.uniform2f(at.scale, 2 * view.k * cam.zoom / innerWidth, 2 * view.k * cam.zoom / innerHeight); }
   if (at.armOn) { gl.uniform1fv(at.armOn, arms.map((a) => a.on ? 1 : 0)); gl.uniformMatrix3fv(at.armU, false, arms.flatMap((a) => a.U)); gl.uniformMatrix3fv(at.armF, false, arms.flatMap((a) => a.F)); gl.uniform3fv(at.armE, arms.flatMap((a) => a.E)); }
   if (at.shift) gl.uniform2f(at.shift, 2 * view.cx / innerWidth - 1, 1 - 2 * view.cy / innerHeight);
@@ -2456,7 +2457,7 @@ function world_lines(t, tag) {
 // ==== A rescue in the mountains: the fall, the helicopter, the flight, the hospital ====
 const FLIGHT = [["The fall", 0], ["First aid", 7], ["Helicopter", 15], ["The flight", 24], ["Landing", 36], ["Hospital", 43], ["The bone", 51], ["Recovery", 60]];
 const flew = () => state.flight ? clock() - state.flight.at : -1, telling = () => Boolean(state.journey || state.flight), THIGH = [-.1, .7, .07];
-const buddy = person("climbing partner", [1, .66, .16, 1], 5, .55), flyer = person("flight medic", [.9, .3, .16, 1], 6, .25);
+const buddy = person("climbing partner", [1, .66, .16, 1], 5, .55), flyer = person("flight medic", [.9, .3, .16, 1], 6, .25), pilot = person("pilot", [.3, .4, .7, 1], 6, .7);
 /** The story that runs right now: its parts, and how far it has come. */
 const plot = () => state.journey ? { legs: LEGS, x: trek(), s: state.journey } : state.flight ? { legs: FLIGHT, x: flew(), s: state.flight } : null;
 const FLIGHT_TALES = [
@@ -2476,14 +2477,14 @@ function start_flight() {
 }
 /** How high we are, where the helicopter is, and what is around us. */
 function skies(x) {
-  const come = ease(x, 15, 18.6), up = ease(x, 19.7, 22.9), alt = 4.7 * up + 2.4 * ease(x, 23.5, 27), down = ease(x, 36.4, 41);
-  return { alt: alt * (1 - down), heli: [mix(11, 0, come) - 5 * ease(x, 42.2, 45), mix(7, 4.7, come) * (1 - up), mix(-13, 0, come)], heli_dim: Math.max(1 - ease(x, 15, 16.2), ease(x, 42.2, 44.2)), here: x > 15 && x < 44.4, rocks: 1 - ease(x, 35.4, 37.4), city: ease(x, 35.6, 38) * (1 - ease(x, 43, 44.6)), room: ease(x, 43.4, 45.4) * (1 - ease(x, 58.6, 60.4)), speed: ease(x, 23.6, 26.6) * (1 - ease(x, 36, 40)), ledge: 1 - ease(x, 21, 24) };
+  const come = ease(x, 14.6, 17.4), up = ease(x, 19.7, 22.9), alt = 4.7 * up + 2.4 * ease(x, 23.5, 27), down = ease(x, 36.4, 41);
+  return { alt: alt * (1 - down), heli: [mix(11, 0, come) - 5 * ease(x, 42.2, 45), mix(7, 4.7, come) * (1 - up), mix(-13, 0, come)], heli_dim: Math.max(1 - ease(x, 14.6, 15.4), ease(x, 42.2, 44.2)), here: x > 14.6 && x < 44.4, rocks: 1 - ease(x, 35.4, 37.4), city: ease(x, 35.6, 38) * (1 - ease(x, 43, 44.6)), room: ease(x, 43.4, 45.4) * (1 - ease(x, 58.6, 60.4)), speed: ease(x, 23.6, 26.6) * (1 - ease(x, 36, 40)), ledge: 1 - ease(x, 21, 24) };
 }
 /** The fall itself: from the top of the rock down to the ledge. */
 const drop_of = (x) => { const p = clamp((x - 2) / .8); return [0, 1.74 * (1 - p * p), -.95 * (1 - p)]; };
-const FLIGHT_VIEWS = (x) => x < 3.1 ? [-.3, .1, .46, [.3, .75, 0]] : x < 7 ? [-.24, .3, .8, [0, .85, .25]] : x < 15 ? [.06, .5, 1.12, [0, .82, .12]] : x < 19.4 ? [-.42, .04, .235, [0, .82, 3.1]] : x < 23.6 ? [-.5, .08, .27, [0, .8, 1.7]] : x < 30 ? [-.55, .13, .29, [0, .62, 1]] : x < 36 ? [.1, .3, .88, [0, .9, .36]] : x < 43 ? [-.5, .3, .34, [0, .9, .5]] : x < 51 ? [.16, .32, .8, [.02, .9, .42]] : x < 59.6 ? [.1, .98, 2.2, [-.06, .72, .04]] : [-.2, .07, .98, [0, .9, 0]];
+const FLIGHT_VIEWS = (x) => x < 3.1 ? [-.3, .1, .46, [.3, .75, 0]] : x < 7 ? [-.24, .3, .8, [0, .85, .25]] : x < 15 ? [.06, .5, 1.12, [0, .82, .12]] : x < 19.4 ? [-.4, .04, .21, [0, .35, 3.3]] : x < 23.2 ? [-.46, .08, .235, [0, .25, 2]] : x < 30 ? [-.42, .12, .235, [0, .05, 1.25]] : x < 36 ? [.1, .3, .88, [0, .9, .36]] : x < 42.4 ? [-.42, .24, .245, [0, .1, .9]] : x < 51 ? [.16, .32, .8, [.02, .9, .42]] : x < 59.6 ? [.1, .98, 2.2, [-.06, .72, .04]] : [-.2, .07, .98, [0, .9, 0]];
 function fly(t, go) {
-  const f = state.flight; if (!f) { for (const c of [buddy, flyer]) if (c.here) { c.here = false; c.pos = [...OUT_THERE]; } return; }
+  const f = state.flight; if (!f) { for (const c of [buddy, flyer, pilot]) if (c.here) { c.here = false; c.pos = [...OUT_THERE]; } return; }
   const x = flew(), s = skies(x), me = stage.patient; way(); f.went += go * 4.2 * s.speed;
   // What the actors have to know
   if (x >= 2.8 && !f.hurt) { f.hurt = true; const i = cell_near(THIGH), m = { ...damage_mail(i, .24), leak: 3.4, reach: .062 }; mail(["tissue", m]); u.wounds = (u.wounds ?? 0) + 1; f.wound = "wound-" + u.wounds; f.hit = t; layer("nerves", false); beep(90, .22, .3, "sine", 45); note("Leg: the thigh bone is <b>broken</b>", true); }
@@ -2503,6 +2504,8 @@ function fly(t, go) {
   } else buddy.here = false;
   // The medic: down on the cable, up with the patient, and along on the flight
   if (x > 17.2 && x < 45.4) { const down = ease(x, 17.2, 19), off = ease(x, 43, 45.4); pose(flyer, [x < 24 ? -.42 : -.3 - off * 2.4, x < 19.2 ? mix(4.9, 0, down) : x > 23 && x < 42 ? .1 : 0, -.5 - off * .4], off > .05 ? -A : 0, x > 19.2 && off < .05 ? .24 : 0, 0, off > .05 ? null : x > 24 && x < 28.4 ? [on([-.06, 1.3, .13]), on([-.2, 1.2, .1])] : x > 19.2 ? [[-.25, stage.mid[1] + .12, -.12], [-.6, stage.mid[1] + .12, -.12]] : [[-.36, 6.6 * (1 - down) + 1.9, -.4], [-.46, 6.6 * (1 - down) + 1.7, -.4]], go); } else flyer.here = false;
+  // The pilot sits in the nose
+  if (s.here && s.heli_dim < .9 && !(x > 30 && x < 36.6)) { const at = plus(s.heli, [-1.62, .3, .02]); pose(pilot, at, -A, .1, 0, [plus(at, [-.42, .72, .14]), plus(at, [-.42, .72, -.14])], go, 1); pilot.pos = [at[0], at[1] - .44 * pilot.bow[1], at[2]]; pilot.focus = back3(pilot.L, less(in_room(cam.focus), pilot.pos)); } else pilot.here = false;
   // The team in the hospital
   if (x > 43.6) {
     const done = x > 60; pose(surgeon, done ? [-1.05, 0, -.45] : [x < 51 ? mix(-2.6, -.36, ease(x, 43.6, 45.4)) : .24, 0, -.52], done ? .7 : x < 45.2 ? A : 0, done ? 0 : x > 46 ? .3 : .1, 0, done ? null : x > 51.4 ? [on([-.02, .62, .1]), on([-.02, .82, .1])] : x > 46 ? [on([.02, 1.1, .12]), on([-.02, 1.25, .12])] : null, go);
@@ -2516,11 +2519,6 @@ function ball(out, c, r, bumps = 0) {
   for (let j = 0; j <= n; j++) for (let i = 0; i < m; i++) { const a = i / m * Math.PI * 2, b = mix(-1.55, 1.55, j / n), p = f(a, b), q = less(f(a + .02, b), p), w = less(f(a, b + .02), p); let nn = unit([w[1] * q[2] - w[2] * q[1], w[2] * q[0] - w[0] * q[2], w[0] * q[1] - w[1] * q[0]]); if (nn[0] * (p[0] - c[0]) + nn[1] * (p[1] - c[1]) + nn[2] * (p[2] - c[2]) < 0) nn = nn.map((v) => -v); out.p.push(...p, ...nn, 0); }
   for (let j = 0; j < n; j++) for (let i = 0; i < m; i++) { const a = base + j * m + i, b = base + j * m + (i + 1) % m; out.i.push(a, b, a + m, b, b + m, a + m); }
 }
-/** A pipe that gets thinner. */
-function cone(out, a, b, r0, r1) {
-  const base = out.p.length / 7, m = 24, n = 12; for (let j = 0; j <= n; j++) for (let i = 0; i < m; i++) { const k = j / n, g = i / m * Math.PI * 2, r = mix(r0, r1, k ** .8), y = Math.cos(g), z = Math.sin(g); out.p.push(mix(a[0], b[0], k), mix(a[1], b[1], k) + y * r, z * r, .1, y, z, 0); }
-  for (let j = 0; j < n; j++) for (let i = 0; i < m; i++) { const q = base + j * m + i, w = base + j * m + (i + 1) % m; out.i.push(q, w, q + m, w, w + m, q + m); }
-}
 const WIDE_WORLD = 30;
 /** Mountains that repeat, so that the flight can go on. */
 function mountains() {
@@ -2531,15 +2529,53 @@ function mountains() {
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i; out.i.push(a, a + 1, a + nx + 1, a + 1, a + nx + 2, a + nx + 1); }
   return mesh(out.p, out.i, [3, 3, 1]);
 }
+// ---- The helicopter: a glass cabin, held by painted metal ----
+/** The hull, as a row of rings from the nose to the tail: place, middle, half height, half width. */
+const HULL = [[-2.78, .82, .04, .05], [-2.7, .84, .2, .24], [-2.5, .9, .37, .42], [-2.15, .98, .58, .62], [-1.7, 1.08, .8, .79], [-1.15, 1.17, .98, .9], [-.4, 1.21, 1.07, .95], [.45, 1.22, 1.06, .95], [1.05, 1.28, .95, .86], [1.6, 1.42, .72, .64], [2.1, 1.58, .46, .42], [2.5, 1.68, .32, .3]];
+const hull_at = (x, a) => { let i = 0; while (i < HULL.length - 2 && HULL[i + 1][0] < x) i++; const k = clamp((x - HULL[i][0]) / (HULL[i + 1][0] - HULL[i][0])), q = HULL[i], w = HULL[i + 1], e = .84, pw = (v) => Math.sign(v) * Math.abs(v) ** e; const [, cy, ry, rz] = q.map((v, n) => mix(v, w[n], k)); return [x, cy + ry * pw(Math.cos(a)), rz * pw(Math.sin(a))]; };
+/** A piece of the hull, between two places and two angles. The angle starts at the roof. */
+function hull_part(out, x0, x1, a0, a1, grow = 0) {
+  const base = out.p.length / 7, m = 40, n = 44; for (let j = 0; j <= n; j++) for (let i = 0; i <= m; i++) { const x = mix(x0, x1, j / n), a = mix(a0, a1, i / m), p = hull_at(x, a), q = less(hull_at(x, a + .03), hull_at(x, a - .03)), w = less(hull_at(Math.min(2.5, x + .04), a), hull_at(Math.max(-2.78, x - .04), a)); let g = unit([w[1] * q[2] - w[2] * q[1], w[2] * q[0] - w[0] * q[2], w[0] * q[1] - w[1] * q[0]]); if (g[1] * Math.cos(a) + g[2] * Math.sin(a) + (x < -2.3 ? -g[0] * .6 : 0) < 0) g = g.map((v) => -v); out.p.push(...p.map((v, o) => v + g[o] * grow), ...g, 0); }
+  for (let j = 0; j < n; j++) for (let i = 0; i < m; i++) { const q = base + j * (m + 1) + i; out.i.push(q, q + 1, q + m + 1, q + 1, q + m + 2, q + m + 1); }
+}
+/** A round bar along some points. */
+function bar(out, pts, r0, r1 = r0, shut = false) {
+  const base = out.p.length / 7, m = 10, n = pts.length; pts.forEach((p, j) => { const d = unit(less(pts[shut ? (j + 1) % n : Math.min(n - 1, j + 1)], pts[shut ? (j + n - 1) % n : Math.max(0, j - 1)])), h = Math.abs(d[1]) > .9 ? [1, 0, 0] : [0, 1, 0], a = unit([d[1] * h[2] - d[2] * h[1], d[2] * h[0] - d[0] * h[2], d[0] * h[1] - d[1] * h[0]]), b = [d[1] * a[2] - d[2] * a[1], d[2] * a[0] - d[0] * a[2], d[0] * a[1] - d[1] * a[0]], r = mix(r0, r1, j / Math.max(1, n - 1)); for (let i = 0; i < m; i++) { const g = i / m * Math.PI * 2, v = a.map((q, o) => q * Math.cos(g) + b[o] * Math.sin(g)); out.p.push(...p.map((q, o) => q + v[o] * r), ...v, 0); } });
+  for (let j = 0; j < (shut ? n : n - 1); j++) for (let i = 0; i < m; i++) { const q = base + j * m + i, w = base + j * m + (i + 1) % m, k = base + ((j + 1) % n) * m; out.i.push(q, w, k + i, w, k + (i + 1) % m, k + i); }
+}
+const FAN = [5.02, 2.12, 0], HUB = [.1, 2.93, 0], WAIST = 1.98;   // WAIST: the angle where the glass ends and the paint begins
+function build_heli() {
+  const G = { p: [], i: [] }, R = { p: [], i: [] }, W = { p: [], i: [] }, K = { p: [], i: [] }, B = { p: [], i: [] }, line = (f, n = 40) => Array.from({ length: n + 1 }, (_, i) => f(i / n)), PI = Math.PI;
+  hull_part(G, -2.78, 1.5, -WAIST, WAIST); hull_part(R, -2.78, 1.5, WAIST, 2 * PI - WAIST, .004); hull_part(R, 1.5, 2.5, 0, 2 * PI, .004);
+  // the engine on the roof, and the pipes that let the hot air out
+  ball(R, [.6, 2.27, 0], [1.3, .3, .52]); ball(R, [-.45, 2.24, 0], [.6, .18, .34]); for (const z of [-.24, .24]) bar(K, [[1.35, 2.42, z], [1.72, 2.5, z * 1.35]], .085, .1);
+  // the tail with its ring, the fin and the small wings
+  bar(R, line((q) => [mix(2.35, 4.62, q), mix(1.66, 1.98, q), 0], 14), .33, .13); bar(R, line((q) => [FAN[0] + Math.cos(q * 2 * PI) * .53, FAN[1] + Math.sin(q * 2 * PI) * .53, 0], 48).slice(0, 48), .085, .085, true);
+  for (let i = 0; i < 6; i++) crate(R, [5.18 + i * .055, 2.66 + i * .11, 0], [.2 - i * .012, .075, .045 - i * .003], .03); crate(W, [4.05, 1.95, 0], [.17, .022, .82], .02); for (const z of [-.83, .83]) crate(W, [4.1, 2.0, z], [.21, .23, .022], .02);
+  // the frames that hold the windows, and a white stripe along the side
+  for (const x of [-1.22, .12, 1.32]) bar(W, line((q) => hull_at(x, mix(-WAIST, WAIST, q))), .026); for (const e of [-1, 1]) { bar(W, line((q) => hull_at(mix(-2.72, 1.5, q), e * WAIST)), .034); bar(W, line((q) => hull_at(mix(-2.3, 2.45, q), e * mix(.34, .16, q))), .02); bar(W, line((q) => { const p = hull_at(mix(-1.9, 1.5, q), e * 2.36); return [p[0], p[1], p[2] * 1.012]; }), .03); }
+  // the skids
+  for (const z of [-1, 1]) { bar(K, curve([[-2.05, .2, z * .98], [-1.8, .02, z * 1.0], [-1.2, -.03, z * 1.0], [.2, -.03, z * 1.0], [1.35, -.03, z * 1.0]]), .042); } for (const x of [-1.05, .85]) bar(K, curve([[x, -.02, -1], [x, .16, -.8], [x, .24, 0], [x, .16, .8], [x, -.02, 1]]), .034);
+  bar(K, [[.1, 2.55, 0], [.1, 2.9, 0]], .055); ball(K, HUB, [.17, .075, .17]); ball(K, [-2.35, .47, 0], [.1, .09, .1]); bar(K, [[-.45, 2.02, -.62], [-.45, 2.1, -1.08]], .04); crate(K, [-.45, 2.12, -.92], [.1, .06, .16], .04);
+  crate(B, [1.86, 0, 0], [1.68, .011, .095], .01); const f = (o) => mesh(o.p, o.i, [3, 3, 1]); return { glass: f(G), red: f(R), white: f(W), dark: f(K), blade: f(B) };
+}
+const spun_y = (g) => [Math.cos(g), 0, -Math.sin(g), 0, 1, 0, Math.sin(g), 0, Math.cos(g)];
+const heli_veil = (x, s) => Math.max(s.heli_dim, .86 * ease(x, 29.6, 31.4) * (1 - ease(x, 35.6, 37)));
+/** The painted parts are solid. They are drawn together with the people, so that everything covers each other as it should. */
+function heli_metal(show, t) {
+  const x = flew(); if (!state.flight || x < 14.6 || x > 44.4) return; const s = skies(x), veil = heli_veil(x, s); if (veil > .98) return; const m = shapes.heli ??= build_heli(); gl.depthMask(veil < .1);
+  const put = (what, coat, v = veil, L = ONE, at = s.heli) => { figure = { ...solid([...coat, 1], at, v), L, paint: 1, focus: back3(L, less(in_room(cam.focus), at)) }; use(P.body, { dry: 0 }); show(what); };
+  put(m.red, [.86, .13, .1]); put(m.white, [.88, .91, .96]); put(m.dark, [.2, .22, .28]);
+  const hub = plus(s.heli, HUB), fast = calm ? .35 : t * 13; for (let i = 0; i < 4; i++) { const g = fast + i * Math.PI / 2; put(m.blade, [.62, .67, .76], Math.max(veil, .12), spun_y(g), hub); }
+  gl.depthMask(false); for (let i = 0; i < 4; i++) for (let q = 1; q < 5; q++) put(m.blade, [.7, .78, .92], 1 - (1 - veil) * .2 / q, spun_y(fast + i * Math.PI / 2 - q * .085), hub); gl.depthMask(true); figure = null;
+}
 function build_flight() {
-  const h = { p: [], i: [] }, ledge = { p: [], i: [] }, pad = { p: [], i: [] };
-  ball(h, [-.1, 1.22, 0], [1.72, 1.08, .98]); ball(h, [-1.45, .98, 0], [.82, .66, .74]); crate(h, [.15, 2.24, 0], [.8, .17, .36], .13); crate(h, [.05, 2.48, 0], [.05, .1, .05], .04);
-  cone(h, [1.15, 1.5, 0], [4.35, 2.05, 0], .5, .1); crate(h, [4.3, 2.42, 0], [.16, .5, .035], .03); crate(h, [3.9, 2.02, 0], [.17, .022, .6], .02);
-  for (const z of [-.82, .82]) { crate(h, [-.1, .05, z], [1.55, .04, .04], .036); for (const x of [-.8, .7]) crate(h, [x, .22, z * .93], [.03, .17, .03], .028); }
+  const ledge = { p: [], i: [] }, pad = { p: [], i: [] };
   ball(ledge, [.1, -.86, -.25], [3.3, .86, 1.75], .02); ball(ledge, [0, .1, -1.2], [1.0, 1.66, .62], .07); ball(ledge, [2.3, -.1, -1], [.8, .7, .5], .09); ball(ledge, [-2, -.2, -.9], [.7, .6, .5], .09);
-  crate(pad, [0, -.17, 0], [3.7, .15, 2.9], .1); for (const x of [-3, 3]) for (const z of [-2.3, 2.3]) crate(pad, [x, -1.6, z], [.08, 1.35, .08], .06);
+  const mark = { p: [], i: [] }; bar(mark, Array.from({ length: 48 }, (_, i) => [Math.cos(i / 48 * Math.PI * 2) * 2.5, .01, Math.sin(i / 48 * Math.PI * 2) * 2.1]), .055, .055, true); for (const q of [-.62, .62]) crate(mark, [q, .01, 0], [.09, .03, .95], .028); crate(mark, [0, .01, 0], [.62, .03, .09], .028);
+  crate(pad, [1, -.17, 0], [5, .15, 2.9], .1); for (const x of [-3, 5]) for (const z of [-2.3, 2.3]) crate(pad, [x, -1.6, z], [.08, 1.35, .08], .06);
   const half = (a, b) => { const o = { p: [], i: [] }; skin([bone(a, b, .0155, .0145, .01), egg(a[1] > .75 ? a : b, [.024, .026, .024], .012)], false, .005, o, 0); return mesh(o.p, o.i, [3, 3, 1]); };
-  return { land: mountains(), heli: mesh(h.p, h.i, [3, 3, 1]), ledge: mesh(ledge.p, ledge.i, [3, 3, 1]), pad: mesh(pad.p, pad.i, [3, 3, 1]), upper: half([-.095, .86, .004], [-.1, .7, .01]), lower: half([-.1, .69, .01], [-.102, .52, .004]) };
+  return { land: mountains(), ledge: mesh(ledge.p, ledge.i, [3, 3, 1]), pad: mesh(pad.p, pad.i, [3, 3, 1]), mark: mesh(mark.p, mark.i, [3, 3, 1]), upper: half([-.095, .86, .004], [-.1, .7, .01]), lower: half([-.1, .69, .01], [-.102, .52, .004]) };
 }
 /** Rocks are solid, so they are drawn first of all. */
 function land_picture(show) {
@@ -2550,14 +2586,14 @@ function land_picture(show) {
 }
 function flight_picture(show, t) {
   if (!state.flight) return; const x = flew(), s = skies(x), m = shapes.flight ??= build_flight(), put = (coat, at, what, veil) => { if (veil > .98) return; figure = solid(coat, at, veil); use(P.body, { dry: 0 }); show(what); };
-  if (s.city > .01) put([.55, .75, 1, 1], [0, -s.alt, 0], m.pad, 1 - s.city);
-  if (s.here) put([1, .8, .7, 1], s.heli, m.heli, Math.max(s.heli_dim, .74 * ease(x, 29.6, 31.4) * (1 - ease(x, 35.6, 37))));
+  if (s.city > .01) put([.55, .75, 1, 1], [0, -s.alt, 0], m.pad, 1 - s.city), put([.35, 1, .62, 1], [0, -s.alt, 0], m.mark, 1 - s.city);
+  if (s.here) put([.62, .86, 1, 1], s.heli, (shapes.heli ??= build_heli()).glass, heli_veil(x, s));
   if (s.room > .01) { shapes.sets ??= build_sets(); put([.9, .97, 1, 1], [LAMP[0], LAMP[1] + (1 - s.room) * .6, LAMP[2]], shapes.sets.lamp, 1 - s.room * (1 - clamp((cam.zoom - 1.2) / .5))); }
   // the broken bone, inside the leg
   if (x > 2.8) { const apart = 1 - ease(x, 51.6, 53.4), glow = x > 60 ? .55 : x < 24 || x > 46 ? .95 : .6; for (const [what, o] of [[m.upper, [0, 0, 0]], [m.lower, [-.022 * apart, .026 * apart, -.016 * apart]]]) { figure = { L: stage.L, arms: STILL, jolt: [0, 0, 0], coat: [1, .93, .8, 1], zap: .5 * glow, veil: 1 - glow, focus: less(cam.focus, o) }; use(P.body, { dry: 0 }); show(what); } }
   // small lights: the helicopter's own, and the city below
   const out = [], dot = (p, c, w, k) => out.push(...p, c[0] * k, c[1] * k, c[2] * k, w), blink = calm ? .6 : .5 + .5 * Math.sin(t * 3.4);
-  if (s.here) { const [a, b, c] = s.heli, k = 1 - s.heli_dim; dot([a - 2.1, b + .8, c], [1, .97, .85], .26, k); dot([a + 4.3, b + 2.95, c], [1, .2, .15], .16, k * blink); dot([a - .1, b + .1, c + .95], [.25, 1, .45], .12, k); }
+  if (s.here) { const [a, b, c] = s.heli, k = 1 - s.heli_dim; dot([a - 2.38, b + .42, c], [1, .97, .85], .24, k); dot([a + 5.45, b + 3.3, c], [1, .2, .15], .15, k * blink); dot([a + 4.1, b + 2, c + .87], [.25, 1, .45], .1, k); }
   if (s.city > .01) for (let i = 0; i < 190; i++) { const q = (n) => { const v = Math.sin(i * 91.7 + n * 47.3) * 43758.5; return v - Math.floor(v); }; dot([(q(1) - .5) * 26, -3.4 - s.alt - 2.4 * q(2), -3 - 13 * q(3)], i % 4 ? [1, .78, .45] : [.6, .78, 1], .05 + .05 * q(4), s.city * (.35 + .5 * q(5))); }
   if (s.city > .01) for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; dot([Math.cos(a) * 2.7, .02 - s.alt, Math.sin(a) * 2.2], [.4, 1, .7], .1, s.city); }
   if (out.length) { figure = solid(NONE, [0, 0, 0]); use(P.bits, { px: view.k * cam.zoom * sharp }); shapes.bits ??= bits_buffer(); gl.bindVertexArray(shapes.bits.vao); gl.bindBuffer(gl.ARRAY_BUFFER, shapes.bits.buffer); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(out), gl.DYNAMIC_DRAW); gl.drawArrays(gl.POINTS, 0, out.length / 7); }
@@ -2568,16 +2604,17 @@ function flight_lines(t, tag) {
   if (!state.flight) return; const x = flew(), s = skies(x), k = view.k * cam.zoom * .001, go = (pts, color, w, a = 1, shut) => { const l = pts.map(place); if (l.some((p) => p[2] < .3)) return; pen.globalAlpha = a; pen.strokeStyle = color; pen.lineWidth = w; pen.lineCap = pen.lineJoin = "round"; pen.beginPath(); for (const p of l) pen.lineTo(p[0], p[1]); if (shut) pen.closePath(); pen.stroke(); pen.globalAlpha = 1; };
   const ring = (c, r, flat = 1, n = 40) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2; return [c[0] + Math.cos(a) * r, c[1], c[2] + Math.sin(a) * r * flat]; }); pen.save();
   if (s.here) {   // the rotor
-    const [a, b, c] = s.heli, seen = (1 - s.heli_dim) * (1 - .8 * ease(x, 29.6, 31.4) * (1 - ease(x, 35.6, 37))), hub = [a + .05, b + 2.6, c], l = ring(hub, 3.5).map(place); if (l.every((p) => p[2] > .3)) { pen.globalAlpha = seen; pen.fillStyle = "rgba(190,214,255,.09)"; pen.beginPath(); for (const p of l) pen.lineTo(p[0], p[1]); pen.fill(); pen.globalAlpha = 1; go(ring(hub, 3.5), "#cfe0ff55", 1.5, seen, true); }
-    for (let i = 0; i < 4; i++) for (let q = 0; q < 4; q++) { const g = (calm ? .4 : t * 15) - q * .09 + i * Math.PI / 2; go([hub, [hub[0] + Math.cos(g) * 3.45, hub[1], hub[2] + Math.sin(g) * 3.45]], "#e6efff", Math.max(1.5, 60 * k), seen * [.5, .28, .16, .08][q]); }
-    const tail = [a + 4.32, b + 2.3, c + .06]; for (let i = 0; i < 2; i++) { const g = t * 23 + i * Math.PI / 2; go([[tail[0] - Math.cos(g) * .55, tail[1] - Math.sin(g) * .55, tail[2]], [tail[0] + Math.cos(g) * .55, tail[1] + Math.sin(g) * .55, tail[2]]], "#e6efff", Math.max(1, 30 * k), seen * .5); }
+    const [a, b, c] = s.heli, seen = (1 - s.heli_dim) * (1 - .8 * ease(x, 29.6, 31.4) * (1 - ease(x, 35.6, 37))), hub = [a + HUB[0], b + HUB[1], c], l = ring(hub, 3.55).map(place); if (l.every((p) => p[2] > .3)) { pen.globalAlpha = seen; pen.fillStyle = "rgba(190,214,255,.09)"; pen.beginPath(); for (const p of l) pen.lineTo(p[0], p[1]); pen.fill(); pen.globalAlpha = 1; go(ring(hub, 3.55), "#cfe0ff38", 1.2, seen, true); }
+    const fan = plus(s.heli, FAN); for (let i = 0; i < 7; i++) { const g = (calm ? .2 : t * 19) + i * Math.PI * 2 / 7; go([fan, [fan[0] + Math.cos(g) * .46, fan[1] + Math.sin(g) * .46, fan[2]]], "#dfe8ff", Math.max(1, 34 * k), seen * .5); }
+    if (x < 29.8 || x > 36.6) for (const [text, p, size] of [["RESCUE", [3.35, 1.8, .24], 190], ["AIR 1", [-.5, .56, .9], 150]]) { const [m, n, w] = place(plus(s.heli, p)); pen.globalAlpha = seen; pen.font = `700 ${Math.max(5, size * k / w)}px Sora,system-ui,sans-serif`; pen.fillStyle = "#fff"; pen.fillText(text, m - pen.measureText(text).width / 2, n + size * k / w * .35); pen.globalAlpha = 1; }
+    if (x > 15.6 && x < 23.4) { const from = plus(s.heli, [-2.35, .42, 0]), aim_at = [0, .1 - s.alt, 0], p = place(from), q = place(aim_at), far = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, nx = -(q[1] - p[1]) / far, ny = (q[0] - p[0]) / far, wide = 1.25 * view.k * cam.zoom / q[2], g = pen.createLinearGradient(p[0], p[1], q[0], q[1]); g.addColorStop(0, `rgba(255,248,220,${.34 * seen})`); g.addColorStop(1, "rgba(255,248,220,0)"); if (p[2] > .3 && q[2] > .3) { pen.fillStyle = g; pen.beginPath(); pen.moveTo(p[0], p[1]); pen.lineTo(q[0] + nx * wide, q[1] + ny * wide); pen.lineTo(q[0] - nx * wide, q[1] - ny * wide); pen.fill(); } }
     if (x > 16.6 && x < 22) for (let i = 0; i < 3; i++) { const r = ((t * .9 + i / 3) % 1); go(ring([0, .03 - s.alt, 0], .8 + 2.4 * r, .7), "#d8e6ff", 1.5, .35 * (1 - r) * ease(x, 16.6, 18) * (1 - ease(x, 20.4, 22)), true); }
   }
   if (x > 17.2 && x < 23.2) {   // the cable, and the basket with the patient
-    const top = [s.heli[0], s.heli[1] + .3, s.heli[2]], c = stage.mid, hang = [0, c[1] + 1.5, 0]; if (x < 19.4) go([top, [flyer.pos[0], flyer.pos[1] + 1.35, flyer.pos[2] + .1]], "#ffe2a8", 2);
+    const top = [s.heli[0], s.heli[1] + .16, s.heli[2]], c = stage.mid, hang = [0, c[1] + 1.5, 0]; if (x < 19.4) go([top, [flyer.pos[0], flyer.pos[1] + 1.35, flyer.pos[2] + .1]], "#ffe2a8", 2);
     else { go([top, hang], "#ffe2a8", 2.2); const box = [[-1.02, c[1] - .1, -.3], [1.02, c[1] - .1, -.3], [1.02, c[1] - .1, .3], [-1.02, c[1] - .1, .3]]; go(box, "#ffb27a", Math.max(2, 16 * k), .95, true); go(box.map((p) => [p[0], p[1] + .14, p[2]]), "#ffb27a", Math.max(1.5, 9 * k), .8, true); for (const p of box) go([hang, [p[0], p[1] + .14, p[2]]], "#ffe2a8", 1.4, .8); go([hang, [flyer.pos[0], flyer.pos[1] + 1.35, flyer.pos[2] + .1]], "#ffe2a8", 1.4, .8); }
   }
-  if (s.city > .02 && x > 36) { go(ring([0, .02 - s.alt, 0], 1.9, .85), "#9ff0c8", Math.max(2, 30 * k), s.city * .8, true); for (const l of [[[-.5, -.7], [-.5, .7]], [[.5, -.7], [.5, .7]], [[-.5, 0], [.5, 0]]]) go(l.map(([a, b]) => [a, .02 - s.alt, b]), "#9ff0c8", Math.max(2, 60 * k), s.city * .8); }
+  if (s.city > 9) { go(ring([0, .02 - s.alt, 0], 1.9, .85), "#9ff0c8", Math.max(2, 30 * k), s.city * .8, true); for (const l of [[[-.5, -.7], [-.5, .7]], [[.5, -.7], [.5, .7]], [[-.5, 0], [.5, 0]]]) go(l.map(([a, b]) => [a, .02 - s.alt, b]), "#9ff0c8", Math.max(2, 60 * k), s.city * .8); }
   if (s.room > .01 && cam.zoom < 1.5) { for (let n = 0; n < 7; n++) { const a = n * Math.PI / 3, d = n < 6 ? .27 : 0, [m, o, w] = place([LAMP[0] + Math.cos(a) * d, LAMP[1] - .05 + (1 - s.room) * .6, LAMP[2] + Math.sin(a) * d]), z = 150 * k / w, g = pen.createRadialGradient(m, o, 0, m, o, z); g.addColorStop(0, `rgba(255,252,240,${s.room})`); g.addColorStop(.3, `rgba(235,244,255,${.55 * s.room})`); g.addColorStop(1, "transparent"); pen.fillStyle = g; pen.beginPath(); pen.arc(m, o, z, 0, 7); pen.fill(); } }
   const body = (pts, color, w, a = 1) => { pen.globalAlpha = a; pen.strokeStyle = color; pen.lineWidth = w; pen.lineCap = pen.lineJoin = "round"; pen.beginPath(); for (const p of pts) { const [m, n] = project(p); pen.lineTo(m, n); } pen.stroke(); pen.globalAlpha = 1; };
   if (x > 11 && x < 51.5) { const on = ease(x, 11, 11.8), c = Array.from({ length: 25 }, (_, i) => { const a = i / 24 * Math.PI * 2 * on; return [-.094 + Math.cos(a) * .094, .79, .004 + Math.sin(a) * .096]; }); body(c, "#1a1d30", Math.max(5, 40 * k)); body(c, "#ff9d3c", Math.max(3, 25 * k)); if (x < 15) { const [m, n] = project([-.1, .79, .11]); tag("tourniquet", m - 50, n + 58 * k + 26, "#ffb86a"); } }
@@ -2604,12 +2641,12 @@ function stretcher() {
 const bed_at = () => state.flight ? 0 : (1 - smooth(0, 1, stage.bed)) * 3.4;
 function team_picture(show) {
   if (stage.bed > .01) { figure = { L: ONE, arms: arms.map(() => ({ on: false, U: ONE, F: ONE, E: ELBOW })), jolt: [0, 0, 0], coat: [.34, .44, .7, .85], zap: 0, veil: state.flight ? 1 - stage.bed : 0, focus: less(in_room(cam.focus), [bed_at(), -.17, 0]) }; use(P.body, { dry: 0 }); show(shapes.bed); }
-  const team = [...stage.crew, carer, friend, ...medics, surgeon, theater, buddy, flyer].filter((c) => c.here); if (team.length) { gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); for (const c of team) { figure = c; use(P.body, { dry: 0 }); show(shapes.body); } gl.disable(gl.DEPTH_TEST); }
+  const team = [...stage.crew, carer, friend, ...medics, surgeon, theater, buddy, flyer, pilot].filter((c) => c.here); if (team.length || state.flight) { gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); heli_metal(show, clock()); for (const c of team) { figure = c; use(P.body, { dry: 0 }); show(shapes.body); } gl.disable(gl.DEPTH_TEST); }
   figure = null;
 }
 /** Who is who, above the heads. */
 function names() {
-  for (const c of [...stage.crew, carer, friend, ...medics, surgeon, theater, buddy, flyer]) if (c.here) { const [a, b] = place(plus(by3(c.L, [0, 1.9, 0]), c.pos)); pen.font = "600 13px Sora,system-ui,sans-serif"; pen.fillStyle = `rgb(${c.coat.slice(0, 3).map((v) => Math.round(150 + 105 * v)).join()})`; pen.fillText(c.name, a - pen.measureText(c.name).width / 2, Math.max(16, b)); }
+  for (const c of [...stage.crew, carer, friend, ...medics, surgeon, theater, buddy, flyer, pilot]) if (c.here) { const [a, b] = place(plus(by3(c.L, [0, 1.9, 0]), c.pos)); pen.font = "600 13px Sora,system-ui,sans-serif"; pen.fillStyle = `rgb(${c.coat.slice(0, 3).map((v) => Math.round(150 + 105 * v)).join()})`; pen.fillText(c.name, a - pen.measureText(c.name).width / 2, Math.max(16, b)); }
 }
 const PADS = [[-.075, 1.375, .1], [.135, 1.17, .075]];
 /** What the heart's electricity looks like on the machine, at some moment. */
