@@ -8,9 +8,9 @@ The code is plain JavaScript in the style of Erlang. There is nothing to install
 
 | Project | What it shows |
 |---|---|
-| [Manhattan at Night](projects/city/) | Midtown Manhattan in 3D, from real building outlines, where every car, traffic light and building is an actor. Kill one light, and a jam grows backwards through the streets, because mailboxes fill faster than they empty |
+| [Body Biology](projects/body/) | A see-through human body where blood cells, organs and nerves are actors. Eat, drink, damage cells, choose a profile such as low iron, or follow an emergency from the ambulance or the helicopter to the operating room |
+| [Manhattan at Night](projects/city/) | Midtown Manhattan in 3D, from real building outlines, where every car, traffic light and building is an actor. Turn off 1, 5, 10 or 15 stop lights, and a jam grows backwards through the streets, because mailboxes fill faster than they empty |
 | [Rocket Launch](projects/rocket/) | A rocket whose fire is made of actors. Only their pushes lift it. Put flames out, freeze them or stop a booster, and it loses power and can crash |
-| [Body Biology](projects/body/) | A see-through human body where blood cells, organs and nerves are actors. Run, eat, drink, choke, stop an organ, or choose a profile such as low iron |
 | [Star Actor Galaxy](projects/galaxy/) | A galaxy where every star is an actor. Stir the stars, burn one by its ID, launch a meteor, and watch the workers in the control center |
 | [Five stars, step by step](projects/five-stars/) | The same idea with five stars, slowed down, so that you can follow one message |
 
