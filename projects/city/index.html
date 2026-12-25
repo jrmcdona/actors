@@ -804,7 +804,7 @@ if(t==tz){ c=wall*.85; vec2 q=h.xy; c*=1.-.55*step(q.y,.34+.2*rnd(seed+floor(q.x
 else if(t==far.y){ if(d.y>0.){ vec2 q=abs(fract(h.xz*vec2(1.,2.))-.5); c=vec3(.75)+vec3(3.)*step(q.x,.22)*step(q.y,.10); } else c=vec3(.26,.18,.12); } else c=wall;
 bright=1.; float l=length(h-vec3(.5,.95,.5)); return c*lamp*(.35+.85/(1.+3.5*l*l)); }
 void main(){ if(uFlip<0.&&vP.y<.3) discard;
-vec3 v=vP-uEye; float far=length(v); v/=far; vec3 n=normalize(vN),c=vec3(0),r=reflect(v,vec3(0,1,0)); float fres=pow(1.-max(-v.y,0.),4.);
+vec3 v=vP-uEye; float far=length(v); v/=far; vec3 n=normalize(vN),c=vec3(0),r=reflect(v,vec3(0,1,0)); float fres=pow(clamp(1.-max(-v.y,0.),0.,1.),4.);
 float west=max(dot(n,normalize(vec3(-.93,.12,-.37))),0.); vec3 sky=mix(vec3(.020,.021,.030),vec3(.044,.060,.112),n.y*.5+.5)+vec3(.105,.044,.022)*west*west;
 if(vK==0||vK==1||vK==7){
   float grain=noise(vP.xz*3.)*.5+noise(vP.xz*.7)*.5, keep=1.-smoothstep(150.,900.,far); vec3 base=vK==0?vec3(.050,.052,.058):vK==1?vec3(.115,.112,.108):vD.x>.5?vec3(.042,.075,.030):vec3(.026,.046,.022); base*=.72+.56*mix(.5,grain,keep);
@@ -849,7 +849,7 @@ if(vK==0||vK==1||vK==7){
   vec3 T=normalize(vec3(-n.z,0.,n.x)); vec3 d=vec3(dot(v,T)/(bw*group),v.y/fh,-dot(v,n)/6.); vec3 glow; float br;
   if(near>0.&&uWhat==0){ vec2 g=vec2(fract(q.x/group),f.y); glow=room(g,d,rm+vec2(id*5.,face*17.),tint*dimmer*1.35,br); float blind=.30+.6*rnd(rm+id*7.,14.); if(st<1.5||st>3.5) glow=mix(glow,tint*dimmer*.62*(.9+.1*step(.5,fract(f.y*22.))),step(.42,rnd(rm+id*9.,15.))*step(b.w-(b.w-b.z)*blind,f.y)); glow=mix(tint*dimmer*.72,glow,near); } else glow=tint*dimmer*.72;
   // Glass reflects the sky and, lower down, the city
-  vec3 R=reflect(v,n); float fr=.05+.95*pow(1.-max(dot(-v,n),0.),5.); vec3 seen=R.y>0.?haze(R):mix(haze(vec3(R.x,0.,R.z)),vec3(.10,.065,.04),.7); seen*=mix(.35,1.,smoothstep(0.,70.,vP.y)); float gl=st>1.5&&st<2.5?.42:st>2.5&&st<3.5?.26:.12; vec3 glass=vec3(.010,.014,.020)+seen*(gl+fr)*(st>1.5&&st<2.5?mix(vec3(.75,.95,1.),vec3(1.,.85,.7),step(.75,a)):vec3(1));
+  vec3 R=reflect(v,n); float fr=.05+.95*pow(clamp(1.-max(dot(-v,n),0.),0.,1.),5.); vec3 seen=R.y>0.?haze(R):mix(haze(vec3(R.x,0.,R.z)),vec3(.10,.065,.04),.7); seen*=mix(.35,1.,smoothstep(0.,70.,vP.y)); float gl=st>1.5&&st<2.5?.42:st>2.5&&st<3.5?.26:.12; vec3 glass=vec3(.010,.014,.020)+seen*(gl+fr)*(st>1.5&&st<2.5?mix(vec3(.75,.95,1.),vec3(1.,.85,.7),step(.75,a)):vec3(1));
   float mull=0.; if(st<.5||st>3.5&&st<4.5||st>5.5) mull=max(line(f.y-(b.z+b.w)*.5,.018),0.); else if(st<1.5) mull=max(line(abs(f.x-.5)-.115,.012),line(f.y-.62,.014)); mull*=near*win; glass=mix(glass,stone*.35,mull); 
   float area=(b.y-b.x)*(b.w-b.z),blur=smoothstep(.30,.75,fw); float mask=mix(win,area,blur),lit=on; if(blur>0.){ float s=exp2(ceil(log2(max(fw,.2)*1.5))); vec2 g=floor(q/s),gf=fract(q/s); float h2=rnd(vec2(g.x+id*37.,g.y+face*97.),19.+s),one=smoothstep(h2-.03,h2+.03,lev*.62); float grain=smoothstep(.0,.22,gf.x)*smoothstep(1.,.78,gf.x)*smoothstep(.0,.2,gf.y)*smoothstep(1.,.8,gf.y); lit=mix(on,one*1.0+lev*.10,blur); glow=mix(glow,tint*mix(vec3(1.,.70,.42),vec3(.95,.92,.9),step(.72,rnd(g+id,20.)))*(.35+.75*rnd(g+id*3.,24.))*mix(1.,grain*1.5,.75),blur); }
   vec3 shine=glow*lit*mask*(1.-mull*.8); vec3 body=mix(stone,vec3(0),mask);
@@ -864,13 +864,13 @@ else if(vK==8){ // the crown of the Chrysler Building
   float t=vD.y,w=16.5*pow(max(1.-t,0.),.62)*(1.-.12*t)+.6,x=vD.x/w; float rr=length(vec2(vD.x,(t*48.)-2.)),k=fract(t*6.5); vec2 q=vec2(x,k); float tri=smoothstep(.05,-.03,abs(fract((x*.5+.5)*(9.-t*5.))-.5)*1.7-(1.-k)*.78)*step(.12,k)*step(abs(x),.93); float metal=.5+.5*sin(k*6.28); vec3 R=haze(reflect(v,n)); c=vec3(.30,.32,.36)*(sky*1.4+R*.7)*(.7+.5*metal)+vec3(1.,.90,.70)*tri*1.9*step(.004,vLevel)+vec3(.30,.27,.22)*.35; }
 else if(vK==10){ // a screen on Times Square. No real ads, only colors that move.
   vec2 q=vD.xy; float s=floor(vD.z+.5),asp=vD.w,step_=floor(uClock/7.+rnd(vec2(s,1.),40.)*7.),a=rnd(vec2(s,step_),41.),b=rnd(vec2(s,step_),42.),t=uClock; vec3 A=.5+.5*cos(6.283*(a+vec3(0,.33,.67))),B=.5+.5*cos(6.283*(a+.35+b*.3+vec3(0,.33,.67))); vec2 p=vec2(q.x*asp,q.y); vec3 col;
-  if(b<.22) col=mix(A,B,smoothstep(.2,.8,q.y+.25*sin(q.x*6.+t))); else if(b<.42){ float d=length(p-vec2(asp*(.5+.3*sin(t*.6)),.5)); col=mix(A,B,smoothstep(.02,.0,abs(fract(d*3.-t*.5)-.5)-.25)); } else if(b<.6) col=mix(A*.25,vec3(1.),step(q.y,.15+.75*abs(sin(floor(p.x*9.)*1.7+t*1.6)))*step(.15,fract(p.x*9.))); else if(b<.8){ vec2 g=floor(p*7.); col=mix(A,B,rnd(g+floor(t*2.)*3.,43.)); } else { col=mix(vec3(1.),A,step(.5,fract((p.x+p.y)*2.-t*.4))); col=mix(col,B,step(length((p-vec2(asp*.5,.5))*vec2(1.,1.4)),.26)); }
+  if(b<.22) col=mix(A,B,smoothstep(.2,.8,q.y+.25*sin(q.x*6.+t))); else if(b<.42){ float d=length(p-vec2(asp*(.5+.3*sin(t*.6)),.5)); col=mix(A,B,smoothstep(.02,.0,abs(fract(d*3.-t*.5)-.5)-.25)); } else if(b<.6) col=mix(A*.25,vec3(1.),step(q.y,.15+.75*abs(sin(floor(p.x*9.)*1.7+t*1.6)))*step(.15,fract(p.x*9.))); else if(b<.8){ vec2 g=floor(p*7.); float k=t*.35+rnd(g,44.)*3.; col=mix(A,B,mix(rnd(g+floor(k)*3.,43.),rnd(g+floor(k)*3.+3.,43.),smoothstep(.0,1.,fract(k)))); } else { col=mix(vec3(1.),A,step(.5,fract((p.x+p.y)*2.-t*.4))); col=mix(col,B,step(length((p-vec2(asp*.5,.5))*vec2(1.,1.4)),.26)); }
   vec2 e=min(q,1.-q)*vec2(asp,1.); float frame=step(.03,min(e.x,e.y)); float px=1.-.25*(1.-smoothstep(.0,.6,fwidth(q.y)*90.))*step(.5,fract(q.y*90.)); col=mix(col,vec3(dot(col,vec3(.33))),.38); if(a>.72) col=mix(vec3(.85,.08,.07),vec3(1.,.93,.84),dot(col,vec3(.33))); c=mix(vec3(.02),col*col*.95*px,frame); }
 else if(vK==11){ vec3 leaf=mix(vec3(.040,.062,.024),vec3(.085,.066,.020),step(.72,vI.x)*.8); c=leaf*(sky*2.2*(.45+.55*n.y)+lightAt(vP.xz)*1.5*exp(-vP.y/9.)); }
 else if(vK==9){ vec2 q=vD.xy; float up=step(.5,n.y); float flap=up*(line(q.y-.5+abs(q.x-.5)*.9-.06,.018)); vec3 paper=mix(mix(vec3(.80,.86,1.),vec3(1.,.70,.28),smoothstep(0.,.5,vI.x)),vec3(1.,.17,.12),smoothstep(.5,1.,vI.x)); c=paper*(.34+.30*up-.08*max(-n.y,0.)-.2*flap)*(.8+.45*smoothstep(.4,1.,vI.x)); o=vec4(c*vI.y,vI.y); return; }
 else{ vec3 b=vD.rgb; bool car=vD.w>1.5; if(car){ float k=fract(vI.x*.6180339); b=k<.38?vec3(.62,.36,.012):k<.56?vec3(.016):k<.68?vec3(.36):k<.80?vec3(.13,.135,.15):k<.88?vec3(.20,.025,.02):k<.95?vec3(.02,.05,.15):vec3(.03); }
-  if(vD.w>2.5&&vD.w<3.5) b=vec3(.012,.015,.020); if(vD.w>4.5) b=vec3(.012); vec3 L=lightAt(vP.xz); c=b*(L*2.0*exp(-vP.y/14.)+sky*1.4*(.6+.4*n.y)); if(car&&vD.w<4.){ float f0=vD.w>2.5?.10:.05; vec3 R=reflect(v,n); c+=(haze(vec3(R.x,abs(R.y),R.z))*.7+L*.16*max(R.y,0.))*(f0+.8*pow(1.-max(dot(-v,n),0.),4.)); } if(vD.w>3.5&&vD.w<4.5) c=vec3(1.7,1.45,.95)*(vI.z>7.5?.0:1.)+b*.1; if(!car) c+=vD.rgb*vD.w; }
-float fog=1.-exp(-pow(far/11500.,1.5)); c=mix(c,haze(vec3(v.x,max(v.y,.004),v.z)),fog); o=vec4(c,1); }`],
+  if(vD.w>2.5&&vD.w<3.5) b=vec3(.012,.015,.020); if(vD.w>4.5) b=vec3(.012); vec3 L=lightAt(vP.xz); c=b*(L*2.0*exp(-vP.y/14.)+sky*1.4*(.6+.4*n.y)); if(car&&vD.w<4.){ float f0=vD.w>2.5?.10:.05; vec3 R=reflect(v,n); c+=(haze(vec3(R.x,abs(R.y),R.z))*.7+L*.16*max(R.y,0.))*(f0+.8*pow(clamp(1.-max(dot(-v,n),0.),0.,1.),4.)); } if(vD.w>3.5&&vD.w<4.5) c=vec3(1.7,1.45,.95)*(vI.z>7.5?.0:1.)+b*.1; if(!car) c+=vD.rgb*vD.w; }
+float fog=1.-exp(-pow(far/11500.,1.5)); c=mix(c,haze(vec3(v.x,max(v.y,.004),v.z)),fog); o=vec4(clamp(c,0.,60.),1); }`],
   sky: [`void main(){ vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.; gl_Position=vec4(p,1,1); }`,
 `uniform vec3 uX,uY,uZ; uniform vec2 uTan,uSize; uniform float uShift,uClock; out vec4 o; void main(){ vec2 p=gl_FragCoord.xy/uSize*2.-1.; p.y-=uShift; vec3 d=normalize(uX*p.x*uTan.x+uY*p.y*uTan.y-uZ); vec3 c=haze(d); if(d.y>.01){ vec2 q=d.xz/(d.y+.10)*1.1+uClock*.0015; float n=noise(q*1.3)*.5+noise(q*2.9+4.)*.28+noise(q*6.1)*.14+noise(q*13.)*.08; float k=smoothstep(.50,.80,n)*smoothstep(.01,.14,d.y); float w=pow(max(0.,dot(normalize(d.xz),vec2(-.93,-.37)))*.5+.5,3.); c=mix(c,mix(vec3(.050,.056,.095),vec3(.42,.17,.10),w*exp(-d.y*3.5)),k*.62); }
  vec2 q=vec2(atan(d.x,d.z)*160.,d.y*200.); c+=vec3(.8,.85,1.)*step(.990,rnd(q,2.))*smoothstep(.20,0.,length(fract(q)-.5))*smoothstep(.25,.6,d.y)*.30; o=vec4(c,1); }`],
@@ -926,11 +926,11 @@ function sheet(w, h, depth, alpha = false) { w = Math.max(1, Math.round(w)); h =
 function drop(o) { if (!o) return; gl.deleteFramebuffer(o.f); if (o.t) gl.deleteTexture(o.t); if (o.d) gl.deleteRenderbuffer(o.d); if (o.c) gl.deleteRenderbuffer(o.c); }
 /** How much is drawn. The page starts with "standard" and takes away more if the pictures come too slowly. */
 const LEVELS = [
-  { name: "High", pixels: 3.2e6, smooth: 4, mirror: .5, small: 1500, parked: 1300, trees: 1, every: 1 },
-  { name: "Standard", pixels: 1.9e6, smooth: 0, mirror: .34, small: 750, parked: 750, trees: .7, every: 1 },
-  { name: "Light", pixels: 1.1e6, smooth: 0, mirror: .25, small: 420, parked: 450, trees: .45, every: 2 },
-  { name: "Low", pixels: 7e5, smooth: 0, mirror: 0, small: 220, parked: 260, trees: .3, every: 3 },
-  { name: "Lowest", pixels: 4e5, smooth: 0, mirror: 0, small: 0, parked: 0, trees: .15, every: 4 },
+  { name: "High", pixels: 3.2e6, smooth: 4, mirror: .5, small: 1500, parked: 1300, trees: 1 },
+  { name: "Standard", pixels: 1.9e6, smooth: 0, mirror: .34, small: 750, parked: 750, trees: .7 },
+  { name: "Light", pixels: 1.1e6, smooth: 0, mirror: .25, small: 420, parked: 450, trees: .45 },
+  { name: "Low", pixels: 7e5, smooth: 0, mirror: 0, small: 220, parked: 260, trees: .3 },
+  { name: "Lowest", pixels: 4e5, smooth: 0, mirror: 0, small: 0, parked: 0, trees: .15 },
 ];
 let level = 1, chosenLevel = "auto";
 function stage() {
@@ -1146,7 +1146,7 @@ function project(p) { const m = cam.flat, r = p, w = m[3] * r[0] + m[7] * r[1] +
 
 // ---- Drawing ----
 let before = 0, paceSum = 0, paceN = 0, slowRuns = -1, frameNo = 0;
-function setLevel(n) { level = n; stage(); try { if (chosenLevel === "auto") localStorage.setItem("manhattan-detail", n); } catch {} } const signals = new Float32Array(SIGNALS * 8), sheets = new Float32Array(SHEETS * 8);
+function setLevel(n) { level = n; stage(); try { if (chosenLevel === "auto") localStorage.setItem("manhattan-detail-2", n); } catch {} } const signals = new Float32Array(SIGNALS * 8), sheets = new Float32Array(SHEETS * 8);
 function draw(ms) {
   requestAnimationFrame(draw); if (!u || document.hidden || !view) return;
   // Too slow? Then draw less. It looks at half a second at a time, and leaves out single hiccups.
@@ -1156,7 +1156,7 @@ function draw(ms) {
 const STEP = 1.5, BASE = 17;  // meters from one sheet to the next, and the height where a stack begins
 function gather(dt) {
   // Cars, between the last two pictures
-  const [t0, t1] = u.times, k = clamp((performance.now() - t1) / Math.max(20, t1 - t0), 0, 1.25), o = u.cars; let n = 0; u.index.fill(-1);
+  const [t0, t1] = u.times, k = clamp((performance.now() - t1) / Math.max(20, t1 - t0), 0, 1), o = u.cars; let n = 0; u.index.fill(-1);
   for (let id = 1; id <= CARS; id++) { if (u.seen[id] !== u.turn) continue; const i = id * 8, a = u.a, b = u.b, j = n * 8, jump = Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 90, m = jump ? 1 : k; o[j] = mix(a[i + 1], b[i + 1], m); o[j + 1] = mix(a[i + 2], b[i + 2], m); let x = mix(a[i + 3], b[i + 3], Math.min(1, m)), z = mix(a[i + 4], b[i + 4], Math.min(1, m)); const l = Math.hypot(x, z) || 1; o[j + 2] = x / l; o[j + 3] = z / l; o[j + 4] = id; o[j + 5] = b[i + 5]; o[j + 6] = b[i + 6]; o[j + 7] = b[i + 7]; u.index[id] = n++; }
   u.count = n; gl.bindBuffer(gl.ARRAY_BUFFER, buffers.cars); gl.bufferSubData(gl.ARRAY_BUFFER, 0, o, 0, n * 8);
   // Signals
@@ -1188,10 +1188,10 @@ function paint(dt) {
   const squares = inSight(SQUARES), fars = inSight(FARS);
   // 1. Light on the ground, from above
   gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
-  if (frameNo % L.every === 0 || !view.lit) {
-    view.lit = true; gl.bindFramebuffer(gl.FRAMEBUFFER, map.f); gl.viewport(0, 0, 1024, 1024); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+  {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, map.f); gl.viewport(0, 0, 1024, 1024); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.bindVertexArray(shapes.carsGlow); for (const w of [1, 2]) { use("pool", { uWhat: w }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, u.count); }
-    gl.bindVertexArray(shapes.signalsGlow); use("pool", { uWhat: 3 }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, u.pools);
+    gl.bindVertexArray(shapes.signalsGlow); use("pool", { uWhat: 3 }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, u.pools); gl.disable(gl.BLEND);   // or the next pass adds light instead of covering what is behind
   }
   const all = { uView: m, uEye: o, uMap: map.t, uStill: mapStill.t, uMirror: mapStill.t, uLit: lit, uInfo: info, uTall: cam.tall, uClock: t, uX: cam.x, uY: cam.y, uZ: cam.z };
   const glows = (flip, h) => {
@@ -1208,7 +1208,7 @@ function paint(dt) {
     glows(-1, mi.h);
   }
   // 3. The city itself, near things first, so that the chip can skip what they hide. The sky fills what is left.
-  gl.bindFramebuffer(gl.FRAMEBUFFER, view.ms.f); gl.viewport(0, 0, view.w, view.h); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.depthFunc(gl.LEQUAL);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, view.ms.f); gl.viewport(0, 0, view.w, view.h); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND); gl.depthFunc(gl.LEQUAL);
   const city = { ...all, uFlip: 1, uMirror: mi.t, uSize: [view.w, view.h] }, cars = cam.dist < 700 ? "car" : "small";
   use("solid", { ...city, uWhat: 0 }); gl.bindVertexArray(shapes.solid);
   for (const [d, q] of squares) { gl.drawArrays(gl.TRIANGLES, q.from, q.n); if (q.more && d < L.small) gl.drawArrays(gl.TRIANGLES, q.from + q.n, q.more); }
@@ -1274,7 +1274,7 @@ addEventListener("resize", () => { if (view) { stage(); room(); } });
 if (location.protocol.startsWith("http") && !/\.github\.io$|^localhost$|^127\./.test(location.hostname)) $("home").hidden = true;
 if (!gl) say("This needs WebGL 2", "Your browser can't draw the city. Try a current version of Chrome, Edge, Firefox or Safari.");
 else {
-  try { level = clamp(+(localStorage.getItem("manhattan-detail") ?? 1) || 1, 1, 3); } catch {} if (["0", "1", "2", "3", "4"].includes(asked.get("detail"))) { chosenLevel = asked.get("detail"); level = +chosenLevel; $("detail").value = chosenLevel; } if (["6", "9", "14"].includes(asked.get("traffic"))) $("traffic").value = asked.get("traffic"); if (calm) $("drift").checked = false;
+  try { level = clamp(+(localStorage.getItem("manhattan-detail-2") ?? 1) || 1, 1, 3); } catch {} if (["0", "1", "2", "3", "4"].includes(asked.get("detail"))) { chosenLevel = asked.get("detail"); level = +chosenLevel; $("detail").value = chosenLevel; } if (["6", "9", "14"].includes(asked.get("traffic"))) $("traffic").value = asked.get("traffic"); if (calm) $("drift").checked = false;
   prepare(); stage(); room(); cam.dist = cam.far = 2300 * slim(); cam.dist *= calm ? 1 : 1.25;
   if (SPEEDS.some((s) => s[0] === +asked.get("speed")) && asked.has("speed")) setSpeed(+asked.get("speed")); const key = asked.get("scene"); if (SCENES.some((s) => s[0] === key)) scene(key); else begin(); requestAnimationFrame(draw); document.fonts?.ready.then(room);
   if (asked.has("test")) window.test = { cam, look, LEVELS, stage, programs, gl, parts, trees, parked, ms: Math.round(performance.now()), get u() { return u; }, paint };
