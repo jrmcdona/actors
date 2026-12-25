@@ -1,6 +1,6 @@
 # How the city works
 
-In [Manhattan at Night](../projects/city/), every car, traffic light and building of Midtown is an actor. Kill one light, and a jam grows backwards through the streets. The runtime is the one from the galaxy, with one new thing: a letter can stay in the mailbox.
+In [Manhattan at Night](../projects/city/), every car, traffic light and building of Midtown is an actor. Turn off a stop light, and a jam grows backwards through the streets. The runtime is the one from the galaxy, with one new thing: a letter can stay in the mailbox.
 
 ## The parts
 
@@ -65,6 +65,8 @@ Outlines alone make flat boxes, so more than twenty famous buildings were shaped
 
 ## Keeping it light
 
+- While the camera stands still, the buildings are drawn once and kept. Only cars, streets and lights are drawn on top. So a window can't flicker, and there is far less to do.
+- Far windows come from a few small pictures with smaller and smaller copies, so that no pattern is finer than a pixel.
 - The city is cut into squares. Only those in sight are drawn, the near ones first, so that the graphics chip can skip what they hide.
 - Water tanks, parked cars and lamp posts are only drawn close by.
 - A corner of a wall takes 24 bytes instead of 44.
@@ -78,4 +80,4 @@ Outlines alone make flat boxes, so more than twenty famous buildings were shaped
 
 ## Links to a scene
 
-Add `?scene=` to the address to start one right away: `kill frozen saved times busy`. `?speed=` can be `1`, `8` or `20`, `?traffic=` can be `6`, `9` or `14`, and `?detail=` goes from `0` (high) to `4` (lowest). You can combine them: `?scene=kill&speed=20`.
+Add `?scene=` to the address to start one right away: `kill fifteen frozen saved times busy`. `?speed=` can be `1`, `5` or `20`, `?traffic=` can be `6`, `9` or `14`, and `?detail=` goes from `0` (high) to `4` (lowest). You can combine them: `?scene=kill&speed=20`.
