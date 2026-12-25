@@ -95,6 +95,7 @@ dialog pre{overflow-x:auto;margin:12px 0;padding:14px 16px;border-radius:10px;ba
     <button type="button" id="gear" aria-expanded="false" aria-controls="set">Settings</button>
     <div id="set" hidden>
       <label for="traffic">Traffic<select id="traffic"><option value="6">Quiet</option><option value="9" selected>Normal</option><option value="14">Busy</option></select></label>
+      <label for="detail">Detail<select id="detail"><option value="auto">Automatic</option><option value="0">High</option><option value="1">Standard</option><option value="2">Light</option><option value="3">Low</option><option value="4">Lowest</option></select></label>
       <label class="tick" for="low"><input type="checkbox" id="low">Flatten the buildings</label>
       <label class="tick" for="fly"><input type="checkbox" id="fly" checked>With mailboxes, show letters on their way</label>
       <label class="tick" for="drift"><input type="checkbox" id="drift" checked>Turn the camera slowly</label>
@@ -437,7 +438,7 @@ function ask(s, self) {
   const st = s.here.street, { street: goal, side } = HOUSES[s.goal], far = steps(goal);
   const ways = waysOf(st, s.here.lane).map((d) => ({ way: d, far: far[st.to * 4 + d] + (d === (st.d + 3) % 4 ? .5 : 0) + Math.random() * .45, need: needOf(STREETS[st.to * 4 + d], goal, side) })).sort((a, b) => a.far - b.far);
   const best = ways.filter((w) => Math.floor(w.far) === Math.floor(ways[0].far));
-  s.asked = true; asks++; send(LIGHT + st.to, { tag: "may_i_go", car: self, from: st.d, lane: s.here.lane, best, any: ways.map((w) => ({ way: w.way, need: 0 })), at: now() }); tell({ ask: self, at: st.to });
+  s.asked = true; asks++; send(LIGHT + st.to, { tag: "may_i_go", car: self, from: st.d, lane: s.here.lane, best, any: ways.map((w) => ({ way: w.way, need: 0 })), at: now() }); if (letters) tell({ ask: self, at: st.to });
 }
 function drive(s, self) {
   const t = now(), dt = Math.min(.3, t - s.at); s.at = t;
@@ -464,7 +465,7 @@ function drive(s, self) {
   }
   if (s.pos !== was || s.v > 0) { report(s, self); if (s.then) report(s, self, s.then); }
   // A car that stands still sleeps, until a letter wakes it.
-  if (s.v > .02 || push > .05 || s.side > 0 && !s.broken) { s.ticking = true; sendAfter(.1 + Math.random() * .02, self, { tag: "tick" }); } else s.v = 0;
+  if (s.v > .02 || push > .05 || s.side > 0 && !s.broken) { s.ticking = true; sendAfter((pace.rate > 4 ? .2 : .1) + Math.random() * .02, self, { tag: "tick" }); } else s.v = 0;
 }
 /** For every street: how many streets it is to this goal. Worked out once, when someone first goes there. */
 const routes = new Map();
@@ -522,7 +523,7 @@ function freeze(id, on) { const p = procs.get(id); if (!p || p.frozen === on) re
 // ---- Letters from the page, and pictures for it ----
 let fleet = 0, shown = 0, watch = 0, asks = 0, answers = 0;   // asks and answers: how fast the mailboxes fill and empty
 function start(data) {
-  ({ fleet, flow, pace } = data);
+  ({ fleet, flow, pace, letters } = data);
   spawn("supervisor", supervisor, { again: data.again, dead: new Set(), heard: new Map() }); send("supervisor", { tag: "rounds" });
   for (const n of LIVE) newLight(n, false);
   for (let n = 0; n < HOUSES.length; n++) newHouse(n);
@@ -542,9 +543,11 @@ function place(s, o, i) {
   } else { const e = s.side * s.side * (3 - 2 * s.side), a = laneAt(st, s.here.lane), f = a + (curbAt(st, s.curb) - a) * e; x = st.x + ux * s.pos - uz * f; z = st.z + uz * s.pos + ux * f; }
   o[i + 1] = x; o[i + 2] = z; o[i + 3] = ux; o[i + 4] = uz;
 }
+let paper = null, letters = false;   // the page wants to see each letter only when the mailboxes are shown
+const canvasOf = (n) => (paper?.length === n ? paper : (paper = new Float32Array(n)));
 function show(at) {
   shown = at; let n = 0, moving = 0, waiting = 0;
-  const cars = new Float32Array(fleet * 8), lights = new Int32Array(NODES * 4);
+  const cars = canvasOf(fleet * 8), lights = new Int32Array(NODES * 4);
   for (let id = 1; id <= fleet; id++) {
     const s = procs.get(id).state; if (!s.out || !s.here) continue;
     const i = n++ * 8; cars[i] = id; place(s, cars, i); cars[i + 5] = s.v; cars[i + 6] = (s.brake ? 1 : 0) + (s.broken ? 2 : 0) + (s.then || s.mode === "park" ? 4 : 0); cars[i + 7] = 1 - Math.max(0, s.side * 1.6 - .6);
@@ -574,6 +577,7 @@ onmessage = ({ data }) => {
   if (data.kill) for (const id of data.kill) kill(id, "stopped by you");
   if (data.flow) flow = data.flow;
   if ("watch" in data) watch = data.watch;
+  if ("letters" in data) letters = data.letters;
 };
 </script>
 
@@ -592,12 +596,20 @@ const times = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4;
 const mix = (a, b, k) => a + (b - a) * k, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 
 // ---- Manhattan as triangles. Each point has a place, a direction, four numbers, and what it is made of. ----
-let mesh = new Float32Array(1 << 21), used = 0;
+// A point takes 24 bytes: its place, its direction and kind in one byte each, and four numbers of half size.
+let mesh = new ArrayBuffer(1500000 * 24), places = new Float32Array(mesh), bytes = new Int8Array(mesh), halves = new Uint16Array(mesh), used = 0;   // used counts points
+const one = new Float32Array(1), bits = new Uint32Array(one.buffer);
+function half(x) { one[0] = x; const b = bits[0], s = b >>> 16 & 0x8000, e = (b >>> 23 & 255) - 112; if (e <= 0) return s; if (e > 30) return s | 0x7bff; return s | (e << 10) + ((b & 0x7fffff) + 0x1000 >>> 13); }
 const parts = {}, lamps = [], beacons = [], STATIC = [], trees = [], parked = [], steam = [];
 const ROAD = 0, WALK = 1, WATER = 2, LAND = 3, WALL = 4, ROOF = 5, PLAIN = 6, GRASS = 7, CROWN = 8, SCREEN = 10, LEAF = 11;
-function point(p, n, d, k) { if (used + 11 > mesh.length) { const more = new Float32Array(mesh.length * 2); more.set(mesh); mesh = more; } mesh[used] = p[0]; mesh[used + 1] = p[1]; mesh[used + 2] = p[2]; mesh[used + 3] = n[0]; mesh[used + 4] = n[1]; mesh[used + 5] = n[2]; mesh[used + 6] = d[0]; mesh[used + 7] = d[1]; mesh[used + 8] = d[2]; mesh[used + 9] = d[3]; mesh[used + 10] = k; used += 11; }
+function point(p, n, d, k) {
+  if ((used + 1) * 24 > mesh.byteLength) { const more = new ArrayBuffer(mesh.byteLength * 1.3 - mesh.byteLength * 1.3 % 24); new Uint8Array(more).set(new Uint8Array(mesh)); mesh = more; places = new Float32Array(mesh); bytes = new Int8Array(mesh); halves = new Uint16Array(mesh); }
+  const f = used * 6, b = used * 24 + 12, h = used * 12 + 8, owned = k === WALL || k === ROOF || k === CROWN;   // half numbers can't count to 6,238, so the ID of a building is split in two
+  places[f] = p[0]; places[f + 1] = p[1]; places[f + 2] = p[2]; bytes[b] = Math.round(n[0] * 127); bytes[b + 1] = Math.round(n[1] * 127); bytes[b + 2] = Math.round(n[2] * 127); bytes[b + 3] = k;
+  halves[h] = half(d[0]); halves[h + 1] = half(d[1]); halves[h + 2] = half(owned ? d[2] & 1023 : d[2]); halves[h + 3] = half(owned ? d[3] + 100 * (d[2] >> 10) : d[3]); used++;
+}
 const quad = (a, b, c, d, n, k, da, db = da, dc = da, dd = da) => { point(a, n, da, k); point(b, n, db, k); point(c, n, dc, k); point(a, n, da, k); point(c, n, dc, k); point(d, n, dd, k); };
-function part(name, make) { const from = used / 11; make(); parts[name] = [from, used / 11 - from]; }
+function part(name, make) { const from = used; make(); parts[name] = [from, used - from]; }
 const UP = [0, 1, 0], NONE = [0, 0, 0, 0], rect = (x0, z0, x1, z1, y, k, d = NONE) => quad([x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], UP, k, d);
 
 // Outlines: a list of [x, z] that goes around with the inside on the right hand
@@ -629,7 +641,8 @@ function walls(p, q, y0, y1, id, style, kind = WALL) {
 const BAY = [2.7, 3.5, 1.55, 2.1, 3.4, 4.75, 3.2], FLOOR = [3.3, 3.9, 4, 3.7, 3.2, 4.75, 4];   // 0 brick, 1 stone, 2 glass, 3 metal and glass, 4 white brick, 5 a grid of squares, 6 stone with floodlights
 const GREY = [.10, .105, .12, 0], roofOf = (id) => [luck(id, 12), 0, id, 0];
 /** One piece of a building, with a low wall around its roof */
-function prism(p, y0, y1, id, style, q = p, tri = ears(p)) { walls(p, q, y0, y1, id, style); lid(q, y1 - (y1 - y0 > 6 && style !== 2 ? .8 : 0), roofOf(id), ROOF, tri); if (y1 - y0 > 6 && style !== 2 && p.length < 14) walls([...q].reverse(), [...q].reverse(), y1 - .8, y1, GREY, 0, PLAIN); }
+function prism(p, y0, y1, id, style, q = p, tri = ears(p)) { const rim = y1 - y0 > 6 && style !== 2; walls(p, q, y0, y1, id, style); lid(q, y1 - (rim ? .8 : 0), roofOf(id), ROOF, tri); if (rim && p.length < 14) { const back_ = [...q].reverse(); small.push(() => walls(back_, back_, y1 - .8, y1, GREY, 0, PLAIN)); } }
+let small = [];               // things on the roofs. They come after the walls, so that far squares can go without them
 const plainBox = (x, z, ux, uz, w, d, y0, y1, c) => { const at = (i, j) => [x + ux * i * w / 2 - uz * j * d / 2, z + uz * i * w / 2 + ux * j * d / 2], p = [at(-1, -1), at(1, -1), at(1, 1), at(-1, 1)]; walls(p, p, y0, y1, c, 0, PLAIN); lid(p, y1, c, PLAIN, [0, 1, 2, 0, 2, 3]); };
 /** A round shape: a line of [radius, height] turned around its middle */
 function lathe(x, z, line, c, around = 10, kind = PLAIN) { for (let i = 0; i + 1 < line.length; i++) { const [r0, y0] = line[i], [r1, y1] = line[i + 1], l = Math.hypot(r1 - r0, y1 - y0) || 1, ny = (r0 - r1) / l, nr = (y1 - y0) / l; for (let k = 0; k < around; k++) { const v = (j, r, y) => { const a = j / around * 6.28319; point([x + Math.cos(a) * r, y, z + Math.sin(a) * r], [Math.cos(a) * nr, ny, Math.sin(a) * nr], c, kind); }; v(k, r0, y0); v(k + 1, r0, y0); v(k + 1, r1, y1); v(k, r0, y0); v(k + 1, r1, y1); v(k, r1, y1); } } }
@@ -668,9 +681,13 @@ const TOPS = {                // the buildings that everyone knows. Heights are 
   220(id, x, z, p) { prism(p, 0, 45, id, 6); for (const [w, d, y0, y1] of [[36, 26, 45, 215], [32, 22, 215, 255], [24, 17, 255, 290]]) prism(box(x, z, w, d), y0, y1, id, 6); INFO[id * 4 + 1] = 1; INFO[id * 4] = 290; },
   "30hy"(id, x, z, p) { prism(p, 0, 42, id, 2); const a = box(x + 18, z + 20, 58, 60); prism(a, 42, 300, id, 2, shrink(a, .84)); const b = shrink(a, .84); prism(b, 300, 387, id, 2, shrink(b, .3, [x + 38, z + 34])); for (const v of [[x + 2, 335, z + 38], [x + 40, 335, z + 20], [x - 6, 337, z - 12]]) point(v, UP, [.5, .55, .7, .3], PLAIN); INFO[id * 4 + 1] = 2; INFO[id * 4] = 387; },
 };
+// The city is cut into squares, so that only those in sight are drawn, the near ones first
+const SQUARES = [], squareOf = (x, z, w = 260) => Math.floor(x / w) * 1000 + Math.floor(z / w);
 part("houses", () => {
-  const named = {}; for (const k in MAP_DATA.marks) named[MAP_DATA.marks[k]] = k;
-  for (const h of HOUSES) {
+  const named = {}, groups = new Map(); for (const k in MAP_DATA.marks) named[MAP_DATA.marks[k]] = k;
+  for (const h of HOUSES) { const k = squareOf(h.x, h.z); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(h); }
+  for (const group of groups.values()) { const from = used; let west = 1e9, east = -1e9, north = 1e9, south = -1e9, tallest = 0;
+  for (const h of group) { for (const [x, z] of SHAPES[h.id]) { west = Math.min(west, x); east = Math.max(east, x); north = Math.min(north, z); south = Math.max(south, z); } tallest = Math.max(tallest, h.high + 45);
     const p = SHAPES[h.id], id = h.id, L = (k) => luck(id, k), H = h.high, A = h.size, c = middleOf(p), y = H;
     if (named[id] && TOPS[named[id]]) { TOPS[named[id]](id, h.x, h.z, p); continue; }
     const tri = ears(p); let style, top = p;
@@ -683,15 +700,19 @@ part("houses", () => {
     } else { prism(p, 0, H, id, style, p, tri); if (H > 170 && L(23) < .4) INFO[id * 4 + 1] = 2; }
     // What stands on the roof: machines, stairs, and the wooden water tanks
     const xs = top.map((q) => q[0]), zs = top.map((q) => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs), put = (i, w, act) => { const x = mix(x0 + w, x1 - w, L(30 + i)), z = mix(z0 + w, z1 - w, L(40 + i)); if (x1 - x0 > w * 2 && z1 - z0 > w * 2 && inside(x, z, top) && inside(x + w, z + w, top) && inside(x - w, z - w, top)) act(x, z); };
-    for (let i = 0; i < Math.min(6, 1 + A / 500); i++) put(i, 2.4, (x, z) => plainBox(x, z, 1, 0, 2.4 + L(50 + i) * 2.4, 2 + L(60 + i) * 2.6, y - .8, y + 1.2 + L(70 + i) * 2.4, [.13, .135, .15, 0]));
+    for (let i = 0; i < Math.min(6, 1 + A / 500); i++) put(i, 2.4, (x, z) => small.push(() => plainBox(x, z, 1, 0, 2.4 + L(50 + i) * 2.4, 2 + L(60 + i) * 2.6, y - .8, y + 1.2 + L(70 + i) * 2.4, [.13, .135, .15, 0])));
     if (H > 40) put(7, 4.5, (x, z) => plainBox(x, z, 1, 0, 8, 7, y - .8, y + 4 + L(71) * 3, [.12, .11, .105, 0]));
-    if (H > 18 && H < 120 && style < 2 && L(72) < .42) put(8, 2.4, (x, z) => { for (const [i, j] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) plainBox(x + i * 1.2, z + j * 1.2, 1, 0, .22, .22, y - .8, y + 3, GREY); lathe(x, z, [[1.9, y + 3], [1.8, y + 6.6], [2, y + 6.7], [.1, y + 8.3]], [.17, .11, .075, 0], 9); });
+    if (H > 18 && H < 120 && style < 2 && L(72) < .42) put(8, 2.4, (x, z) => small.push(() => { for (const [i, j] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) plainBox(x + i * 1.2, z + j * 1.2, 1, 0, .22, .22, y - .8, y + 3, GREY); lathe(x, z, [[1.9, y + 3], [1.8, y + 6.6], [2, y + 6.7], [.1, y + 8.3]], [.17, .11, .075, 0], 7); }));
     if (H > 150) { const m = middleOf(top); lathe(m[0], m[1], [[.5, y], [.2, y + 14]], GREY, 5); beacons.push([m[0], y + 14, m[1], id]); }
   }
+  const middle = used; for (const act of small) act(); small = [];
+  SQUARES.push({ x: (west + east) / 2, y: tallest / 2, z: (north + south) / 2, r: Math.hypot(east - west, south - north, tallest) / 2, from, n: middle - from, more: used - middle }); }
+});
+part("screens", () => {
   // The screens of Times Square
   for (const h of HOUSES) if (h.x > -420 && h.x < -190 && h.z > -260 && h.z < 260) { const p = SHAPES[h.id]; for (let i = 0; i < p.length; i++) {
     const a = p[i], b = p[(i + 1) % p.length], len = Math.hypot(b[0] - a[0], b[1] - a[1]); if (len < 9) continue; const ux = (b[0] - a[0]) / len, uz = (b[1] - a[1]) / len, nx = uz, nz = -ux, mx = (a[0] + b[0]) / 2 + nx * 11, mz = (a[1] + b[1]) / 2 + nz * 11; if (nearBroadway(mx, mz) > 17 && Math.abs(mx + 276) > 13) continue;
-    const top = Math.min(h.high - 2, 58), many = Math.max(1, Math.round(len / 24)); for (let k = 0; k < many; k++) { let y = 7; const l0 = (k + .06) / many * len, l1 = (k + .94) / many * len; for (let r = 0; y < top - 6 && r < 4; r++) { const s = h.id * 7 + i * 31 + k * 5 + r, t = Math.min(top, y + 8 + luck(s, 3) * 20); const P = (l, yy) => [a[0] + ux * l + nx * .9, yy, a[1] + uz * l + nz * .9]; quad(P(l0, y), P(l1, y), P(l1, t), P(l0, t), [nx, 0, nz], SCREEN, [0, 0, s, (l1 - l0) / (t - y)], [1, 0, s, (l1 - l0) / (t - y)], [1, 1, s, (l1 - l0) / (t - y)], [0, 1, s, (l1 - l0) / (t - y)]);
+    const top = Math.min(h.high - 2, 58), many = Math.max(1, Math.round(len / 24)); for (let k = 0; k < many; k++) { let y = 7; const l0 = (k + .06) / many * len, l1 = (k + .94) / many * len; for (let r = 0; y < top - 6 && r < 4; r++) { const s = (h.id * 7 + i * 31 + k * 5 + r) % 1000, t = Math.min(top, y + 8 + luck(s, 3) * 20); const P = (l, yy) => [a[0] + ux * l + nx * .9, yy, a[1] + uz * l + nz * .9]; quad(P(l0, y), P(l1, y), P(l1, t), P(l0, t), [nx, 0, nz], SCREEN, [0, 0, s, (l1 - l0) / (t - y)], [1, 0, s, (l1 - l0) / (t - y)], [1, 1, s, (l1 - l0) / (t - y)], [0, 1, s, (l1 - l0) / (t - y)]);
       if (r === 0) { const hue = [[1, .35, .3], [.4, .6, 1], [1, .8, .5], [.9, .4, .9], [.5, 1, .8]][s % 5]; lamps.push([(P(l0, 9)[0] + P(l1, 9)[0]) / 2 + nx * 8, 9, (P(l0, 9)[2] + P(l1, 9)[2]) / 2 + nz * 8, ...hue, .62, 24, true]); } y = t + 1.2; } } } }
 });
 part("ground", () => {
@@ -705,7 +726,7 @@ part("ground", () => {
   // The blocks. Where a street is closed, two of them grow together.
   for (let r = -1; r < ROWS; r++) for (let c = -1; c < COLS; c++) {
     const x0 = c < 0 ? AVENUE_X[0] - 210 : AVENUE_X[c] + halfOf(true, c), x1 = c === COLS - 1 ? AVENUE_X[c] + 60 : AVENUE_X[c + 1] - halfOf(true, c + 1), z0 = r < 0 ? STREET_Z[0] - 60 : STREET_Z[r] + halfOf(false, r), z1 = r === ROWS - 1 ? STREET_Z[r] + 90 : STREET_Z[r + 1] - halfOf(false, r + 1); if (r < 0 && c >= 3 && c < 6) continue;
-    rect(x0, z0, x1, z1, .16, WALK, [x0, z0, x1, z1]);
+    { const w = x1 - x0, d = z1 - z0; quad([x0, .16, z0], [x1, .16, z0], [x1, .16, z1], [x0, .16, z1], UP, WALK, [0, 0, w, d], [w, 0, 0, d], [w, d, 0, 0], [0, d, w, 0]); }   // how far it is to each curb
     if (c >= 0 && r >= 0 && c < COLS - 1 && r < ROWS - 1) for (let k = 0; k < 9; k++) if (luck(r * 40 + c, 200 + k) < .62) for (const [z, s] of [[z0 + 1.4, 1], [z1 - 1.4, 2]]) trees.push([mix(x0 + 14, x1 - 14, (k + luck(r * 40 + c, 220 + k * s)) / 9), z, .42 + luck(k * s, r * 40 + c) * .22, luck(k + s, r + c), 0, 0, 0, 0]);
   }
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { if (r < ROWS - 1 && closed(true, c, r)) rect(AVENUE_X[c] - 13, STREET_Z[r] + 5, AVENUE_X[c] + 13, STREET_Z[r + 1] - 5, .15, WALK); if (c < COLS - 1 && closed(false, c, r)) rect(AVENUE_X[c] + 7, STREET_Z[r] - 9, AVENUE_X[c + 1] - 7, STREET_Z[r] + 9, .15, WALK); }
@@ -721,10 +742,10 @@ part("ground", () => {
   for (const s of STREETS) if (s) {
     const up = s.d % 2 === 1, sides = s.both ? [1] : [-1, 1], n = Math.max(1, Math.round(s.len / (up ? 30 : 36))), at = (t, k) => [s.x + s.ux * t - s.uz * k, s.z + s.uz * t + s.ux * k];
     for (const side of sides) {
-      if (up || side === (s.from % 2 ? 1 : -1) || s.both) for (let i = 0; i < n; i++) { const t = (i + .5) / n * s.len, [x, z] = at(t, side * (s.half + 1)), [gx, gz] = at(t, side * (s.half - 1.6)); plainBox(x, z, 1, 0, .2, .2, 0, 8.8, POST); plainBox((x + gx) / 2, (z + gz) / 2, s.uz, -s.ux, 2.8, .14, 8.7, 8.86, POST); lamps.push([gx, 8.6, gz, 1, .77, .52, up ? 1.05 : .8, up ? 21 : 18]); }
+      if (up || side === (s.from % 2 ? 1 : -1) || s.both) for (let i = 0; i < n; i++) { const t = (i + .5) / n * s.len, [x, z] = at(t, side * (s.half + 1)), [gx, gz] = at(t, side * (s.half - 1.6)); small.push(() => { plainBox(x, z, 1, 0, .2, .2, 0, 8.8, POST); plainBox((x + gx) / 2, (z + gz) / 2, s.uz, -s.ux, 2.8, .14, 8.7, 8.86, POST); }); lamps.push([gx, 8.6, gz, 1, .77, .52, up ? 1.05 : .8, up ? 21 : 18]); }
       for (let t = 9; t < s.len - 8; t += 6.1) { const k = Math.round(t); if (luck(s.id * 2 + side, k) < .8) { let paint = 1 + Math.floor(luck(s.id + side, k + 7) * 9000); while (paint * .6180339 % 1 < .38 && paint % 9) paint++; const [x, z] = at(t, side * (s.half - 1.15)); parked.push([x, z, s.ux, s.uz, paint, 0, 8, 1]); } }
     }
-    const [px, pz] = at(s.len + 5 + (up ? halfOf(false, Math.floor(s.to / COLS)) : halfOf(true, s.to % COLS)) * 2 + .6, s.half + .9); s.mast = [px, pz]; s.reach = s.half + .9 - laneAt(s, (s.lanes - 1) / 2); plainBox(px, pz, 1, 0, .24, .24, 0, 6.6, POST); plainBox(px + s.uz * s.reach / 2, pz - s.ux * s.reach / 2, s.uz, -s.ux, s.reach, .16, 6.3, 6.46, POST); plainBox(px + s.uz * s.reach, pz - s.ux * s.reach, s.ux, s.uz, .5, .5, 5.0, 6.5, YELLOW);
+    const [px, pz] = at(s.len + 5 + (up ? halfOf(false, Math.floor(s.to / COLS)) : halfOf(true, s.to % COLS)) * 2 + .6, s.half + .9); s.mast = [px, pz]; s.reach = s.half + .9 - laneAt(s, (s.lanes - 1) / 2); small.push(() => { plainBox(px, pz, 1, 0, .24, .24, 0, 6.6, POST); plainBox(px + s.uz * s.reach / 2, pz - s.ux * s.reach / 2, s.uz, -s.ux, s.reach, .16, 6.3, 6.46, POST); plainBox(px + s.uz * s.reach, pz - s.ux * s.reach, s.ux, s.uz, .5, .5, 5.0, 6.5, YELLOW); });
     if (luck(s.id, 300) < .10) steam.push([...at(s.len * luck(s.id, 301), 0), luck(s.id, 302)]);
   }
   // The Queensboro Bridge
@@ -733,6 +754,7 @@ part("ground", () => {
   for (let i = 0; i < 4; i++) for (const k of [-13, 13]) { const a = tow[i], b = tow[i + 1] ?? 2400, n = 10, f = (t) => 50 + 52 * Math.pow(Math.abs(2 * t - 1), 1.7); for (let j = 0; j < n; j++) { const x = (t) => mix(a, b, t), t0 = j / n, t1 = (j + 1) / n; if (i === 3 && t0 > .5) break; bar([x(t0), f(t0), Z + k], [x(t1), f(t1), Z + k], 1.7, STEEL); bar([x(t0), 41, Z + k], [x(t0), f(t0), Z + k], 1, STEEL); bar([x(t0), j % 2 ? f(t0) : 41, Z + k], [x(t1), j % 2 ? 41 : f(t1), Z + k], .9, STEEL); STATIC.push([x(t0), f(t0) + 1.5, Z + k, 1.3, 1.9, 1.5, 1, 0]); } }
   for (const x of [1400, 1440]) plainBox(x, Z, 1, 0, 90, 22, 0, 38 - (1440 - x) * .2, STEEL);
 });
+part("posts", () => { for (const act of small) act(); small = []; });
 part("car", () => {
   const PAINT = [0, 0, 0, 2], GLASS = [0, 0, 0, 3], SIGN = [0, 0, 0, 4], DARK = [0, 0, 0, 5], w = .93, line = [[-2.28, .34, 0], [-2.34, .72, 0], [-2.22, .98, 0], [-1.62, 1.04, 1], [-1.02, 1.45, 0], [.28, 1.47, 1], [1.02, 1.02, 0], [2.05, .88, 0], [2.32, .66, 0], [2.3, .34, 0]], half = (y) => w * (y > 1.02 ? 1 - (y - 1.02) * .42 : 1);
   for (let i = 0; i + 1 < line.length; i++) { const [x0, y0, g] = line[i], [x1, y1] = line[i + 1], n = unit([-(y1 - y0), x1 - x0, 0]); quad([x0, y0, -half(y0)], [x1, y1, -half(y1)], [x1, y1, half(y1)], [x0, y0, half(y0)], n, PLAIN, g ? GLASS : PAINT); }
@@ -744,10 +766,9 @@ part("small", () => { const B = (x0, x1, w0, w1, y0, y1, d) => { const p = [[x0,
 part("sheet", () => { const p = box(0, 0, 1, 1); walls(p, p, 0, 1, NONE, 0, PLAIN); lid(p, 1, NONE, PLAIN, [0, 1, 2, 0, 2, 3]); });
 part("tree", () => { const blob = (x, y, z, r, N, M) => { const v = (i, j) => { const a = i / N * 6.2832, b = j / M * 3.1416, s = Math.sin(b); return [Math.cos(a) * s, Math.cos(b), Math.sin(a) * s]; }; for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) { const q = [v(i, j), v(i + 1, j), v(i + 1, j + 1), v(i, j + 1)]; for (const k of j === 0 ? [0, 2, 3] : j === M - 1 ? [0, 1, 2] : [0, 1, 2, 0, 2, 3]) point(add([x, y, z], q[k], r * (1 + .16 * Math.sin(i * 5 + j * 3))), q[k], NONE, LEAF); } }; plainBox(0, 0, 1, 0, .5, .5, 0, 5, [.05, .04, .03, 0]); blob(0, 7.4, 0, 3.3, 6, 4); blob(1.6, 6, 1, 2.3, 5, 3); blob(-1.4, 6.1, -1.1, 2.4, 5, 3); });
 // Far away: every building is one box, with its real size and height
-const FAR = (() => { const a = unpack(MAP_DATA.fx, Int16Array), b = unpack(MAP_DATA.fs, Uint8Array), o = new Float32Array(MAP_DATA.far * 8); for (let i = 0; i < MAP_DATA.far; i++) o.set([a[i * 2], a[i * 2 + 1], b[i * 4], b[i * 4 + 1], b[i * 4 + 2] * 2.2, b[i * 4 + 3] / 255 * Math.PI, i, luck(i, 77)], i * 8); return o; })();
-// The lights of the harbor's tallest: One World Trade Center stands among the far boxes
 // Parked cars, sorted into squares, so that only the near ones are drawn
-const TILES = (() => { const t = new Map(); for (const p of parked) { const k = Math.floor(p[0] / 260) * 100 + Math.floor(p[1] / 260); if (!t.has(k)) t.set(k, []); t.get(k).push(p); } const out = []; let at = 0; parked.length = 0; for (const list of t.values()) { out.push({ x: list.reduce((a, p) => a + p[0], 0) / list.length, z: list.reduce((a, p) => a + p[1], 0) / list.length, from: at, n: list.length }); parked.push(...list); at += list.length; } return out; })();
+function sorted(list, w, high, px = 0, pz = 1) { const t = new Map(), out = []; for (const q of list) { const k = squareOf(q[px], q[pz], w); if (!t.has(k)) t.set(k, []); t.get(k).push(q); } let at = 0; list.length = 0; for (const g of t.values()) { const x = g.reduce((a, q) => a + q[px], 0) / g.length, z = g.reduce((a, q) => a + q[pz], 0) / g.length; g.sort(() => Math.random() - .5); out.push({ x, y: high, z, r: Math.max(...g.map((q) => Math.hypot(q[px] - x, q[pz] - z))) + high, from: at, n: g.length }); list.push(...g); at += g.length; } return out; }
+const PARKED = sorted(parked, 260, 1), TREES = sorted(trees, 260, 6), FAR = [], FARS = (() => { const a = unpack(MAP_DATA.fx, Int16Array), b = unpack(MAP_DATA.fs, Uint8Array); for (let i = 0; i < MAP_DATA.far; i++) FAR.push([a[i * 2], a[i * 2 + 1], b[i * 4], b[i * 4 + 1], b[i * 4 + 2] * 2.2, b[i * 4 + 3] / 255 * Math.PI, i, luck(i, 77)]); return sorted(FAR, 900, 60); })();
 
 const MID = "0.,-50."; // the middle of the map of light
 // ---- Shaders ----
@@ -761,20 +782,20 @@ vec3 haze(vec3 d){ float up=max(d.y,0.),w=pow(max(0.,dot(normalize(vec3(d.x,0,d.
 `;
 const MAP = 3400;             // meters across the map of light
 const SHADERS = {
-  solid: [`layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=2) in vec4 aData; layout(location=3) in float aKind;
+  solid: [`layout(location=0) in vec3 aPos; layout(location=1) in vec4 aTurn; layout(location=2) in vec4 aData;
 layout(location=4) in vec4 iA; layout(location=5) in vec4 iB; uniform mat4 uView; uniform float uFlip,uTall,uClock; uniform int uWhat; uniform sampler2D uLit,uInfo;
 out vec3 vP,vN; out vec4 vD; flat out int vK; flat out float vLevel; flat out vec4 vI,vInfo;
-void main(){ vec3 p=aPos,n=aNor; vD=aData; vK=int(aKind+.5); vI=vec4(0); vLevel=0.; vInfo=vec4(0);
+void main(){ vec3 p=aPos,n=aTurn.xyz; vD=aData; vK=int(aTurn.w*127.+.5); vI=vec4(0); vLevel=0.; vInfo=vec4(0);
 if(uWhat==1||uWhat==5){ vec2 u=iA.zw; float s=smoothstep(0.,.5,iB.w),k=fract(iB.x*.6180339); p*=s; if(k>=.38&&k<.56){ p.y*=1.24; p.x*=1.05; } if(aData.w>3.5&&aData.w<4.5&&k>=.38) p*=0.; p=vec3(iA.x+u.x*p.x-u.y*p.z,p.y,iA.y+u.y*p.x+u.x*p.z); n=vec3(u.x*n.x-u.y*n.z,n.y,u.y*n.x+u.x*n.z); vI=iB; }
 if(uWhat==2){ float a=iB.x,c=cos(a),s=sin(a); p*=vec3(iB.y,iA.w,iB.y*.68); p=vec3(c*p.x-s*p.z,p.y,s*p.x+c*p.z)+iA.xyz; n=vec3(c*n.x-s*n.z,n.y,s*n.x+c*n.z); vD=vec4(aPos.x+.5,aPos.z+.5,aPos.y,0); vI=vec4(iB.zw,0,0); vK=9; }
 if(uWhat==3){ float a=iA.w*40.,c=cos(a),s=sin(a); p=vec3(c*p.x-s*p.z,p.y,s*p.x+c*p.z)*iA.z; p.xz+=iA.xy; n=vec3(c*n.x-s*n.z,n.y,s*n.x+c*n.z); vI=vec4(iA.w,0,0,0); }
 if(uWhat==4){ float c=cos(iB.y),s=sin(iB.y),H=iB.x; vec3 q=vec3(p.x*iA.z,p.y*H,p.z*iA.w); bool top=n.y>.5; float dim=abs(n.x)>.5?iA.w:iA.z,al=abs(n.x)>.5?p.z:p.x; float st=H>90.?(iB.w<.5?2.:3.):iB.w<.55?0.:1.; p=vec3(c*q.x-s*q.z,q.y,s*q.x+c*q.z)+vec3(iA.x,0,iA.y); n=vec3(c*n.x-s*n.z,n.y,s*n.x+c*n.z); vK=top?5:4; vLevel=.22+.32*fract(iB.w*7.); vInfo=vec4(H,H>200.&&iB.w<.6?2.:0.,iB.w,0); vD=top?vec4(iB.w,0,iB.z+9000.,0):vec4((al+.5)*floor(dim/2.8+1.),q.y,iB.z+9000.,st); }
-else if(vK==4||vK==5||vK==8){ int id=int(aData.z+.5); ivec2 at=ivec2(id&127,id>>7); vLevel=texelFetch(uLit,at,0).r; vInfo=texelFetch(uInfo,at,0); }
+else if(vK==4||vK==5||vK==8){ float high=floor((aData.w+.5)/100.); vD.zw=vec2(aData.z+high*1024.,aData.w-high*100.); int id=int(vD.z+.5); ivec2 at=ivec2(id&127,id>>7); vLevel=texelFetch(uLit,at,0).r; vInfo=texelFetch(uInfo,at,0); }
 if(uWhat==0&&(vK==4||vK==5||vK==6||vK==8||vK==10)) p.y*=uTall; if(uWhat==4) p.y*=uTall;
 vP=p; vN=n; gl_Position=uView*vec4(p.x,p.y*uFlip,p.z,1); }`,
 `in vec3 vP,vN; in vec4 vD; flat in int vK; flat in float vLevel; flat in vec4 vI,vInfo; out vec4 o;
-uniform vec3 uEye; uniform sampler2D uMap,uMirror; uniform vec2 uSize; uniform float uClock,uFlip; uniform int uWhat;
-vec3 lightAt(vec2 p){ vec2 q=(p-vec2(${MID}))/${MAP}.+.5; vec2 e=smoothstep(.5,.47,abs(q-.5)); return texture(uMap,q).rgb*e.x*e.y; }
+uniform vec3 uEye; uniform sampler2D uMap,uStill,uMirror; uniform vec2 uSize; uniform float uClock,uFlip; uniform int uWhat;
+vec3 lightAt(vec2 p){ vec2 q=(p-vec2(${MID}))/${MAP}.+.5; vec2 e=smoothstep(.5,.47,abs(q-.5)); return (texture(uMap,q).rgb+texture(uStill,q).rgb)*e.x*e.y; }
 vec3 mirror(vec2 off,vec3 r){ vec4 m=texture(uMirror,gl_FragCoord.xy/uSize+off); return m.rgb+haze(r)*(1.-min(m.a,1.)); }
 float line(float x,float w){ float f=fwidth(x); return 1.-smoothstep(w-f,w+f,abs(x)); }
 // A room behind the window. The ray goes on into the building until it meets a wall, the floor or the ceiling.
@@ -787,7 +808,7 @@ vec3 v=vP-uEye; float far=length(v); v/=far; vec3 n=normalize(vN),c=vec3(0),r=re
 float west=max(dot(n,normalize(vec3(-.93,.12,-.37))),0.); vec3 sky=mix(vec3(.020,.021,.030),vec3(.044,.060,.112),n.y*.5+.5)+vec3(.105,.044,.022)*west*west;
 if(vK==0||vK==1||vK==7){
   float grain=noise(vP.xz*3.)*.5+noise(vP.xz*.7)*.5, keep=1.-smoothstep(150.,900.,far); vec3 base=vK==0?vec3(.050,.052,.058):vK==1?vec3(.115,.112,.108):vD.x>.5?vec3(.042,.075,.030):vec3(.026,.046,.022); base*=.72+.56*mix(.5,grain,keep);
-  if(vK==1){ vec2 g=abs(fract(vP.xz/1.55)-.5); base*=1.-.28*keep*(1.-smoothstep(0.,.04,min(.5-g.x,.5-g.y))); if(vD.z>vD.x){ vec2 e=min(vP.xz-vD.xy,vD.zw-vP.xz); float k=min(e.x,e.y); base=mix(vec3(.17,.17,.165),base,smoothstep(.22,.30,k)); } }
+  if(vK==1){ vec2 g=abs(fract(vP.xz/1.55)-.5); base*=1.-.28*keep*(1.-smoothstep(0.,.04,min(.5-g.x,.5-g.y))); if(vD.x+vD.z>.5){ vec2 e=min(vD.xy,vD.zw); float k=min(e.x,e.y); base=mix(vec3(.17,.17,.165),base,smoothstep(.22,.30,k)); } }
   float kind=mod(vD.w+.5,10.)-.5,lanes=floor(vD.w/10.+.05);
   if(vK==0&&(kind<1.5||kind>3.5)){ float a=vD.x,t=vD.y,L=vD.z,m=0.,H=abs(a)/max(abs(a),.001),end=min(t,L-t); vec3 paint=vec3(.50,.49,.46); float w=lanes>2.5?3.5:3.3;
     float stop=step(1.,1.); 
@@ -844,13 +865,13 @@ else if(vK==8){ // the crown of the Chrysler Building
 else if(vK==10){ // a screen on Times Square. No real ads, only colors that move.
   vec2 q=vD.xy; float s=floor(vD.z+.5),asp=vD.w,step_=floor(uClock/7.+rnd(vec2(s,1.),40.)*7.),a=rnd(vec2(s,step_),41.),b=rnd(vec2(s,step_),42.),t=uClock; vec3 A=.5+.5*cos(6.283*(a+vec3(0,.33,.67))),B=.5+.5*cos(6.283*(a+.35+b*.3+vec3(0,.33,.67))); vec2 p=vec2(q.x*asp,q.y); vec3 col;
   if(b<.22) col=mix(A,B,smoothstep(.2,.8,q.y+.25*sin(q.x*6.+t))); else if(b<.42){ float d=length(p-vec2(asp*(.5+.3*sin(t*.6)),.5)); col=mix(A,B,smoothstep(.02,.0,abs(fract(d*3.-t*.5)-.5)-.25)); } else if(b<.6) col=mix(A*.25,vec3(1.),step(q.y,.15+.75*abs(sin(floor(p.x*9.)*1.7+t*1.6)))*step(.15,fract(p.x*9.))); else if(b<.8){ vec2 g=floor(p*7.); col=mix(A,B,rnd(g+floor(t*2.)*3.,43.)); } else { col=mix(vec3(1.),A,step(.5,fract((p.x+p.y)*2.-t*.4))); col=mix(col,B,step(length((p-vec2(asp*.5,.5))*vec2(1.,1.4)),.26)); }
-  vec2 e=min(q,1.-q)*vec2(asp,1.); float frame=step(.03,min(e.x,e.y)); float px=1.-.25*(1.-smoothstep(.0,.6,fwidth(q.y)*90.))*step(.5,fract(q.y*90.)); col=mix(col,vec3(dot(col,vec3(.33))),.38); if(a>.72) col=mix(vec3(.85,.08,.07),vec3(1.,.93,.84),dot(col,vec3(.33))); c=mix(vec3(.02),col*col*1.45*px,frame); }
+  vec2 e=min(q,1.-q)*vec2(asp,1.); float frame=step(.03,min(e.x,e.y)); float px=1.-.25*(1.-smoothstep(.0,.6,fwidth(q.y)*90.))*step(.5,fract(q.y*90.)); col=mix(col,vec3(dot(col,vec3(.33))),.38); if(a>.72) col=mix(vec3(.85,.08,.07),vec3(1.,.93,.84),dot(col,vec3(.33))); c=mix(vec3(.02),col*col*.95*px,frame); }
 else if(vK==11){ vec3 leaf=mix(vec3(.040,.062,.024),vec3(.085,.066,.020),step(.72,vI.x)*.8); c=leaf*(sky*2.2*(.45+.55*n.y)+lightAt(vP.xz)*1.5*exp(-vP.y/9.)); }
 else if(vK==9){ vec2 q=vD.xy; float up=step(.5,n.y); float flap=up*(line(q.y-.5+abs(q.x-.5)*.9-.06,.018)); vec3 paper=mix(mix(vec3(.80,.86,1.),vec3(1.,.70,.28),smoothstep(0.,.5,vI.x)),vec3(1.,.17,.12),smoothstep(.5,1.,vI.x)); c=paper*(.34+.30*up-.08*max(-n.y,0.)-.2*flap)*(.8+.45*smoothstep(.4,1.,vI.x)); o=vec4(c*vI.y,vI.y); return; }
 else{ vec3 b=vD.rgb; bool car=vD.w>1.5; if(car){ float k=fract(vI.x*.6180339); b=k<.38?vec3(.62,.36,.012):k<.56?vec3(.016):k<.68?vec3(.36):k<.80?vec3(.13,.135,.15):k<.88?vec3(.20,.025,.02):k<.95?vec3(.02,.05,.15):vec3(.03); }
   if(vD.w>2.5&&vD.w<3.5) b=vec3(.012,.015,.020); if(vD.w>4.5) b=vec3(.012); vec3 L=lightAt(vP.xz); c=b*(L*2.0*exp(-vP.y/14.)+sky*1.4*(.6+.4*n.y)); if(car&&vD.w<4.){ float f0=vD.w>2.5?.10:.05; vec3 R=reflect(v,n); c+=(haze(vec3(R.x,abs(R.y),R.z))*.7+L*.16*max(R.y,0.))*(f0+.8*pow(1.-max(dot(-v,n),0.),4.)); } if(vD.w>3.5&&vD.w<4.5) c=vec3(1.7,1.45,.95)*(vI.z>7.5?.0:1.)+b*.1; if(!car) c+=vD.rgb*vD.w; }
 float fog=1.-exp(-pow(far/11500.,1.5)); c=mix(c,haze(vec3(v.x,max(v.y,.004),v.z)),fog); o=vec4(c,1); }`],
-  sky: [`void main(){ vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.; gl_Position=vec4(p,.9999,1); }`,
+  sky: [`void main(){ vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.; gl_Position=vec4(p,1,1); }`,
 `uniform vec3 uX,uY,uZ; uniform vec2 uTan,uSize; uniform float uShift,uClock; out vec4 o; void main(){ vec2 p=gl_FragCoord.xy/uSize*2.-1.; p.y-=uShift; vec3 d=normalize(uX*p.x*uTan.x+uY*p.y*uTan.y-uZ); vec3 c=haze(d); if(d.y>.01){ vec2 q=d.xz/(d.y+.10)*1.1+uClock*.0015; float n=noise(q*1.3)*.5+noise(q*2.9+4.)*.28+noise(q*6.1)*.14+noise(q*13.)*.08; float k=smoothstep(.50,.80,n)*smoothstep(.01,.14,d.y); float w=pow(max(0.,dot(normalize(d.xz),vec2(-.93,-.37)))*.5+.5,3.); c=mix(c,mix(vec3(.050,.056,.095),vec3(.42,.17,.10),w*exp(-d.y*3.5)),k*.62); }
  vec2 q=vec2(atan(d.x,d.z)*160.,d.y*200.); c+=vec3(.8,.85,1.)*step(.990,rnd(q,2.))*smoothstep(.20,0.,length(fract(q)-.5))*smoothstep(.25,.6,d.y)*.30; o=vec4(c,1); }`],
   // Light on the ground, seen straight from above
@@ -873,7 +894,15 @@ float d=length(uEye-p), least=d*uPix*1.5; vC*=s>least?1.:pow(s/least,1.15); s=ma
 void main(){ vec2 p=gl_FragCoord.xy/uSize,e=1./uSize; if(uMode==0){ o=vec4(at(p)*uGain,1); return; }
 if(uMode==1){ vec3 c=(at(p+e*vec2(-.5,-.5))+at(p+e*vec2(.5,-.5))+at(p+e*vec2(-.5,.5))+at(p+e*vec2(.5,.5)))*.25; if(uGain>0.){ float l=max(c.r,max(c.g,c.b)); c*=smoothstep(.45,1.7,l); } o=vec4(c,1); return; }
 vec3 c=at(p)*4.; for(int i=0;i<4;i++){ vec2 d=vec2(i<2?1:-1,(i&1)==0?1:-1); c+=at(p+e*d*.75)*2.+at(p+e*vec2(d.x*(float(i&1)),d.y*(1.-float(i&1)))*1.5); } o=vec4(c/16.*uGain,1); }`],
-  last: [`void main(){ vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.; gl_Position=vec4(p,0,1); }`, `uniform sampler2D uA,uG; uniform vec2 uSize; out vec4 o; void main(){ vec2 p=gl_FragCoord.xy/uSize; vec3 c=texture(uA,p).rgb+texture(uG,p).rgb*.55; c*=1.45; c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14); vec2 q=p-.5; c*=1.-dot(q,q)*.55; c=pow(clamp(c,0.,1.),vec3(1./2.2)); c+=(rnd(uvec3(gl_FragCoord.xy,1))-.5)/190.; o=vec4(c,1); }`],
+  last: [`void main(){ vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.; gl_Position=vec4(p,0,1); }`, `uniform sampler2D uA,uG; uniform vec2 uSize; uniform int uMode; out vec4 o;
+vec3 at(vec2 p){ vec3 c=texture(uA,p).rgb*1.45; c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14); return pow(clamp(c,0.,1.),vec3(1./2.2)); } float lum(vec3 c){ return dot(c,vec3(.3,.59,.11)); }
+void main(){ vec2 p=gl_FragCoord.xy/uSize,e=1./uSize; vec3 c;
+if(uMode==1){ // finds edges by their brightness and blurs along them, never across
+  vec3 m=at(p); float a=lum(at(p+e*vec2(-1,-1))),b=lum(at(p+e*vec2(1,-1))),d=lum(at(p+e*vec2(-1,1))),f=lum(at(p+e)),l=lum(m),lo=min(l,min(min(a,b),min(d,f))),hi=max(l,max(max(a,b),max(d,f)));
+  if(hi-lo<max(.04,hi*.11)) c=m; else { vec2 g=vec2(-((a+b)-(d+f)),(a+d)-(b+f)); float k=1./(min(abs(g.x),abs(g.y))+max((a+b+d+f)*.031,.008)); g=clamp(g*k,-6.,6.)*e; vec3 A=.5*(at(p+g*(1./3.-.5))+at(p+g*(2./3.-.5))),B=A*.5+.25*(at(p-g*.5)+at(p+g*.5)); float q=lum(B); c=q<lo||q>hi?A:B; }
+  vec3 raw=texture(uA,p).rgb+texture(uG,p).rgb*.55; raw*=1.45; vec3 with=pow(clamp((raw*(2.51*raw+.03))/(raw*(2.43*raw+.59)+.14),0.,1.),vec3(1./2.2)); c+=with-m;
+} else { c=texture(uA,p).rgb+texture(uG,p).rgb*.55; c*=1.45; c=pow(clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.),vec3(1./2.2)); }
+vec2 q=p-.5; c*=pow(1.-dot(q,q)*.55,.4545); c+=(rnd(uvec3(gl_FragCoord.xy,1))-.5)/190.; o=vec4(c,1); }`],
 };
 const programs = {};
 function build(name) {
@@ -890,18 +919,29 @@ function use(name, set) {
 }
 
 // ---- Sheets to draw on ----
-let W = 1, H = 1, fine = 1, view = null, deep = false, shapes = {}, buffers = {}, lit, info, litNow, litWant, map, mapStill;
-function picture(w, h, filter = gl.LINEAR) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, deep ? gl.RGBA16F : gl.RGBA8, w, h, 0, gl.RGBA, deep ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, filter); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); return t; }
-function sheet(w, h, depth) { w = Math.max(1, Math.round(w)); h = Math.max(1, Math.round(h)); const f = gl.createFramebuffer(), t = picture(w, h), o = { f, t, w, h }; gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); if (depth) { o.d = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, o.d); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, o.d); } return o; }
+let W = 1, H = 1, view = null, deep = false, shapes = {}, buffers = {}, lit, info, litNow, litWant, map, mapStill;
+const slimFormat = () => (deep ? gl.R11F_G11F_B10F : gl.RGBA8);
+function picture(w, h, filter = gl.LINEAR, alpha = false) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, alpha && deep ? gl.RGBA16F : slimFormat(), w, h, 0, alpha || !deep ? gl.RGBA : gl.RGB, deep ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, filter); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); return t; }
+function sheet(w, h, depth, alpha = false) { w = Math.max(1, Math.round(w)); h = Math.max(1, Math.round(h)); const f = gl.createFramebuffer(), t = picture(w, h, gl.LINEAR, alpha), o = { f, t, w, h }; gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); if (depth) { o.d = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, o.d); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, o.d); } return o; }
 function drop(o) { if (!o) return; gl.deleteFramebuffer(o.f); if (o.t) gl.deleteTexture(o.t); if (o.d) gl.deleteRenderbuffer(o.d); if (o.c) gl.deleteRenderbuffer(o.c); }
+/** How much is drawn. The page starts with "standard" and takes away more if the pictures come too slowly. */
+const LEVELS = [
+  { name: "High", pixels: 3.2e6, smooth: 4, mirror: .5, small: 1500, parked: 1300, trees: 1, every: 1 },
+  { name: "Standard", pixels: 1.9e6, smooth: 0, mirror: .34, small: 750, parked: 750, trees: .7, every: 1 },
+  { name: "Light", pixels: 1.1e6, smooth: 0, mirror: .25, small: 420, parked: 450, trees: .45, every: 2 },
+  { name: "Low", pixels: 7e5, smooth: 0, mirror: 0, small: 220, parked: 260, trees: .3, every: 3 },
+  { name: "Lowest", pixels: 4e5, smooth: 0, mirror: 0, small: 0, parked: 0, trees: .15, every: 4 },
+];
+let level = 1, chosenLevel = "auto";
 function stage() {
-  W = innerWidth; H = innerHeight; const d = Math.min(devicePixelRatio || 1, 2) * fine, w = Math.max(2, Math.round(W * d)), h = Math.max(2, Math.round(H * d)), k = Math.min(2, devicePixelRatio || 1);
+  W = innerWidth; H = innerHeight; const L = LEVELS[level], d = Math.min(devicePixelRatio || 1, 2, Math.sqrt(L.pixels / (W * H))), w = Math.max(2, Math.round(W * d)), h = Math.max(2, Math.round(H * d)), k = Math.min(1.5, devicePixelRatio || 1);
   canvas.width = w; canvas.height = h; words.width = W * k; words.height = H * k; pen.setTransform(k, 0, 0, k, 0, 0);
-  if (view) { drop(view.scene); drop(view.mirror); drop(view.ms); view.rungs.forEach(drop); }
-  view = { w, h, scene: sheet(w, h), mirror: sheet(w / 2, h / 2, true), rungs: [] };
-  const many = Math.min(4, gl.getInternalformatParameter(gl.RENDERBUFFER, deep ? gl.RGBA16F : gl.RGBA8, gl.SAMPLES)[0] ?? 0), ms = { f: gl.createFramebuffer(), c: gl.createRenderbuffer(), d: gl.createRenderbuffer() }; gl.bindFramebuffer(gl.FRAMEBUFFER, ms.f);
-  gl.bindRenderbuffer(gl.RENDERBUFFER, ms.c); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, many, deep ? gl.RGBA16F : gl.RGBA8, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, ms.c);
-  gl.bindRenderbuffer(gl.RENDERBUFFER, ms.d); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, many, gl.DEPTH_COMPONENT24, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, ms.d); view.ms = ms;
+  if (view) { if (view.ms !== view.scene) drop(view.ms); drop(view.scene); drop(view.mirror); view.rungs.forEach(drop); }
+  view = { w, h, scene: sheet(w, h, !L.smooth), mirror: sheet(L.mirror ? w * L.mirror : 1, L.mirror ? h * L.mirror : 1, true, true), rungs: [] };
+  if (!L.smooth) view.ms = view.scene; else {
+  const many = Math.min(L.smooth, gl.getInternalformatParameter(gl.RENDERBUFFER, slimFormat(), gl.SAMPLES)[0] ?? 0), ms = { f: gl.createFramebuffer(), c: gl.createRenderbuffer(), d: gl.createRenderbuffer() }; gl.bindFramebuffer(gl.FRAMEBUFFER, ms.f);
+  gl.bindRenderbuffer(gl.RENDERBUFFER, ms.c); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, many, slimFormat(), w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, ms.c);
+  gl.bindRenderbuffer(gl.RENDERBUFFER, ms.d); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, many, gl.DEPTH_COMPONENT24, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, ms.d); view.ms = ms; }
   for (let i = 1; i <= 5; i++) view.rungs.push(sheet(w >> i, h >> i));
 }
 const FLOATS = { car: 8, light: 8, sheet: 8 };
@@ -909,9 +949,9 @@ function prepare() {
   deep = !!gl.getExtension("EXT_color_buffer_float"); gl.getExtension("OES_texture_float_linear");
   for (const name in SHADERS) programs[name] = build(name);
   shapes.empty = gl.createVertexArray();
-  const solid = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, solid); gl.bufferData(gl.ARRAY_BUFFER, mesh.subarray(0, used), gl.STATIC_DRAW); mesh = null;
+  const solid = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, solid); gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(mesh, 0, used * 24), gl.STATIC_DRAW); mesh = places = bytes = halves = null;
   const fixed = (list) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, list instanceof Float32Array ? list : new Float32Array(list.flat()), gl.STATIC_DRAW); return b; };
-  const ground = () => { gl.bindBuffer(gl.ARRAY_BUFFER, solid); [[0, 3, 0], [1, 3, 12], [2, 4, 24], [3, 1, 40]].forEach(([i, n, at]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 44, at); }); };
+  const ground = () => { gl.bindBuffer(gl.ARRAY_BUFFER, solid); [[0, 3, gl.FLOAT, 0], [1, 4, gl.BYTE, 12], [2, 4, gl.HALF_FLOAT, 16]].forEach(([i, n, type, at]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, type, type === gl.BYTE, 24, at); }); };
   const each = (first, buffer) => { gl.bindBuffer(gl.ARRAY_BUFFER, buffer); for (let i = 0; i < 2; i++) { gl.enableVertexAttribArray(first + i); gl.vertexAttribPointer(first + i, 4, gl.FLOAT, false, 32, i * 16); gl.vertexAttribDivisor(first + i, 1); } };
   const shape = (make) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); make(); gl.bindVertexArray(null); return v; };
   const room = (n) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, n * 32, gl.DYNAMIC_DRAW); return b; };
@@ -926,7 +966,7 @@ function prepare() {
   lit = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, lit); litNow = new Float32Array(8192); litWant = new Float32Array(8192); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, 128, 64, 0, gl.RED, gl.FLOAT, litNow); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
   info = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, info); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 128, 64, 0, gl.RGBA, gl.FLOAT, INFO); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
   // The street lamps never move, so their light on the ground is drawn only once
-  mapStill = sheet(2048, 2048); map = sheet(2048, 2048); gl.bindFramebuffer(gl.FRAMEBUFFER, mapStill.f); gl.viewport(0, 0, 2048, 2048); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); use("pool", { uWhat: 0 }); gl.bindVertexArray(shapes.lampsGlow); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, lamps.length); gl.disable(gl.BLEND);
+  mapStill = sheet(2048, 2048); map = sheet(1024, 1024); gl.bindFramebuffer(gl.FRAMEBUFFER, mapStill.f); gl.viewport(0, 0, 2048, 2048); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); use("pool", { uWhat: 0 }); gl.bindVertexArray(shapes.lampsGlow); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, lamps.length); gl.disable(gl.BLEND);
 }
 
 // ---- The worker with all the actors, and what the page knows about them ----
@@ -949,13 +989,13 @@ const WARM = 130;              // the first seconds go by fast, until the street
 function begin(then) {
   u?.worker?.terminate();
   const no = ++runs, a = new Float32Array((CARS + 1) * 8);
-  u = { no, heard: false, warm: true, pace: { at: 0, wall: wall(), rate: 0 }, a, b: new Float32Array(a.length), seen: new Uint32Array(CARS + 1), turn: 0, times: [0, 0], cars: new Float32Array(CARS * 8), count: 0, lights: new Int32Array(NODES * 4), stack: new Float32Array(NODES), flying: [], down: new Set(), cold: new Set(), reach: 0, first: -1, history: [], inn: 0, out: 0, last: null, picked: 0, card: null, then, plans: [], story: "", full: 0, over: 0 };
+  u = { no, heard: false, warm: true, pace: { at: 0, wall: wall(), rate: 0 }, a, b: new Float32Array(a.length), seen: new Uint32Array(CARS + 1), turn: 0, times: [0, 0], cars: new Float32Array(CARS * 8), index: new Int16Array(CARS + 1).fill(-1), count: 0, lights: new Int32Array(NODES * 4), stack: new Float32Array(NODES), flying: [], down: new Set(), cold: new Set(), reach: 0, first: -1, history: [], inn: 0, out: 0, last: null, picked: 0, card: null, then, plans: [], story: "", full: 0, over: 0 };
   u.pace.rate = rate(); litWant.fill(.3); litWant.fill(0, HOUSES.length);
   $("log").textContent = ""; pickActor(0);
   try {
     u.worker = hire(); u.worker.onmessage = ({ data }) => { if (u?.no === no) hear(data); };
     u.worker.onerror = (e) => { e.preventDefault?.(); if (u?.no !== no) return; if (!u.heard && ways.length > 1) { ways.shift(); begin(then); } else console.error(e.message); };
-    post({ start: { fleet: CARS, flow: +$("traffic").value, pace: u.pace, again: $("again").getAttribute("aria-pressed") === "true" } });
+    post({ start: { letters: mailboxes, fleet: CARS, flow: +$("traffic").value, pace: u.pace, again: $("again").getAttribute("aria-pressed") === "true" } });
   } catch { if (ways.length > 1) { ways.shift(); return begin(then); } }
   say("The evening begins", "Cars leave their garages in Midtown Manhattan. Every car, every traffic light and every building is an actor."); button();
 }
@@ -963,7 +1003,7 @@ const say = (title, words) => { if (u) { if (u.story === title + words) return; 
 function note(kind, words, key) { const li = document.createElement("li"), who = { light: "Light", supervisor: "Supervisor", car: "Car" }[kind]; if (kind === "crash") li.className = "crash"; const b = document.createElement("b"); if (who) { b.textContent = who + (key ? ` ${key}: ` : ": "); li.append(b, words); } else { b.textContent = words; li.append(b); } $("log").prepend(li); while ($("log").children.length > 6) $("log").lastChild.remove(); }
 
 let mailboxes = false;         // the stacks of letters over the crossings
-function showMail(on) { mailboxes = on; $("stacks").setAttribute("aria-pressed", String(on)); $("stacks").textContent = `Mailboxes: ${on ? "on" : "off"}`; }
+function showMail(on) { mailboxes = on; if (u?.worker) post({ letters: on }); $("stacks").setAttribute("aria-pressed", String(on)); $("stacks").textContent = `Mailboxes: ${on ? "on" : "off"}`; }
 $("stacks").addEventListener("click", () => showMail(!mailboxes));
 const SIDE = ["east", "south", "west", "north"];
 const nameId = (id) => (id >= HOUSE ? HOUSES[id - HOUSE].name : id >= LIGHT ? nameOf(id - LIGHT) : `Car ${id}`);
@@ -1043,6 +1083,7 @@ chosen("harm", (key) => { if (!u.warm) HARM.find((h) => h[0] === key)[3](); }); 
 function setSpeed(x) { speed = x; $("speed").textContent = x ? `Speed: ${x}×` : "Paused"; if (u && !u.warm) run_at(rate()); }
 $("again").addEventListener("click", () => { const on = $("again").getAttribute("aria-pressed") !== "true"; supervise(on); note("supervisor", on ? "I listen for DOWN, and start dead actors again" : "I am off. What dies stays dead"); });
 $("gear").addEventListener("click", () => { const s = $("set"); s.hidden = !s.hidden; $("gear").setAttribute("aria-expanded", String(!s.hidden)); room(); });
+$("detail").addEventListener("change", () => { chosenLevel = $("detail").value; slowRuns = -1; setLevel(chosenLevel === "auto" ? 1 : +chosenLevel); });
 $("traffic").addEventListener("change", () => post({ flow: +$("traffic").value }));
 document.addEventListener("visibilitychange", () => { if (u?.worker) { run_at(rate()); before = performance.now(); } });
 $("how").addEventListener("click", () => $("info").showModal()); $("shut").addEventListener("click", () => $("info").close()); $("info").addEventListener("click", (e) => { if (e.target === $("info")) $("info").close(); });
@@ -1068,7 +1109,7 @@ function drawNumbers() {
   const list = LIVE.map((n) => [n, u.lights[n * 4 + 1]]).sort((a, b) => b[1] - a[1]);
   [...$("full").children].forEach((li, i) => { const [n, k] = list[i], b = li.firstChild; b.dataset.n = n; b.className = k >= 24 ? "hot" : k >= FULL ? "warm" : ""; b.setAttribute("aria-pressed", String(u.picked === LIGHT + n)); b.children[0].textContent = nameOf(n); b.children[1].textContent = k; b.children[2].firstChild.style.transform = `scaleX(${clamp(k / 60)})`; });
   const w = chart.clientWidth, h = chart.clientHeight, d = Math.min(2, devicePixelRatio || 1); if (w) { if (chart.width !== Math.round(w * d)) { chart.width = Math.round(w * d); chart.height = Math.round(h * d); } ink.setTransform(d, 0, 0, d, 0, 0); ink.clearRect(0, 0, w, h); const q = u.history, most = Math.max(400, ...q.map((x) => x.mail)) * 1.1, X = (i) => w - (q.length - 1 - i) * w / 329, Y = (m) => h - 1 - m / most * (h - 3); if (q.length > 1) { ink.beginPath(); q.forEach((x, i) => ink.lineTo(X(i), Y(x.mail))); ink.strokeStyle = "#ffc46b"; ink.lineWidth = 2; ink.lineJoin = "round"; ink.stroke(); ink.lineTo(w, h); ink.lineTo(X(0), h); ink.fillStyle = "#ffc46b26"; ink.fill(); } }
-  $("facts").textContent = `${num.format(CARS)} cars, ${LIVE.length} traffic lights, ${num.format(HOUSES.length)} buildings. ${num.format(Math.round(u.persec ?? 0))} letters a second.`;
+  $("facts").textContent = `${num.format(CARS)} cars, ${LIVE.length} traffic lights, ${num.format(HOUSES.length)} buildings. ${num.format(Math.round(u.persec ?? 0))} letters a second. ${Math.round(u.fps ?? 0)} pictures a second, detail: ${LEVELS[level].name.toLowerCase()}.`;
 }
 setInterval(() => { if (!u?.last || document.hidden) return; const t = performance.now(), h = u.last.handled; if (u.tick) u.persec = mix(u.persec ?? 0, (h - u.tick[1]) / (t - u.tick[0]) * 1000, u.persec ? .3 : 1); u.tick = [t, h]; drawNumbers(); drawCard(); }, 250);
 
@@ -1090,7 +1131,7 @@ function look(mode, id) {
 /** Cuts to a new place, like on television. Flying there would go through walls. */
 function cutTo() { cam.at = [...cam.want]; cam.dist = cam.far; if (cam.wtip !== null) cam.tip = cam.wtip; if (cam.wyaw !== null) cam.yaw = cam.wyaw; }
 function aim(dt) {
-  if (cam.mode === "ride") { const i = u.index?.get(cam.ride); if (i === undefined) { if (u.seen[cam.ride] !== u.turn) { const [x, , z] = cam.want; goto(x, z, 300); cam.wtip = .5; say("The car has parked", "It sleeps now, until its building sends it off again."); } } else { const o = i * 8; cam.want = [u.cars[o] + u.cars[o + 2] * 6, 1.6, u.cars[o + 1] + u.cars[o + 3] * 6]; cam.wyaw = Math.atan2(-u.cars[o + 2], -u.cars[o + 3]); } }
+  if (cam.mode === "ride") { const i = u.index[cam.ride]; if (i < 0) { if (u.seen[cam.ride] !== u.turn) { const [x, , z] = cam.want; goto(x, z, 300); cam.wtip = .5; say("The car has parked", "It sleeps now, until its building sends it off again."); } } else { const o = i * 8; cam.want = [u.cars[o] + u.cars[o + 2] * 6, 1.6, u.cars[o + 1] + u.cars[o + 3] * 6]; cam.wyaw = Math.atan2(-u.cars[o + 2], -u.cars[o + 3]); } }
   const k = 1 - Math.exp(-dt * (cam.mode === "ride" ? 7 : 2.4)), slow = 1 - Math.exp(-dt * 2.6);
   for (let i = 0; i < 3; i++) cam.at[i] += (cam.want[i] - cam.at[i]) * k; cam.dist *= Math.exp(Math.log(cam.far / cam.dist) * (1 - Math.exp(-dt * 2.2)));
   if (cam.wtip !== null) { cam.tip += (cam.wtip - cam.tip) * slow; if (Math.abs(cam.wtip - cam.tip) < .003 && cam.mode !== "ride") cam.wtip = null; }
@@ -1104,17 +1145,19 @@ function room() { const f = document.querySelector("footer").getBoundingClientRe
 function project(p) { const m = cam.flat, r = p, w = m[3] * r[0] + m[7] * r[1] + m[11] * r[2] + m[15]; if (w < 1) return null; return [((m[0] * r[0] + m[4] * r[1] + m[8] * r[2] + m[12]) / w * .5 + .5) * W, (.5 - (m[1] * r[0] + m[5] * r[1] + m[9] * r[2] + m[13]) / w * .5) * H, w]; }
 
 // ---- Drawing ----
-let before = 0, slowFrames = 0, frames = 0; const signals = new Float32Array(SIGNALS * 8), sheets = new Float32Array(SHEETS * 8);
+let before = 0, paceSum = 0, paceN = 0, slowRuns = -1, frameNo = 0;
+function setLevel(n) { level = n; stage(); try { if (chosenLevel === "auto") localStorage.setItem("manhattan-detail", n); } catch {} } const signals = new Float32Array(SIGNALS * 8), sheets = new Float32Array(SHEETS * 8);
 function draw(ms) {
   requestAnimationFrame(draw); if (!u || document.hidden || !view) return;
-  if (!asked.has("quality")) { slowFrames = Math.max(0, slowFrames + (ms - before > 30 ? 1 : -.6)); if (++frames > 40 && slowFrames > 26 && fine > .4) { fine = Math.max(.4, fine * .8); slowFrames = 0; frames = 0; stage(); } }
+  // Too slow? Then draw less. It looks at half a second at a time, and leaves out single hiccups.
+  const took = ms - before; if (before && took < 1500) { paceSum += Math.min(took, 250); if (++paceN >= 6 && paceSum > 600) { u.fps = 1000 * paceN / paceSum; if (chosenLevel === "auto" && paceSum / paceN > 27 && ++slowRuns > 1 && level < LEVELS.length - 1) { setLevel(level + 1); slowRuns = -1; } else if (paceSum / paceN <= 27) slowRuns = 0; paceSum = paceN = 0; } }
   const dt = Math.min(.1, (ms - before) / 1000 || .016); before = ms; paint(dt);
 }
 const STEP = 1.5, BASE = 17;  // meters from one sheet to the next, and the height where a stack begins
 function gather(dt) {
   // Cars, between the last two pictures
-  const [t0, t1] = u.times, k = clamp((performance.now() - t1) / Math.max(20, t1 - t0), 0, 1.25), o = u.cars; let n = 0; u.index = new Map();
-  for (let id = 1; id <= CARS; id++) { if (u.seen[id] !== u.turn) continue; const i = id * 8, a = u.a, b = u.b, j = n * 8, jump = Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 90, m = jump ? 1 : k; o[j] = mix(a[i + 1], b[i + 1], m); o[j + 1] = mix(a[i + 2], b[i + 2], m); let x = mix(a[i + 3], b[i + 3], Math.min(1, m)), z = mix(a[i + 4], b[i + 4], Math.min(1, m)); const l = Math.hypot(x, z) || 1; o[j + 2] = x / l; o[j + 3] = z / l; o[j + 4] = id; o[j + 5] = b[i + 5]; o[j + 6] = b[i + 6]; o[j + 7] = b[i + 7]; u.index.set(id, n++); }
+  const [t0, t1] = u.times, k = clamp((performance.now() - t1) / Math.max(20, t1 - t0), 0, 1.25), o = u.cars; let n = 0; u.index.fill(-1);
+  for (let id = 1; id <= CARS; id++) { if (u.seen[id] !== u.turn) continue; const i = id * 8, a = u.a, b = u.b, j = n * 8, jump = Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 90, m = jump ? 1 : k; o[j] = mix(a[i + 1], b[i + 1], m); o[j + 1] = mix(a[i + 2], b[i + 2], m); let x = mix(a[i + 3], b[i + 3], Math.min(1, m)), z = mix(a[i + 4], b[i + 4], Math.min(1, m)); const l = Math.hypot(x, z) || 1; o[j + 2] = x / l; o[j + 3] = z / l; o[j + 4] = id; o[j + 5] = b[i + 5]; o[j + 6] = b[i + 6]; o[j + 7] = b[i + 7]; u.index[id] = n++; }
   u.count = n; gl.bindBuffer(gl.ARRAY_BUFFER, buffers.cars); gl.bufferSubData(gl.ARRAY_BUFFER, 0, o, 0, n * 8);
   // Signals
   let g = 0; const spot = (x, y, z, s, r, gr, b) => { if (g < SIGNALS) signals.set([x, y, z, s, r, gr, b, 0], g++ * 8); }, t = performance.now() / 1000;
@@ -1128,51 +1171,63 @@ function gather(dt) {
   const now = performance.now(); u.flying = u.flying.filter((f) => now - f.at < 620); if (mailboxes) for (const f of u.flying) { const q = (now - f.at) / 620, e = q * q * (3 - 2 * q), [x, z] = POINTS[f.to], top = BASE + u.stack[f.to] * STEP; page(mix(f.x, x, e), mix(2, top, e) + Math.sin(q * 3.1416) * 9, mix(f.z, z, e), .25 + (1 - q) * 3, 0, .9, wide * .6); }
   gl.bindBuffer(gl.ARRAY_BUFFER, buffers.sheets); gl.bufferSubData(gl.ARRAY_BUFFER, 0, sheets, 0, h * 8); u.sheets = h;
   // Windows
-  for (let i = 0; i < HOUSES.length; i++) { const d = litWant[i] - litNow[i]; litNow[i] = Math.abs(d) < .002 ? litWant[i] : litNow[i] + d * (1 - Math.exp(-dt * (litWant[i] ? 1.2 : 5))); }
-  gl.bindTexture(gl.TEXTURE_2D, lit); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 128, 64, gl.RED, gl.FLOAT, litNow);
+  if (++frameNo % 3 === 0) { let some = false; dt *= 3;
+  for (let i = 0; i < HOUSES.length; i++) { const d = litWant[i] - litNow[i]; if (!d) continue; some = true; litNow[i] = Math.abs(d) < .002 ? litWant[i] : litNow[i] + d * (1 - Math.exp(-dt * (litWant[i] ? 1.2 : 5))); }
+  if (some) { gl.bindTexture(gl.TEXTURE_2D, lit); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 128, 64, gl.RED, gl.FLOAT, litNow); } }
 }
 function paint(dt) {
   gather(dt); aim(dt); const o = cam.eye, near = clamp(cam.dist * .012, .35, 14), far = 30000, t = performance.now() / 1000 % 4000;
   const look4 = new Float32Array([cam.x[0], cam.y[0], cam.z[0], 0, cam.x[1], cam.y[1], cam.z[1], 0, cam.x[2], cam.y[2], cam.z[2], 0, -dot(cam.x, o), -dot(cam.y, o), -dot(cam.z, o), 1]);
   const proj = new Float32Array([1 / cam.tan[0], 0, 0, 0, 0, 1 / cam.tan[1], 0, 0, 0, -cam.shift, -(far + near) / (far - near), -1, 0, 0, -2 * far * near / (far - near), 0]), m = cam.flat = times(proj, look4);
   cam.tall += (($("low").checked ? .05 : 1) - cam.tall) * (1 - Math.exp(-dt * 3));
+  const L = LEVELS[level], slope = [Math.hypot(1, cam.tan[0]), Math.hypot(1, cam.tan[1])], away = (q) => Math.hypot(q.x - o[0], q.y - o[1], q.z - o[2]);
+  /** Is any of this square inside the picture? */
+  const seen = (q) => { const v = [q.x - o[0], q.y - o[1], q.z - o[2]], deep_ = -dot(v, cam.z); return deep_ > -q.r && Math.abs(dot(v, cam.x)) < Math.max(0, deep_) * cam.tan[0] + q.r * slope[0] && Math.abs(dot(v, cam.y)) < Math.max(0, deep_) * cam.tan[1] * (1 + Math.abs(cam.shift)) + q.r * slope[1]; };
+  const inSight = (list, reach = 1e9) => list.map((q) => [away(q) - q.r, q]).filter(([d, q]) => d < reach && seen(q)).sort((a, b) => a[0] - b[0]);
+  const many = (name, piece, list, share = 1) => { gl.bindVertexArray(shapes[name]); gl.bindBuffer(gl.ARRAY_BUFFER, buffers[name]); for (const [d, q] of list) { for (let i = 0; i < 2; i++) gl.vertexAttribPointer(4 + i, 4, gl.FLOAT, false, 32, q.from * 32 + i * 16); const n = Math.ceil(q.n * (typeof share === "function" ? share(d) : share)); if (n) gl.drawArraysInstanced(gl.TRIANGLES, ...parts[piece], n); } };
+  const squares = inSight(SQUARES), fars = inSight(FARS);
   // 1. Light on the ground, from above
-  gl.bindFramebuffer(gl.FRAMEBUFFER, map.f); gl.viewport(0, 0, 2048, 2048); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.bindVertexArray(shapes.empty); use("copy", { uA: mapStill.t, uSize: [2048, 2048], uMode: 0, uGain: 1 }); gl.drawArrays(gl.TRIANGLES, 0, 3);
-  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.bindVertexArray(shapes.carsGlow); for (const w of [1, 2]) { use("pool", { uWhat: w }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, u.count); }
-  gl.bindVertexArray(shapes.signalsGlow); use("pool", { uWhat: 3 }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, u.pools);
-  const all = { uView: m, uEye: o, uMap: map.t, uMirror: mapStill.t, uLit: lit, uInfo: info, uTall: cam.tall, uClock: t, uX: cam.x, uY: cam.y, uZ: cam.z, uSeen: 1 };
+  gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+  if (frameNo % L.every === 0 || !view.lit) {
+    view.lit = true; gl.bindFramebuffer(gl.FRAMEBUFFER, map.f); gl.viewport(0, 0, 1024, 1024); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.bindVertexArray(shapes.carsGlow); for (const w of [1, 2]) { use("pool", { uWhat: w }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, u.count); }
+    gl.bindVertexArray(shapes.signalsGlow); use("pool", { uWhat: 3 }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, u.pools);
+  }
+  const all = { uView: m, uEye: o, uMap: map.t, uStill: mapStill.t, uMirror: mapStill.t, uLit: lit, uInfo: info, uTall: cam.tall, uClock: t, uX: cam.x, uY: cam.y, uZ: cam.z };
   const glows = (flip, h) => {
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); const set = { ...all, uFlip: flip, uPix: cam.tan[1] * 2 / h };
-    use("glow", { ...set, uWhat: 0 }); gl.bindVertexArray(shapes.stillGlow); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, buffers.stills); gl.bindVertexArray(shapes.signalsGlow); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, u.signals);
+    use("glow", { ...set, uWhat: 0 }); if (flip > 0) { gl.bindVertexArray(shapes.stillGlow); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, buffers.stills); } gl.bindVertexArray(shapes.signalsGlow); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, u.signals);
     gl.bindVertexArray(shapes.carsGlow); for (let w = 1; w <= 4; w++) { use("glow", { ...set, uWhat: w }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, u.count); } gl.depthMask(true); gl.disable(gl.BLEND);
   };
-  // 2. The city upside down, for the river and the wet streets
-  const mi = view.mirror; gl.bindFramebuffer(gl.FRAMEBUFFER, mi.f); gl.viewport(0, 0, mi.w, mi.h); gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-  gl.bindVertexArray(shapes.solid); use("solid", { ...all, uFlip: -1, uWhat: 0, uSize: [mi.w, mi.h] }); gl.drawArrays(gl.TRIANGLES, ...parts.houses);
-  gl.bindVertexArray(shapes.far); use("solid", { ...all, uFlip: -1, uWhat: 4, uSize: [mi.w, mi.h] }); gl.drawArraysInstanced(gl.TRIANGLES, ...parts.sheet, MAP_DATA.far);
-  if (u.sheets) { gl.bindVertexArray(shapes.sheets); use("solid", { ...all, uFlip: -1, uWhat: 2, uSize: [mi.w, mi.h] }); gl.drawArraysInstanced(gl.TRIANGLES, ...parts.sheet, u.sheets); }
-  glows(-1, mi.h);
-  // 3. The city itself
-  gl.bindFramebuffer(gl.FRAMEBUFFER, view.ms.f); gl.viewport(0, 0, view.w, view.h); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(shapes.empty); use("sky", { ...all, uTan: cam.tan, uShift: cam.shift, uSize: [view.w, view.h] }); gl.drawArrays(gl.TRIANGLES, 0, 3);
-  gl.enable(gl.DEPTH_TEST); const city = { ...all, uFlip: 1, uMirror: mi.t, uSize: [view.w, view.h] };
-  gl.bindVertexArray(shapes.solid); use("solid", { ...city, uWhat: 0 }); gl.drawArrays(gl.TRIANGLES, ...parts.houses); gl.drawArrays(gl.TRIANGLES, ...parts.ground);
-  gl.bindVertexArray(shapes.far); use("solid", { ...city, uWhat: 4 }); gl.drawArraysInstanced(gl.TRIANGLES, ...parts.sheet, MAP_DATA.far);
-  gl.bindVertexArray(shapes.trees); use("solid", { ...city, uWhat: 3 }); gl.drawArraysInstanced(gl.TRIANGLES, ...parts.tree, trees.length);
-  if (cam.dist < 1500) {      // parked cars, only where they are big enough to see
-    gl.bindVertexArray(shapes.parked); use("solid", { ...city, uWhat: 5 }); gl.bindBuffer(gl.ARRAY_BUFFER, buffers.parked);
-    for (const q of TILES) { if (Math.hypot(q.x - o[0], q.z - o[2], o[1]) > 1500 || dot(sub([q.x, 0, q.z], o), cam.z) > 260) continue; for (let i = 0; i < 2; i++) gl.vertexAttribPointer(4 + i, 4, gl.FLOAT, false, 32, q.from * 32 + i * 16); gl.drawArraysInstanced(gl.TRIANGLES, ...parts.small, q.n); }
+  // 2. The city upside down, for the rivers and the wet streets. Only walls, and nothing small.
+  const mi = view.mirror; gl.bindFramebuffer(gl.FRAMEBUFFER, mi.f); gl.viewport(0, 0, mi.w, mi.h); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  if (L.mirror) {
+    use("solid", { ...all, uFlip: -1, uWhat: 0, uSize: [mi.w, mi.h] }); gl.bindVertexArray(shapes.solid); for (const [d, q] of squares) if (d < 2600) gl.drawArrays(gl.TRIANGLES, q.from, q.n); gl.drawArrays(gl.TRIANGLES, ...parts.screens);
+    if (cam.tip < .5 && cam.dist > 900) { use("solid", { ...all, uFlip: -1, uWhat: 4, uSize: [mi.w, mi.h] }); many("far", "sheet", fars.filter(([d]) => d < 2600)); }
+    if (u.sheets) { gl.bindVertexArray(shapes.sheets); use("solid", { ...all, uFlip: -1, uWhat: 2, uSize: [mi.w, mi.h] }); gl.drawArraysInstanced(gl.TRIANGLES, ...parts.sheet, u.sheets); }
+    glows(-1, mi.h);
   }
-  gl.bindVertexArray(shapes.cars); use("solid", { ...city, uWhat: 1 }); gl.drawArraysInstanced(gl.TRIANGLES, ...parts.car, u.count);
+  // 3. The city itself, near things first, so that the chip can skip what they hide. The sky fills what is left.
+  gl.bindFramebuffer(gl.FRAMEBUFFER, view.ms.f); gl.viewport(0, 0, view.w, view.h); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.depthFunc(gl.LEQUAL);
+  const city = { ...all, uFlip: 1, uMirror: mi.t, uSize: [view.w, view.h] }, cars = cam.dist < 700 ? "car" : "small";
+  use("solid", { ...city, uWhat: 0 }); gl.bindVertexArray(shapes.solid);
+  for (const [d, q] of squares) { gl.drawArrays(gl.TRIANGLES, q.from, q.n); if (q.more && d < L.small) gl.drawArrays(gl.TRIANGLES, q.from + q.n, q.more); }
+  gl.drawArrays(gl.TRIANGLES, ...parts.screens); if (cam.dist < L.small * 1.4) gl.drawArrays(gl.TRIANGLES, ...parts.posts); gl.drawArrays(gl.TRIANGLES, ...parts.ground);
+  use("solid", { ...city, uWhat: 4 }); many("far", "sheet", fars);
+  use("solid", { ...city, uWhat: 1 }); gl.bindVertexArray(shapes.cars); gl.drawArraysInstanced(gl.TRIANGLES, ...parts[cars], u.count);
+  use("solid", { ...city, uWhat: 3 }); many("trees", "tree", inSight(TREES, 5200), (d) => L.trees * (d < 500 ? 1 : d < 1500 ? .7 : .4));
+  if (L.parked) { use("solid", { ...city, uWhat: 5 }); many("parked", "small", inSight(PARKED, L.parked)); }
+  gl.bindVertexArray(shapes.empty); use("sky", { ...all, uTan: cam.tan, uShift: cam.shift, uSize: [view.w, view.h] }); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.depthFunc(gl.LESS);
   glows(1, view.h);
   if (u.sheets) {             // the stacks shine a little through the buildings in front of them
     gl.bindVertexArray(shapes.sheets); use("solid", { ...city, uWhat: 2 }); gl.drawArraysInstanced(gl.TRIANGLES, ...parts.sheet, u.sheets);
     gl.depthFunc(gl.GREATER); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendColor(0, 0, 0, .10); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE); gl.drawArraysInstanced(gl.TRIANGLES, ...parts.sheet, u.sheets); gl.disable(gl.BLEND); gl.depthMask(true); gl.depthFunc(gl.LESS);
   }
-  gl.bindFramebuffer(gl.READ_FRAMEBUFFER, view.ms.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, view.scene.f); gl.blitFramebuffer(0, 0, view.w, view.h, 0, 0, view.w, view.h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+  if (view.ms !== view.scene) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, view.ms.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, view.scene.f); gl.blitFramebuffer(0, 0, view.w, view.h, 0, 0, view.w, view.h, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]); }
   // 4. The glow around bright things
   gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(shapes.empty); let src = view.scene; view.rungs.forEach((r, i) => { gl.bindFramebuffer(gl.FRAMEBUFFER, r.f); gl.viewport(0, 0, r.w, r.h); use("copy", { uA: src.t, uSize: [r.w, r.h], uMode: 1, uGain: i ? 0 : 1 }); gl.drawArrays(gl.TRIANGLES, 0, 3); src = r; });
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); for (let i = view.rungs.length - 2; i >= 0; i--) { const r = view.rungs[i]; gl.bindFramebuffer(gl.FRAMEBUFFER, r.f); gl.viewport(0, 0, r.w, r.h); use("copy", { uA: view.rungs[i + 1].t, uSize: [r.w, r.h], uMode: 2, uGain: .72 }); gl.drawArrays(gl.TRIANGLES, 0, 3); } gl.disable(gl.BLEND);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, view.w, view.h); use("last", { uA: view.scene.t, uG: view.rungs[0].t, uSize: [view.w, view.h] }); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, view.w, view.h); use("last", { uA: view.scene.t, uG: view.rungs[0].t, uSize: [view.w, view.h], uMode: LEVELS[level].smooth || level > 3 ? 0 : 1 }); gl.drawArrays(gl.TRIANGLES, 0, 3);
   gl.activeTexture(gl.TEXTURE0); label();
 }
 /** Names and numbers on top of the picture */
@@ -1182,7 +1237,7 @@ function label() {
   const ring = (n, color) => { const [x, z] = POINTS[n]; pen.beginPath(); for (let i = 0; i <= 40; i++) { const q = project([x + Math.cos(i / 40 * 6.2832) * 15, .4, z + Math.sin(i / 40 * 6.2832) * 15]); if (q) pen.lineTo(q[0], q[1]); } pen.strokeStyle = color; pen.lineWidth = 2.5; pen.stroke(); };
   for (const n of LIVE) if (u.down.has(LIGHT + n)) { ring(n, "#ff6257"); put(project([POINTS[n][0], 17, POINTS[n][1]]), `${nameOf(n)}: dead`, "#ff8a80", true); } else if (u.cold.has(LIGHT + n)) ring(n, "#9fd4ff");
   if (u.picked >= LIGHT && u.picked < HOUSE && !u.down.has(u.picked)) ring(u.picked - LIGHT, "#fff");
-  if (u.picked && u.picked < LIGHT && cam.mode !== "ride") { const i = u.index.get(u.picked); if (i !== undefined) { const q = project([u.cars[i * 8], 1, u.cars[i * 8 + 1]]); if (q) { pen.beginPath(); pen.arc(q[0], q[1], Math.max(9, 700 / q[2] * 5), 0, 6.2832); pen.strokeStyle = "#fff"; pen.lineWidth = 2; pen.stroke(); } } }
+  if (u.picked && u.picked < LIGHT && cam.mode !== "ride") { const i = u.index[u.picked]; if (i >= 0) { const q = project([u.cars[i * 8], 1, u.cars[i * 8 + 1]]); if (q) { pen.beginPath(); pen.arc(q[0], q[1], Math.max(9, 700 / q[2] * 5), 0, 6.2832); pen.strokeStyle = "#fff"; pen.lineWidth = 2; pen.stroke(); } } }
   if (u.picked >= HOUSE) { const h = HOUSES[u.picked - HOUSE], q = project([h.x, Math.max(h.high, INFO[h.id * 4]) + 6, h.z]); put(q, h.name, "#fff"); }
   if (mailboxes) LIVE.filter((n) => u.lights[n * 4] !== 9 && u.lights[n * 4 + 1] >= FULL).sort((a, b) => u.lights[b * 4 + 1] - u.lights[a * 4 + 1]).forEach((n) => { const k = u.lights[n * 4 + 1], cold = u.cold.has(LIGHT + n); put(project([POINTS[n][0], BASE + Math.min(60, u.stack[n]) * STEP + 5, POINTS[n][1]]), cold ? `${nameOf(n)}: frozen, ${k}` : String(k), cold ? "#bfe3ff" : k >= 20 ? "#ffa79f" : "#ffd693"); });
 }
@@ -1219,10 +1274,10 @@ addEventListener("resize", () => { if (view) { stage(); room(); } });
 if (location.protocol.startsWith("http") && !/\.github\.io$|^localhost$|^127\./.test(location.hostname)) $("home").hidden = true;
 if (!gl) say("This needs WebGL 2", "Your browser can't draw the city. Try a current version of Chrome, Edge, Firefox or Safari.");
 else {
-  if (asked.get("quality")) fine = +asked.get("quality") || 1; if (["6", "9", "14"].includes(asked.get("traffic"))) $("traffic").value = asked.get("traffic"); if (calm) $("drift").checked = false;
+  try { level = clamp(+(localStorage.getItem("manhattan-detail") ?? 1) || 1, 1, 3); } catch {} if (["0", "1", "2", "3", "4"].includes(asked.get("detail"))) { chosenLevel = asked.get("detail"); level = +chosenLevel; $("detail").value = chosenLevel; } if (["6", "9", "14"].includes(asked.get("traffic"))) $("traffic").value = asked.get("traffic"); if (calm) $("drift").checked = false;
   prepare(); stage(); room(); cam.dist = cam.far = 2300 * slim(); cam.dist *= calm ? 1 : 1.25;
   if (SPEEDS.some((s) => s[0] === +asked.get("speed")) && asked.has("speed")) setSpeed(+asked.get("speed")); const key = asked.get("scene"); if (SCENES.some((s) => s[0] === key)) scene(key); else begin(); requestAnimationFrame(draw); document.fonts?.ready.then(room);
-  if (asked.has("test")) window.test = { cam, look, parts, trees, parked, ms: Math.round(performance.now()), get u() { return u; }, paint };
+  if (asked.has("test")) window.test = { cam, look, LEVELS, stage, programs, gl, parts, trees, parked, ms: Math.round(performance.now()), get u() { return u; }, paint };
 }
 }
 </script>

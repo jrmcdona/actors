@@ -10,7 +10,7 @@ In [Manhattan at Night](../projects/city/), every car, traffic light and buildin
 - **The supervisor** starts dead actors again, if you switch it on.
 - **The page** only draws. It gets a picture of the city about 20 times a second.
 
-All actors live in one worker. They send about 14,000 letters for each second in the city.
+All actors live in one worker. They send about 8,500 letters for each second in the city, and 14,000 at 1× speed, when the cars look around more often.
 
 ## One crossing
 
@@ -36,7 +36,7 @@ A block of an avenue has room for 24 cars, in three lanes. The light at its star
 
 In software this is called **backpressure**. A queue that can grow without a limit uses up the memory. A queue with a limit pushes the waiting back to whoever sends. Neither makes the slow part faster.
 
-We ran each case four times and looked after five minutes in the city:
+We ran each case four times at 1× speed and looked after five minutes in the city:
 
 | | Other lights with 14 or more letters | Cars that stand |
 |---|---|---|
@@ -63,6 +63,13 @@ The outlines, roof heights, shores and lakes come from [NYC Open Data](https://o
 
 Outlines alone make flat boxes, so more than twenty famous buildings were shaped by hand, from their real heights. Other tall ones get steps or a base by rule. Windows, rooms, colors, shops and screens are made up by the graphics chip.
 
+## Keeping it light
+
+- The city is cut into squares. Only those in sight are drawn, the near ones first, so that the graphics chip can skip what they hide.
+- Water tanks, parked cars and lamp posts are only drawn close by.
+- A corner of a wall takes 24 bytes instead of 44.
+- If the pictures come too slowly, the page lowers the detail by itself. **Settings** shows the level, and you can choose one.
+
 ## What is simplified
 
 - Drivers at a real dark light take turns. These wait for an answer, and after 200 seconds at a working light they take any way that is free.
@@ -71,4 +78,4 @@ Outlines alone make flat boxes, so more than twenty famous buildings were shaped
 
 ## Links to a scene
 
-Add `?scene=` to the address to start one right away: `kill frozen saved times busy`. `?speed=` can be `1`, `8` or `20`, and `?traffic=` can be `6`, `9` or `14`. You can combine them: `?scene=kill&speed=20`.
+Add `?scene=` to the address to start one right away: `kill frozen saved times busy`. `?speed=` can be `1`, `8` or `20`, `?traffic=` can be `6`, `9` or `14`, and `?detail=` goes from `0` (high) to `4` (lowest). You can combine them: `?scene=kill&speed=20`.
