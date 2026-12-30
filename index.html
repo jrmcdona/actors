@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Actor playground</title>
-<meta name="description" content="Small browser projects that show how actors work: tiny separate programs that share nothing and only send each other messages. A rocket launch, a human body, a galaxy, and a slow walk through one message.">
+<meta name="description" content="Small browser projects that show how actors work: tiny separate programs that share nothing and only send each other messages. A rocket launch, a human body, planes in a snowstorm, a galaxy, and a slow walk through one message.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600&display=swap">
 <style>
@@ -32,13 +32,13 @@ article>a{display:block}
 article h2{font-size:clamp(30px,3.2vw,48px);line-height:1.02;letter-spacing:-.035em;font-weight:500}
 article p{color:var(--soft);max-width:34em}
 .go{display:inline-block;margin-top:16px;font-weight:600;color:var(--ink)}
-#rocket,#body{grid-column:1/-1}
-:is(#rocket,#body) .text{display:grid;grid-template-columns:subgrid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,3vw,44px);margin-top:26px;align-items:start}
-#rocket h2,#body h2{font-size:clamp(44px,6.6vw,104px);line-height:.92;letter-spacing:-.05em}
-#rocket img,#body img{aspect-ratio:1200/620;object-fit:cover;object-position:50% 30%}#rocket img{object-position:50% 60%}#body img{aspect-ratio:1200/720}
+#rocket,#body,#sky{grid-column:1/-1}
+:is(#rocket,#body,#sky) .text{display:grid;grid-template-columns:subgrid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,3vw,44px);margin-top:26px;align-items:start}
+#rocket h2,#body h2,#sky h2{font-size:clamp(44px,6.6vw,104px);line-height:.92;letter-spacing:-.05em}
+#rocket img,#body img,#sky img{aspect-ratio:1200/620;object-fit:cover;object-position:50% 30%}#rocket img{object-position:50% 60%}:is(#body,#sky) img{aspect-ratio:1200/720}
 #galaxy{grid-column:1/8}#five{grid-column:8/-1;align-self:end}
 #galaxy h2,#five h2{margin:20px 0 10px}
-@media(max-width:760px){#galaxy,#five{grid-column:1/-1}:is(#rocket,#body) .text{grid-template-columns:minmax(0,1fr)}#rocket img,#body img{aspect-ratio:1/1}}
+@media(max-width:760px){#galaxy,#five{grid-column:1/-1}:is(#rocket,#body,#sky) .text{grid-template-columns:minmax(0,1fr)}#rocket img,#body img,#sky img{aspect-ratio:1/1}}
 
 /* The guides, in reading order */
 #read{border-top:1px solid var(--line);padding-block:clamp(48px,7vw,96px)}
@@ -78,6 +78,14 @@ footer{border-top:1px solid var(--line);padding-block:26px 44px;color:var(--soft
         <a class="go" href="projects/rocket/index.html">Open the launch pad</a></div>
     </div>
   </article>
+  <article id="sky">
+    <a href="projects/sky/index.html"><img src="images/sky.jpg" width="1200" height="720" loading="lazy" alt="A night map of the United States full of planes. A white snowstorm covers the Midwest, and green courses bend around it"></a>
+    <div class="text">
+      <h2>Sky Actors</h2>
+      <div><p>Every plane is an actor on its way home on Christmas Eve. Drag a snowstorm over the airports, and air traffic control sends each plane a new course. Then send Santa.</p>
+        <a class="go" href="projects/sky/index.html">Open the map</a></div>
+    </div>
+  </article>
   <article id="galaxy">
     <a href="projects/galaxy/index.html"><img src="images/galaxy.jpg" width="1200" height="720" loading="lazy" alt="A spiral galaxy with a meteor burning a trail through it"></a>
     <h2>Star Actor Galaxy</h2>
@@ -107,6 +115,7 @@ document.getElementById("guides").innerHTML = [
   ["supervision.md", "Let it crash", "Supervisors, and three ways to restart."],
   ["how-the-body-works.md", "How the body works", "Many kinds of actors, and nobody in charge."],
   ["how-the-rocket-works.md", "How the rocket works", "Thousands of small pushes, and what happens without them."],
+  ["how-the-sky-works.md", "How the sky works", "Orders, readbacks, and a plane that forgot who it was."],
   ["scaling.md", "Scaling up", "From one laptop to hundreds of servers."],
 ].map(([file, name, text]) => `<li><a href="${base}${file}"><b>${name}</b><span>${text}</span></a></li>`).join("");
 
